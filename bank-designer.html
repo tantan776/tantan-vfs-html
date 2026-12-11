@@ -177,7 +177,65 @@
     .designer-body .toast-icon{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 16px;border-radius:50%;background:#F0B43C;color:#fff;font-size:11px;font-weight:700;line-height:1}
     .designer-body .toast-success .toast-icon{background:#2FA66F}
     .designer-body .toast-success{border-color:#DCEDE4}
-  </style>
+  
+    /* Approval designer: scoped to this step only. */
+    #approval-page[hidden],#ap-mask[hidden],#ap-menu[hidden]{display:none!important}
+    .designer-body.ap-mode{background:#cde5f6}
+    .designer-body.ap-mode>.designer-tabs,.designer-body.ap-mode>.designer-workspace{display:none}
+    .stepper .step:nth-child(-n+2){cursor:pointer}
+    #approval-page{height:calc(100vh - 58px);padding:20px 28px 18px;display:flex;flex-direction:column;color:#40464d;font-size:13px;--ap-blue:#4389ed;--ap-border:#e4e7eb}
+    #approval-page button,#ap-mask button,#ap-menu button{font:inherit}
+    .ap-head,.ap-toolbar{display:flex;align-items:center;background:white;padding:10px 18px;gap:12px;border-bottom:1px solid #eee;flex-shrink:0}
+    .ap-head{height:48px;justify-content:space-between}.ap-title{border-left:3px solid #4389ed;padding-left:9px;font-weight:600}
+    .ap-btn{background:#fff;color:#555;border:1px solid #e1e4e9;border-radius:3px;padding:6px 12px;cursor:pointer}
+    .ap-btn.primary{background:#4199ed;color:#fff;border-color:#4199ed}.ap-btn:disabled{opacity:.45;cursor:not-allowed}
+    .ap-toolbar{height:45px;gap:10px;flex-wrap:wrap}.ap-tool{border:0;background:transparent;padding:4px;color:#555;cursor:pointer;white-space:nowrap}.ap-tool:hover,.ap-tool.active{color:#4288e8;background:#edf5ff}
+    .ap-spacer{flex:1}.ap-zoom{min-width:40px;text-align:center}.ap-switch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .ap-canvas{position:relative;flex:1;min-height:0;overflow:auto;background:#f4f4f8;border:1px solid #eef0f3}
+    .ap-palette{position:sticky;top:20px;left:18px;margin:20px 0 0 18px;z-index:3;display:grid;grid-template-columns:repeat(2,40px);gap:2px;width:max-content;background:#fff;border:1px solid #e0e1e6;padding:5px}
+    .ap-palette button{width:40px;height:40px;border:0;background:white;display:grid;place-items:center;font-size:22px;color:#343638}.ap-palette button:hover{background:#eef5fd}.ap-palette button:disabled{opacity:.4;cursor:not-allowed}
+    .ap-palette hr{grid-column:span 2;width:100%;border:0;border-top:1px solid #d9dadd;margin:3px 0}
+    .ap-stage{position:absolute;left:120px;top:0;transform-origin:0 0;min-width:740px;min-height:650px}
+    .ap-lines{position:absolute;inset:0;overflow:visible;pointer-events:none}.ap-line-hit{pointer-events:stroke;cursor:pointer}
+    .ap-node{position:absolute;display:flex;align-items:center;justify-content:center;color:#4389ed;cursor:pointer;user-select:none;touch-action:none}
+    .ap-node .ap-shape{width:100%;height:100%;border:2px solid #4b90f0;background:#fff;display:flex;align-items:center;justify-content:center;border-radius:10px;text-align:center;padding:8px;white-space:normal;overflow-wrap:anywhere}
+    .ap-node.start .ap-shape,.ap-node.end .ap-shape{border-radius:50%;padding:0}.ap-node.end .ap-shape{border-width:4px}
+    .ap-node.selected .ap-shape{outline:2px solid #40a0ed;outline-offset:3px}
+    .ap-node-label{position:absolute;left:calc(100% + 6px);white-space:nowrap;font-size:13px}
+    .ap-node-icon{position:absolute;left:7px;top:5px;font-size:17px;line-height:1}
+    .ap-node .ap-node-count{position:absolute;right:5px;top:5px;color:#3388e7;background:#eaf3ff;border-radius:9px;min-width:18px;height:18px;text-align:center;line-height:18px;font-size:11px}
+    .ap-node-actions{position:absolute;left:calc(100% + 7px);top:0;display:grid;grid-template-columns:repeat(2,27px);gap:4px;z-index:4}
+    .ap-node-actions button{height:27px;border:0;background:#fff;color:#3b4148;border-radius:4px;font-size:16px;box-shadow:0 1px 4px #0001}
+    .ap-node.start.selected .ap-node-label,.ap-node.end.selected .ap-node-label{top:48px;left:-20px}
+    .ap-watermark{position:sticky;bottom:12px;margin-left:auto;width:max-content;padding-right:14px;color:#666;font-size:11px;pointer-events:none}
+    #ap-mask{position:fixed;inset:0;z-index:60;background:#0007;display:flex;justify-content:flex-end}
+    .ap-drawer{height:100%;width:min(700px,95vw);display:flex;flex-direction:column;background:#fff;box-shadow:-4px 0 18px #0002;font-size:13px}
+    .ap-drawer-header{height:48px;background:#4b87ed;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+    .ap-drawer-header button{background:none;border:0;color:white;font-size:20px}.ap-drawer-title{font-weight:600;font-size:15px}
+    .ap-tabs{height:47px;display:flex;gap:28px;padding:0 28px;border-bottom:1px solid #eee;flex-shrink:0}
+    .ap-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#555;padding:0 2px;white-space:nowrap}
+    .ap-tabs button.active{color:#4199ee;border-color:#4199ee}
+    .ap-drawer-body{overflow:auto;flex:1;padding:18px 30px 24px;color:#555;line-height:1.6}
+    .ap-drawer-foot{padding:10px 24px;border-top:1px solid #eee;display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+    .ap-section{padding:0 0 15px;margin:0 0 17px;border-bottom:1px dotted #e5e5e5}
+    .ap-section-title{font-size:13px;color:#4b5158;font-weight:500;margin:0 0 8px}
+    .ap-req:before{content:"*";color:#e06767;margin-right:3px}
+    .ap-inline{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+    .ap-drawer input:not([type=checkbox]):not([type=radio]),.ap-drawer select,.ap-drawer textarea{height:32px;border:1px solid #e0e3e8;border-radius:3px;padding:4px 8px;font:inherit;color:#555;background:#fff;min-width:0}
+    .ap-drawer input[type=radio],.ap-drawer input[type=checkbox],#approval-page input{accent-color:#4199ed;vertical-align:middle;margin:0 5px 0 0}
+    .ap-drawer label{cursor:pointer}.ap-drawer label:has(input:checked){color:#398fe7}.ap-choice{display:flex;align-items:center;gap:3px}.ap-choice-stack{display:grid;gap:5px}
+    .ap-full{width:100%}.ap-hint{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #9da4ab;border-radius:50%;font-size:10px;color:#8e959d;cursor:help;margin-left:5px;vertical-align:middle}
+    .ap-muted{font-size:12px;color:#9299a0}
+    .ap-perms{width:100%;border-collapse:collapse;table-layout:fixed}.ap-perms th,.ap-perms td{border:1px solid #eef0f3;padding:9px 10px;text-align:center}.ap-perms th{background:#eef3fd;font-weight:600}.ap-perms td:first-child,.ap-perms th:first-child{width:56%;text-align:left}
+    .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules select{width:100%}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-when{width:96px}.ap-rules .ap-ops{width:86px;text-align:right}
+    .ap-text-btn{border:0;background:transparent;color:#408fe4;padding:3px 5px;cursor:pointer}.ap-text-btn:disabled{color:#b9c0c7;cursor:not-allowed}.ap-text-btn.danger{color:#b65d5d}
+    .ap-add{border:0;background:transparent;color:#4199ed;padding:6px 0;cursor:pointer}.ap-empty{padding:12px 0;color:#999;font-size:12px}
+    #ap-menu{position:fixed;z-index:80;background:white;border:1px solid #e1e4e7;box-shadow:0 4px 16px #0002;padding:10px;width:245px;max-height:65vh;overflow:auto}
+    #ap-menu strong{display:block;padding:5px 6px 8px}#ap-menu input{width:100%;padding:7px;border:1px solid #9fc6ee;margin-bottom:6px}#ap-menu button{display:block;width:100%;border:0;background:white;text-align:left;padding:9px;color:#555}#ap-menu button:hover:not(:disabled){background:#eff5fb}#ap-menu button:disabled{color:#aaa}
+    .ap-toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:120;max-width:90vw;background:white;border:1px solid #e6e9ec;border-radius:6px;box-shadow:0 5px 18px #0002;padding:10px 14px;color:#555;display:flex;align-items:center;gap:8px;font-size:13px}.ap-toast b{background:#efb23a;color:white;border-radius:50%;width:16px;height:16px;text-align:center;line-height:16px}.ap-toast.ok b{background:#29a66e}
+    @media(max-width:850px){#approval-page{padding:10px}.ap-toolbar{height:auto}.ap-drawer{width:95vw}.ap-drawer-body{padding:15px}.ap-tabs{gap:15px}.ap-stage{left:100px}}
+
+</style>
 </head>
 <body class="designer-body" data-page="designer">
   <header class="designer-topbar">
@@ -257,7 +315,28 @@
       </div>
     </aside>
   </div>
-  <script src="assets/js/app.js"></script>
+  
+  <section id="approval-page" hidden>
+    <div class="ap-head"><span class="ap-title">银行管理</span><div class="ap-inline"><button class="ap-btn" id="ap-draft">暂存</button><button class="ap-btn primary" id="ap-save">保存</button></div></div>
+    <div class="ap-toolbar"><button class="ap-tool" data-ap="reset">↺ 重置</button><button class="ap-tool" data-ap="undo">↶ 撤销</button><button class="ap-tool" data-ap="delete">♜ 删除</button><button class="ap-tool" data-ap="layout">☷ 自动排布</button><button class="ap-tool" data-ap="add">⊞ 拖拽添加新节点</button><label class="ap-switch">分支条件 <input type="checkbox" id="ap-show-conditions"></label><span class="ap-spacer"></span><button class="ap-tool" data-ap="zoom-in">⊕</button><span class="ap-zoom" id="ap-zoom">100%</span><button class="ap-tool" data-ap="zoom-out">⊖</button><button class="ap-tool" data-ap="fit" title="重置缩放">◎</button></div>
+    <div class="ap-canvas" id="ap-canvas">
+      <div class="ap-palette" aria-label="BPMN 节点工具栏">
+        <button data-ap="pan" title="移动画布">✋</button><button disabled title="框选（本原型暂不支持）">⛶</button><button disabled title="空间工具（本原型暂不支持）">↔</button><button data-ap="add" title="添加任务">↗</button><hr>
+        <button disabled title="开始事件（当前已有）">○</button><button disabled title="中间事件（暂未开放）">◎</button><button disabled title="结束事件（当前已有）">◉</button><button disabled title="网关（暂未开放）">◇</button>
+        <button data-ap="add" draggable="true" title="添加任务节点">▢</button><button disabled title="子流程（暂未开放）">▣</button><button disabled title="数据对象（暂未开放）">♧</button><button disabled title="数据存储（暂未开放）">▤</button><button disabled title="泳道（暂未开放）">▯</button><button disabled title="分组（暂未开放）">⬚</button>
+      </div>
+      <div class="ap-stage" id="ap-stage"><svg class="ap-lines" id="ap-lines" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ap-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0 L0 6 L8 3z" fill="#444"/></marker></defs><g id="ap-edges"></g></svg><div id="ap-nodes"></div></div>
+      <span class="ap-watermark">BPMN 流程原型</span>
+    </div>
+  </section>
+  <div id="ap-mask" hidden><aside class="ap-drawer" role="dialog" aria-modal="true" aria-label="节点配置">
+    <div class="ap-drawer-header"><span class="ap-drawer-title" id="ap-drawer-title">流程开始节点</span><button id="ap-close" aria-label="关闭">×</button></div>
+    <nav class="ap-tabs" id="ap-tabs"></nav><div class="ap-drawer-body" id="ap-body"></div>
+    <div class="ap-drawer-foot"><button class="ap-btn" id="ap-cancel">取消</button><button class="ap-btn primary" id="ap-confirm">确定</button></div>
+  </aside></div>
+  <div id="ap-menu" hidden><strong>更改节点类型</strong><input id="ap-menu-search" placeholder="搜索节点类型"><div id="ap-menu-options"></div></div>
+
+<script src="assets/js/app.js"></script>
   <script>
   (function(){
     var STORE="tantan-vfs-field-linkage-rule-groups-v2";
@@ -573,5 +652,92 @@
     readSaved();ensureIds();draft=clone(rules);setSelected(mainId);
   })();
   </script>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),page=$("approval-page"),mask=$("ap-mask"),body=$("ap-body"),menu=$("ap-menu"),stage=$("ap-stage"),canvas=$("ap-canvas");
+const clone=x=>JSON.parse(JSON.stringify(x)),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const types={start:"流程开始节点",user:"审批节点",service:"服务任务",decision:"业务规则任务",end:"流程结束节点"};
+const catalog=[{id:"RULE-001",name:"查询关联单据数据",when:"submit",version:"V1.0"},{id:"RULE-002",name:"初始化当前单据数据",when:"submit",version:"V1.0"},{id:"RULE-003",name:"更新关联单据字段",when:"nodeApproved",version:"V1.0"},{id:"RULE-004",name:"创建后续业务单据",when:"approved",version:"V1.0"},{id:"RULE-005",name:"回写单据关联关系",when:"approved",version:"V1.0"},{id:"RULE-006",name:"计算当前业务数据",when:"node",version:"V1.0"},{id:"RULE-007",name:"判断业务类型",when:"node",version:"V1.0",decision:true}];
+const timing={submit:"业务提交后",nodeApproved:"当前审批节点通过后",approved:"全部审批通过后",node:"节点执行时"};
+const key="vfs-approval-designer-v1",tempKey=key+"-draft";
+const defaultProps={subject:"申请人，类型",flow:"固定流程",visibility:"发起人可见",remind:false,ops:["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批"],back:"跳过历史节点",dedup:"不启用自动去重",checkFields:[]};
+function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
+function initial(){let n=[make("start","StartEvent_1"),make("user","Activity_1"),make("end","EndEvent_1")];n[0].y=95;n[1].y=220;n[2].y=385;return{nodes:n,props:clone(defaultProps)}}
+function load(){try{const v=JSON.parse(localStorage.getItem(tempKey)||localStorage.getItem(key)||"null");if(v&&Array.isArray(v.nodes)&&v.nodes.length>=2)return v}catch(e){}return initial()}
+let model=load(),history=[],selected=null,draft=null,propDraft=null,tab="基础设置",zoom=1,menuAction=null,dirty=false;
+function toast(msg,ok){document.querySelector(".ap-toast")?.remove();const el=document.createElement("div");el.className="ap-toast"+(ok?" ok":"");el.setAttribute("role","status");el.innerHTML="<b>"+(ok?"✓":"!")+"</b><span>"+esc(msg)+"</span>";document.body.append(el);setTimeout(()=>el.remove(),3000)}
+function remember(){history.push(clone(model));if(history.length>40)history.shift();dirty=true}
+function dims(n){return n.type==="start"||n.type==="end"?[36,36]:[168,76]}
+function layout(){let y=95;model.nodes.forEach(n=>{const [w,h]=dims(n);n.x=265-w/2;n.y=y;y+=h+82});render()}
+function render(){
+ const nodes=$("ap-nodes"),edges=$("ap-edges");nodes.replaceChildren();edges.replaceChildren();
+ const maxY=Math.max(650,...model.nodes.map(n=>n.y+dims(n)[1]+110)),maxX=Math.max(740,...model.nodes.map(n=>n.x+dims(n)[0]+160));stage.style.width=maxX+"px";stage.style.height=maxY+"px";stage.style.transform="scale("+zoom+")";$("ap-lines").setAttribute("width",maxX);$("ap-lines").setAttribute("height",maxY);$("ap-zoom").textContent=Math.round(zoom*100)+"%";
+ model.nodes.forEach((n,i)=>{
+  const [w,h]=dims(n),a=document.createElement("div");a.className="ap-node "+n.type+(selected===n.id?" selected":"");a.style.cssText="left:"+n.x+"px;top:"+n.y+"px;width:"+w+"px;height:"+h+"px";a.tabIndex=0;a.setAttribute("role","button");a.setAttribute("aria-label",n.name+"，点击配置");a.dataset.id=n.id;
+  const event=n.type==="start"||n.type==="end";a.innerHTML='<div class="ap-shape">'+(event?"":esc(n.name))+'</div>'+(event?'<span class="ap-node-label">'+esc(n.name)+'</span>':'<span class="ap-node-icon">'+({user:"♙",service:"⚙",decision:"▤"}[n.type]||"")+'</span>')+(n.rules.length?'<span class="ap-node-count" title="已引用规则">'+n.rules.length+'</span>':"");
+  if(selected===n.id){const act=document.createElement("div");act.className="ap-node-actions";act.innerHTML='<button title="编辑节点">✎</button>'+(event?"":'<button title="更改节点类型">⚒</button>')+(n.type==="end"?"":'<button title="添加后续任务">＋</button>')+(event?"":'<button title="删除节点">×</button>');act.addEventListener("pointerdown",e=>e.stopPropagation());act.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.title==="编辑节点")open(n.id);else if(b.title==="更改节点类型")showMenu(b,"change");else if(b.title==="添加后续任务")showMenu(b,"add");else remove()});a.append(act)}
+  let drag=null;a.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY,ox:n.x,oy:n.y,moved:false};a.setPointerCapture(e.pointerId)});a.addEventListener("pointermove",e=>{if(!drag)return;const dx=(e.clientX-drag.x)/zoom,dy=(e.clientY-drag.y)/zoom;if(!drag.moved&&Math.hypot(dx,dy)>5){remember();drag.moved=true}if(drag.moved){n.x=Math.max(0,drag.ox+dx);n.y=Math.max(0,drag.oy+dy);a.style.left=n.x+"px";a.style.top=n.y+"px";drawEdges()}});a.addEventListener("pointerup",()=>{if(!drag)return;let moved=drag.moved;drag=null;selected=n.id;render();if(!moved)open(n.id)});a.addEventListener("pointercancel",()=>{drag=null;render()});a.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(n.id)}});nodes.append(a)
+ });drawEdges();
+}
+function drawEdges(){const edges=$("ap-edges");edges.replaceChildren();model.nodes.slice(0,-1).forEach((n,i)=>{const next=model.nodes[i+1],a=dims(n),b=dims(next),x1=n.x+a[0]/2,y1=n.y+a[1],x2=next.x+b[0]/2,y2=next.y,mid=(y1+y2)/2;const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M"+x1+" "+y1+" L"+x1+" "+mid+" L"+x2+" "+mid+" L"+x2+" "+y2);p.setAttribute("stroke","#444");p.setAttribute("stroke-width","1.5");p.setAttribute("fill","none");p.setAttribute("marker-end","url(#ap-arrow)");edges.append(p);if($("ap-show-conditions").checked&&n.type==="user"){const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",x1+8);t.setAttribute("y",mid-6);t.setAttribute("font-size","12");t.setAttribute("fill","#4389ed");t.textContent="审批通过";edges.append(t)}})}
+function section(title,html,tip="",req=false){return '<section class="ap-section"><div class="ap-section-title'+(req?' ap-req':'')+'">'+esc(title)+(tip?'<span class="ap-hint" tabindex="0" title="'+esc(tip)+'">i</span>':"")+'</div>'+html+'</section>'}
+function radio(path,opts,value,stack=false){return '<div class="'+(stack?"ap-choice-stack":"ap-inline")+'">'+opts.map(o=>'<label><input type="radio" name="'+esc(path)+'" data-bind="'+esc(path)+'" value="'+esc(o)+'" '+(o===value?"checked":"")+'>'+esc(o)+'</label>').join("")+'</div>'}
+function input(path,value,placeholder="",type="text"){return '<input class="ap-full" type="'+type+'" data-bind="'+esc(path)+'" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'">'}
+function check(path,text,val){return '<label><input type="checkbox" data-bind="'+esc(path)+'" '+(val?"checked":"")+'>'+esc(text)+'</label>'}
+function multi(path,opts,vals){return '<div class="ap-choice-stack">'+opts.map(o=>'<label><input type="checkbox" data-array="'+esc(path)+'" value="'+esc(o)+'" '+(vals.includes(o)?"checked":"")+'>'+esc(o)+'</label>').join("")+'</div>'}
+function select(path,opts,val){return '<select class="ap-full" data-bind="'+esc(path)+'">'+opts.map(o=>'<option '+(o===val?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select>'}
+function fieldList(){return Array.from(document.querySelectorAll("#form-fields .form-field")).map((el,i)=>({id:el.dataset.fieldId||"field-"+i,name:el.querySelector("label").textContent.replace("*","").trim()}))}
+function open(id){selected=id;const n=model.nodes.find(x=>x.id===id);if(!n)return;draft=clone(n);propDraft=clone(model.props);tab="基础设置";mask.hidden=false;render();renderDrawer()}
+function close(){mask.hidden=true;draft=null;propDraft=null;render()}
+function tabs(){return draft.type==="start"||draft.type==="user"?["基础设置","字段权限","流程属性","规则调用"]:draft.type==="service"?["基础设置","服务配置","规则调用"]:draft.type==="decision"?["基础设置","决策配置"]:["基础设置"]}
+function renderDrawer(){if(!draft)return;$("ap-drawer-title").textContent=draft.name+" ✎";$("ap-tabs").innerHTML=tabs().map(t=>'<button type="button" data-tab="'+t+'" class="'+(t===tab?"active":"")+'">'+t+(t==="规则调用"&&draft.rules.length?" ("+draft.rules.length+")":"")+'</button>').join("");body.innerHTML=tab==="基础设置"?basic():tab==="字段权限"?permissions():tab==="流程属性"?props():tab==="服务配置"?service():tab==="决策配置"?decision():ruleUI();body.scrollTop=0}
+function basic(){const s=draft.settings;let out=section("节点名称",input("name",draft.name),"",true);
+ if(draft.type==="start")out+=section("选择抄送人",radio("settings.ccType",["指定人员","人员矩阵"],s.ccType)+input("settings.cc",s.cc,"请选择抄送人或人员矩阵"));
+ if(draft.type==="user"){out+=section("分支条件",radio("settings.branch",["任意条件均可流入该节点","满足指定条件才可流入该节点"],s.branch)+(s.branch==="满足指定条件才可流入该节点"?input("settings.branchExpr",s.branchExpr,"请输入条件表达式（原型记录）"):""),"",true);
+ out+=section("审批人类型",radio("settings.approver",["单人审批","多人审批","部门负责人-单级","部门负责人-多级","指定角色","发起人自己","免审-系统自动审批通过","人员矩阵"],s.approver)+(!["发起人自己","免审-系统自动审批通过"].includes(s.approver)?input("settings.assignee",s.assignee,"请输入人员、角色或矩阵名称（示例）"):""),"",true);
+ out+=section("审批设置",radio("settings.signature",["","审批通过时必须手写签名","审批通过时可手写签名"],s.signature).replace('value="" '+(s.signature===""?"checked":"")+'>','value="" '+(s.signature===""?"checked":"")+'>不要求签名')+'<div style="margin-top:12px">节点限时 <span class="ap-hint" title="启用后设置处理时限">i</span></div>'+check("settings.timeout","节点超时触发超时处理方式",s.timeout)+(s.timeout?input("settings.timeoutHours",s.timeoutHours,"小时","number"):""));
+ out+=section("审批人为 空".replace("为 ","为"),radio("settings.empty",["流程停止并异常","自动通过","指定人员审批"],s.empty,true),"",true);
+ out+=section("驳回方式",multi("settings.reject",["驳回给上一节点审批人","驳回到发起人","驳回到指定节点","驳回并结束"],s.reject),"",true)}
+ if(draft.type==="end")out+=section("结束事件",'<span class="ap-muted">流程到达该结束事件时结束当前路径。本期不配置规则调用。</span>');
+ return out}
+function permissions(){const rows=fieldList();return '<table class="ap-perms"><thead><tr><th>表单字段</th><th>可见权限<br><input type="checkbox" data-all="view" '+(rows.every(f=>perm(f.id).view)?"checked":"")+'></th><th>编辑权限<br><input type="checkbox" data-all="edit" '+(rows.every(f=>perm(f.id).edit)?"checked":"")+'></th></tr></thead><tbody>'+rows.map(f=>'<tr><td>'+esc(f.name)+'</td>'+["view","edit"].map(k=>'<td><input type="checkbox" data-perm="'+esc(f.id)+'" data-kind="'+k+'" '+(perm(f.id)[k]?"checked":"")+' '+(k==="edit"&&!perm(f.id).view?"disabled":"")+'></td>').join("")+'</tr>').join("")+'</tbody></table>'}
+function perm(id){return draft.permissions[id]||{view:true,edit:draft.type==="start"&&id!=="controlled-1"}}
+function props(){let p=propDraft;return section("主题",input("props.subject",p.subject),"",true)+section("流程方式",radio("props.flow",["固定流程","自由流程"],p.flow,true),"",true)+section("审批流程",radio("props.visibility",["发起人可见","发起人不可见"],p.visibility,true),"",true)+section("流程提醒",check("props.remind","每个节点审批通过都提醒发起人",p.remind))+section("操作",multi("props.ops",["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批","允许发起人撤销审批中的审批单"],p.ops),"",true)+section("驳回后审批方式",radio("props.back",["不跳过历史节点","跳过历史节点"],p.back,true),"",true)+section("审批人去重",select("props.dedup",["不启用自动去重","相邻审批人去重","同一流程审批人去重"],p.dedup))+section("审批查重设置（审批中数据查重）",'<div class="ap-muted">选择参与审批中数据查重的字段（演示配置）。</div>'+multi("props.checkFields",fieldList().map(x=>x.name),p.checkFields))}
+function service(){const s=draft.settings;return section("执行类型",'<div class="ap-inline"><label><input type="radio" name="serviceType" data-bind="settings.serviceType" value="rule" '+(s.serviceType==="rule"?"checked":"")+'>业务规则调用</label><label><input type="radio" name="serviceType" data-bind="settings.serviceType" value="service" '+(s.serviceType==="service"?"checked":"")+'>调用服务</label></div>',"服务任务到达时执行其主要业务操作，不是节点监听器。",true)+(s.serviceType==="rule"?section("调用规则",rulesTable(),"规则中心维护条件和业务时机。此处仅引用并排序。"):section("调用服务",input("settings.serviceName",s.serviceName,"输入服务标识（演示）"),"正式服务目录尚未接入。",true))+section("执行上下文",check("settings.approvalPath","仅在全部审批通过的路径执行",s.approvalPath),"勾选仅表示配置约束；正式引擎必须核验全流程审批结果。")+section("结果变量",input("settings.resultVar",s.resultVar,"选填，例如 ruleResult"))+section("异常处理",'<span class="ap-muted">执行失败时停止后续处理并记录异常（建议默认策略，待研发确认）。</span>')}
+function decision(){return section("调用决策",rulesTable(),"业务规则任务仅调用决策类规则并返回决策结果，不承担建单等副作用。")+section("结果变量",input("settings.resultVar",draft.settings.resultVar,"例如 decisionResult"))}
+function ruleUI(){return section(draft.type==="service"?"节点执行监听":"规则调用",draft.type==="service"?'<div class="ap-muted">本期服务任务的业务规则统一在「服务配置」中维护，不重复挂载监听器。</div>':rulesTable(),draft.type==="start"?"仅引用业务提交后执行的规则；开始事件结束时触发。":"仅引用与审批节点事件匹配的规则。审批通过不等于任务完成，驳回不执行通过类规则。")}
+function allowed(r){if(draft.type==="start")return r.when==="submit";if(draft.type==="user")return r.when==="nodeApproved"||r.when==="node";if(draft.type==="decision")return !!r.decision;return !r.decision&&(r.when==="node"||r.when==="approved"&&draft.settings.approvalPath)}
+function rulesTable(){let rows=draft.rules;return (draft.type==="user"?'<div class="ap-muted">仅引用当前节点通过或节点执行时的规则。全部审批通过后执行的规则，请配置在最终通过路径的服务任务。</div>':"")+'<table class="ap-rules"><thead><tr><th class="ap-order">顺序</th><th>引用规则</th><th class="ap-when">业务时机</th><th class="ap-ops">操作</th></tr></thead><tbody>'+rows.map((r,i)=>{let meta=catalog.find(x=>x.id===r.id);return '<tr><td class="ap-order">'+(i+1)+'</td><td><select data-rule="'+i+'"><option value="">请选择规则</option>'+catalog.filter(x=>(allowed(x)||x.id===r.id)&&!rows.some((y,j)=>j!==i&&y.id===x.id)).map(x=>'<option value="'+x.id+'" '+(x.id===r.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select>'+(meta?'<div class="ap-muted">'+esc(meta.id+" · "+meta.version+" · 已发布（示例）")+'</div>':"")+'</td><td>'+esc(meta?timing[meta.when]:"—")+'</td><td class="ap-ops"><button class="ap-text-btn" data-move="'+i+':-1" '+(i===0?"disabled":"")+' title="上移">↑</button><button class="ap-text-btn" data-move="'+i+':1" '+(i===rows.length-1?"disabled":"")+' title="下移">↓</button><button class="ap-text-btn danger" data-remove-rule="'+i+'" title="删除">×</button></td></tr>'}).join("")+'</tbody></table>'+(rows.length?"":'<div class="ap-empty">暂未引用规则</div>')+'<button class="ap-add" data-add-rule '+(!catalog.some(x=>allowed(x)&&!rows.some(y=>y.id===x.id))||rows.some(x=>!x.id)?"disabled":"")+'>＋ 添加规则</button><div class="ap-muted">规则目录为演示数据，正式对接现有规则中心。</div>'}
+function put(path,value){let obj=path.startsWith("props.")?propDraft:draft;let keys=path.replace(/^props\./,"").split(".");for(let i=0;i<keys.length-1;i++)obj=obj[keys[i]];obj[keys.at(-1)]=value}
+function get(path){return path.replace(/^props\./,"").split(".").reduce((o,k)=>o[k],path.startsWith("props.")?propDraft:draft)}
+body.addEventListener("input",e=>{const el=e.target;if(el.dataset.bind&&el.matches('input:not([type=radio]):not([type=checkbox])'))put(el.dataset.bind,el.type==="number"?Number(el.value):el.value)});
+body.addEventListener("change",e=>{const el=e.target;if(el.dataset.bind){if(el.dataset.bind==="settings.serviceType"&&el.value==="service"&&draft.rules.length){if(!confirm("切换为调用服务将清除当前节点的规则引用，是否继续？")){renderDrawer();return}draft.rules=[]}put(el.dataset.bind,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);if(el.type==="radio"||el.type==="checkbox"||el.tagName==="SELECT")renderDrawer()}else if(el.dataset.array){let a=get(el.dataset.array);put(el.dataset.array,el.checked?[...a,el.value]:a.filter(x=>x!==el.value));renderDrawer()}else if(el.dataset.rule!==undefined){draft.rules[+el.dataset.rule].id=el.value;renderDrawer()}else if(el.dataset.perm){let p=clone(perm(el.dataset.perm));p[el.dataset.kind]=el.checked;if(!p.view)p.edit=false;draft.permissions[el.dataset.perm]=p;renderDrawer()}else if(el.dataset.all){fieldList().forEach(f=>{let p=clone(perm(f.id));p[el.dataset.all]=el.checked;if(el.dataset.all==="edit"&&el.checked)p.view=true;if(!p.view)p.edit=false;draft.permissions[f.id]=p});renderDrawer()}});
+body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-add-rule")){draft.rules.push({id:""});renderDrawer()}else if(b.dataset.removeRule!==undefined){draft.rules.splice(+b.dataset.removeRule,1);renderDrawer()}else if(b.dataset.move){let [i,d]=b.dataset.move.split(":").map(Number),j=i+d;if(j>=0&&j<draft.rules.length){[draft.rules[i],draft.rules[j]]=[draft.rules[j],draft.rules[i]];renderDrawer()}}});
+$("ap-tabs").onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;renderDrawer()}};
+function validate(n){if(!n.name.trim())return"节点名称不能为空";if(n.type==="user"&&n.settings.branch==="满足指定条件才可流入该节点"&&!n.settings.branchExpr.trim())return"请填写分支条件";if(n.type==="user"&&n.settings.timeout&&!(Number(n.settings.timeoutHours)>0))return"节点限时必须大于0";if(n.rules.some(x=>!x.id))return"请选择调用规则";if(new Set(n.rules.map(x=>x.id)).size!==n.rules.length)return"同一节点不能重复引用规则";let before=draft;draft=n;const invalid=n.rules.find(x=>!catalog.some(r=>r.id===x.id&&allowed(r)));draft=before;if(invalid)return"引用规则与节点执行时机不匹配，请调整配置";if(n.type==="service"&&n.settings.serviceType==="service"&&!n.settings.serviceName.trim())return"请选择或填写调用服务";if(n.type==="service"&&n.settings.serviceType==="rule"&&!n.rules.length)return"服务任务至少需要引用一条规则";if(n.type==="decision"&&!n.rules.length)return"业务规则任务至少需要引用一条决策";return""}
+$("ap-confirm").onclick=()=>{let err=validate(draft);if(err){toast(err);return}remember();model.nodes[model.nodes.findIndex(x=>x.id===draft.id)]=clone(draft);model.props=clone(propDraft);close();toast("节点配置已更新，请保存流程",true)};
+$("ap-close").onclick=$("ap-cancel").onclick=close;mask.onclick=e=>{if(e.target===mask)close()};
+const menuTypes=[["user","♙ 用户任务"],["service","⚙ 服务任务"],["send","✉ 发送任务"],["receive","✉ 接收任务"],["manual","☞ 手动任务"],["decision","▤ 业务规则任务"],["script","≋ 脚本任务"],["call","▢ 调用活动"],["sub","▣ 子流程（折叠）"]];
+function showMenu(b,action){menuAction=action;menu.hidden=false;const r=b.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.left,innerWidth-253))+"px";menu.style.top=Math.max(8,Math.min(r.bottom+5,innerHeight- Math.min(450,innerHeight*.65)-8))+"px";$("ap-menu-search").value="";menuRender()}
+function menuRender(){let q=$("ap-menu-search").value.trim();$("ap-menu-options").innerHTML=menuTypes.filter(x=>x[1].includes(q)).map(x=>'<button data-type="'+x[0]+'" '+(!["user","service","decision"].includes(x[0])?"disabled title='本次仅演示审批、服务及业务规则任务'":"")+'>'+x[1]+'</button>').join("")}
+$("ap-menu-search").oninput=menuRender;$("ap-menu-options").onclick=e=>{const type=e.target.dataset.type;if(!type||e.target.disabled)return;menu.hidden=true;remember();let i=model.nodes.findIndex(n=>n.id===selected);if(menuAction==="change"&&i>0&&i<model.nodes.length-1){let old=model.nodes[i];if(old.type===type){history.pop();open(old.id);return}if(!confirm("切换节点类型将清除原节点专属配置和规则引用，是否继续？")){history.pop();return}let n=make(type,old.id);n.x=old.x;n.y=old.y;n.name=old.name===types[old.type]?types[type]:old.name;model.nodes[i]=n;selected=n.id}else{let n=make(type,"Activity_"+Date.now());i=i<0?model.nodes.length-2:Math.min(i,model.nodes.length-2);model.nodes.splice(i+1,0,n);selected=n.id;layout()}open(selected)};
+function remove(){let i=model.nodes.findIndex(n=>n.id===selected);if(i<=0||i>=model.nodes.length-1){toast("请选择可删除的任务节点");return}if(!confirm("确定删除「"+model.nodes[i].name+"」及其规则引用？"))return;remember();model.nodes.splice(i,1);selected=null;layout()}
+function save(temp){if(!temp){for(let n of model.nodes){let err=validate(n);if(err){toast("【"+n.name+"】"+err);return}}}try{localStorage.setItem(temp?tempKey:key,JSON.stringify(model));if(!temp)localStorage.removeItem(tempKey);dirty=false;toast(temp?"流程已暂存":"流程已保存（本地演示）",true)}catch(e){toast("浏览器存储失败，配置未保存")}}
+$("ap-save").onclick=()=>save(false);$("ap-draft").onclick=()=>save(true);
+page.addEventListener("click",e=>{const b=e.target.closest("[data-ap]");if(!b)return;switch(b.dataset.ap){case"reset":if(confirm("确定重置审批流程？")){remember();model=initial();selected=null;render()}break;case"undo":if(history.length){model=history.pop();selected=null;dirty=true;render()}else toast("暂无可撤销操作");break;case"delete":remove();break;case"layout":remember();layout();break;case"add":showMenu(b,"add");break;case"zoom-in":zoom=Math.min(1.8,zoom+.1);render();break;case"zoom-out":zoom=Math.max(.5,zoom-.1);render();break;case"fit":zoom=1;canvas.scrollTop=canvas.scrollLeft=0;render();break;case"pan":canvas.dataset.pan=canvas.dataset.pan==="yes"?"no":"yes";b.classList.toggle("active",canvas.dataset.pan==="yes");break}});
+let pan=null;canvas.addEventListener("pointerdown",e=>{if(canvas.dataset.pan==="yes"&&!e.target.closest(".ap-node,.ap-palette,button")){pan=[e.clientX,e.clientY,canvas.scrollLeft,canvas.scrollTop];canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener("pointermove",e=>{if(pan){canvas.scrollLeft=pan[2]+pan[0]-e.clientX;canvas.scrollTop=pan[3]+pan[1]-e.clientY}});canvas.addEventListener("pointerup",()=>pan=null);
+page.querySelector('[draggable="true"]').addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain","ap-task"));canvas.addEventListener("dragover",e=>e.preventDefault());canvas.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.getData("text/plain")==="ap-task"){const b=page.querySelector('[draggable="true"]');showMenu(b,"add")}});
+$("ap-show-conditions").onchange=drawEdges;
+document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest("button"))menu.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!menu.hidden)menu.hidden=true;else if(!mask.hidden)close()}});
+const steps=document.querySelectorAll(".stepper .step");function switchStep(flow){document.body.classList.toggle("ap-mode",flow);page.hidden=!flow;steps[0].classList.toggle("active",!flow);steps[1].classList.toggle("active",flow);if(flow){render();location.hash="approval-flow"}else{close();location.hash="form-design"}}
+[0,1].forEach(i=>{steps[i].tabIndex=0;steps[i].setAttribute("role","button");steps[i].onclick=()=>switchStep(i===1);steps[i].onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();switchStep(i===1)}}});
+document.addEventListener("click",e=>{if(!page.hidden&&e.target.closest("#preview-btn")){e.preventDefault();e.stopImmediatePropagation();toast("当前为流程配置原型，真实审批及规则执行尚未接入")}},true);
+if(location.hash==="#approval-flow")switchStep(true);else render();
+})();
+</script>
+
 </body>
 </html>
