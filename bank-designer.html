@@ -696,7 +696,7 @@ let lastStartClick=0,lastStartId="";
 function startActions(){return '<button disabled title="添加结束事件（本原型已有结束节点）">'+eventIcon("end")+'</button><button disabled title="添加网关（暂未实现）">◇</button><button title="添加后续任务">▢</button><button disabled title="添加中间事件（暂未实现）">'+eventIcon("intermediate")+'</button><button disabled title="添加文本注释（暂未实现）">⋯[</button><span></span><button title="更改节点类型" aria-label="更改节点类型">⚒</button><button disabled title="当前流程必须保留开始节点">♜</button><button class="ap-start-settings-btn" title="编辑节点">✎</button><button class="ap-start-link-btn" disabled title="连接节点（暂未实现）">↗</button>'}
 const catalog=[{id:"RULE-001",name:"查询关联单据数据",when:"submit",version:"V1.0"},{id:"RULE-002",name:"初始化当前单据数据",when:"submit",version:"V1.0"},{id:"RULE-003",name:"更新关联单据字段",when:"nodeApproved",version:"V1.0"},{id:"RULE-004",name:"创建后续业务单据",when:"approved",version:"V1.0"},{id:"RULE-005",name:"回写单据关联关系",when:"approved",version:"V1.0"},{id:"RULE-006",name:"计算当前业务数据",when:"node",version:"V1.0"},{id:"RULE-007",name:"判断业务类型",when:"node",version:"V1.0",decision:true}];
 const timing={submit:"业务提交后",nodeApproved:"当前审批节点通过后",approved:"全部审批通过后",node:"节点执行时"};
-const key="vfs-approval-designer-v1",tempKey=key+"-draft";
+const contextModelId=new URLSearchParams(location.search).get("modelId");const key="vfs-approval-designer-v1"+(contextModelId?"-"+contextModelId:""),tempKey=key+"-draft";
 const defaultProps={subject:"申请人，类型",flow:"固定流程",visibility:"发起人可见",remind:false,ops:["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批"],back:"跳过历史节点",dedup:"不启用自动去重",checkFields:[]};
 function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
 function initial(){let n=[make("start","StartEvent_1"),make("user","Activity_1"),make("end","EndEvent_1")];n[0].y=95;n[1].y=220;n[2].y=385;return{nodes:n,props:clone(defaultProps)}}
@@ -777,6 +777,24 @@ document.addEventListener("click",e=>{if(!page.hidden&&e.target.closest("#previe
 if(location.hash==="#approval-flow")switchStep(true);else render();
 })();
 </script>
+
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("from") !== "business-model") return;
+      var back = document.querySelector(".designer-back");
+      if (back) back.href = "business-model.html";
+      var modelName = params.get("modelName");
+      if (modelName) {
+        var appName = document.querySelector(".designer-app strong");
+        var flowTitle = document.querySelector("#approval-page .ap-title");
+        if (appName) appName.textContent = modelName;
+        if (flowTitle) flowTitle.textContent = modelName;
+        document.title = modelName + " - 业务模型流程设计";
+      }
+    })();
+  </script>
 
 </body>
 </html>
