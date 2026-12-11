@@ -256,7 +256,7 @@
     .ap-full{width:100%}.ap-hint{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #9da4ab;border-radius:50%;font-size:10px;color:#8e959d;cursor:help;margin-left:5px;vertical-align:middle}
     .ap-muted{font-size:12px;color:#9299a0}
     .ap-perms{width:100%;border-collapse:collapse;table-layout:fixed}.ap-perms th,.ap-perms td{border:1px solid #eef0f3;padding:9px 10px;text-align:center}.ap-perms th{background:#eef3fd;font-weight:600}.ap-perms td:first-child,.ap-perms th:first-child{width:56%;text-align:left}
-    .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-when{width:112px}.ap-rules .ap-ops{width:142px;text-align:right;white-space:nowrap}
+    .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-ops{width:142px;text-align:right;white-space:nowrap}
 
     .ap-rule-picker{position:relative;min-width:0}
     .ap-rule-picker input{width:100%;height:32px;padding:4px 28px 4px 8px!important;border:1px solid #dfe4ea;border-radius:3px;background:#fff}
@@ -891,8 +891,8 @@ function renderRuleOptions(index,query,show){
 }
 function rulesTable(){
  let rows=draft.rules;
- return '<table class="ap-rules"><thead><tr><th class="ap-order">顺序</th><th>引用规则</th><th class="ap-when">执行时机</th><th class="ap-ops">操作</th></tr></thead><tbody>'+
- rows.map((r,i)=>{let meta=catalog.find(x=>x.id===r.id);return '<tr><td class="ap-order">'+(i+1)+'</td><td>'+rulePickerMarkup(i,rows)+'</td><td>'+esc(meta?timing[meta.when]:"—")+'</td><td class="ap-ops">'+
+ return '<table class="ap-rules"><thead><tr><th class="ap-order">顺序</th><th>引用规则</th><th class="ap-ops">操作</th></tr></thead><tbody>'+
+ rows.map((r,i)=>{let meta=catalog.find(x=>x.id===r.id);return '<tr><td class="ap-order">'+(i+1)+'</td><td>'+rulePickerMarkup(i,rows)+'</td><td class="ap-ops">'+
  (meta?'<button class="ap-text-btn" data-view-rule="'+meta.id+'" title="查看规则配置图">查看规则</button>':"")+
  '<button class="ap-text-btn" data-move="'+i+':-1" '+(i===0?"disabled":"")+' title="上移">↑</button><button class="ap-text-btn" data-move="'+i+':1" '+(i===rows.length-1?"disabled":"")+' title="下移">↓</button><button class="ap-text-btn danger" data-remove-rule="'+i+'" title="删除">×</button></td></tr>'}).join("")+
  '</tbody></table>'+(rows.length?"":'<div class="ap-empty">暂未引用规则</div>')+
