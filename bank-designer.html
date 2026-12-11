@@ -169,6 +169,7 @@
     .designer-body .inline-add{margin-top:8px;width:100%}
     .designer-body .inline-add:disabled{color:#a3ada7;cursor:not-allowed}
     .designer-body .rule-empty{display:none}
+    .designer-body .rule-inline-warning{margin-top:6px;padding:6px 8px;border-radius:4px;background:#fff5e8;color:#9b5b12;font-size:11px;line-height:1.5}
     @media(max-width:1100px){.designer-body .designer-workspace{grid-template-columns:minmax(330px,1fr) 320px}.designer-body .component-panel{display:none}.designer-body .settings-panel{display:block}}
     @media(max-width:700px){.designer-body{height:auto;overflow:auto}.designer-body .designer-workspace{height:auto;grid-template-columns:1fr}.designer-body .settings-panel{display:block;overflow:visible}.designer-body .field-settings-content{height:auto;overflow:visible}.designer-body .form-canvas-area{min-height:340px}.designer-body .rule-action-top{flex-wrap:nowrap}.designer-body .rule-action-mode{min-width:0}}
   </style>
@@ -239,10 +240,10 @@
       <div id="field-settings" class="field-settings-content">
         <section class="settings-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
         <section class="settings-section" id="master-options-section"><h3>▾　选项内容</h3><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
-        <section class="settings-section" id="base-control-section"><h3>▾　字段控制 <span class="hint-icon" tabindex="0" aria-label="字段控制说明" title="仅基础控制为不控制的字段可作为受控字段。已被联动引用的字段须先解除引用，才能改为只读或必填。">i</span></h3>
-          <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label><input type="radio" name="base-control" value="none"> 不控制</label></div>
+        <section class="settings-section" id="base-control-section"><h3>▾　默认状态 <span class="hint-icon" tabindex="0" aria-label="默认状态说明" title="字段未命中任何联动规则时使用的状态。正常表示可编辑且非必填；命中联动规则后，以对应的命中后状态为准。">i</span></h3>
+          <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label title="可编辑且非必填"><input type="radio" name="base-control" value="none"> 正常 <span class="hint-icon" aria-hidden="true">i</span></label></div>
           <div id="linkage-settings-section" class="inline-linkage">
-            <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任意选项值时执行该组动作。不同规则组的选项值互斥；同组的受控字段不可重复。未命中时恢复基础控制属性。">i</span><span id="rule-count" class="inline-count"></span></div>
+            <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任一选项值时执行该组动作。不同规则组的选项值不能重复；同一规则组内，一个字段只能配置一个命中后状态，不同规则组可以配置同一字段。未命中任何规则时，字段恢复默认状态。">i</span><span id="rule-count" class="inline-count"></span></div>
             <div id="rule-groups" class="rule-groups"></div>
             <button class="inline-add" id="add-rule" type="button">＋ 添加联动规则</button>
           </div>
@@ -280,6 +281,7 @@
       });
     }
     function baseControl(f){return f&&f.dataset.baseControl||"none";}
+    function stateLabel(state){return state==="readonly"?"只读":state==="required"?"必填":"正常";}
     function info(id){
       var f=form.querySelector('[data-field-id="'+id+'"]');
       if(!f)return null;
@@ -330,9 +332,10 @@
     baseControlSelect.addEventListener("change",function(e){
       var f=info(selectedId);if(!f)return;
       var next=e.target.value;
-      var used=draft.some(function(r){return r.actions.some(function(a){return a.fields.includes(selectedId);});});
-      if(next!=="none"&&used){toast("该字段已被联动引用，请先解除引用。");setSelected(selectedId);return;}
-      f.element.dataset.baseControl=next;markDirty();setSelected(selectedId);
+      var conflicts=[];
+      draft.forEach(function(rule,index){rule.actions.forEach(function(action){if(action.fields.includes(selectedId)&&action.mode===next)conflicts.push("规则 "+(index+1));});});
+      if(conflicts.length){toast("默认状态「"+stateLabel(next)+"」与"+conflicts.join("、")+"的命中后状态一致，无需配置。请先调整联动规则。");setSelected(selectedId);return;}
+      f.element.dataset.baseControl=next;markDirty();setSelected(selectedId);renderRuleGroups();
     });
     function isPickerOpen(type,ruleId,actionId){
       return pickerState&&pickerState.type===type&&pickerState.ruleId===ruleId&&(pickerState.actionId||null)===(actionId||null);
@@ -400,27 +403,41 @@
       },function(id){var m=info(id);return m?m.name:"已失效字段";}));
       trigger.appendChild(element("span","","⌄"));wrap.appendChild(trigger);
       if(isPickerOpen("fields",rule.id,action.id)){
-        var candidates=fields().filter(function(f){return f.dataset.fieldId!==mainId&&baseControl(f)==="none";});
+        var candidates=fields().filter(function(f){
+          var id=f.dataset.fieldId;
+          if(id===mainId)return false;
+          var alreadySelected=action.fields.includes(id);
+          var usedBySibling=rule.actions.some(function(other){return other.id!==action.id&&other.fields.includes(id);});
+          return !usedBySibling&&(baseControl(f)!==action.mode||alreadySelected);
+        });
         var items=candidates.map(function(f){var m=info(f.dataset.fieldId);return{value:f.dataset.fieldId,label:m.name+"（"+m.type+"）"};});
         wrap.appendChild(makeSearchPanel(items,function(id){return action.fields.includes(id);},function(id){
           return rule.actions.some(function(other){return other.id!==action.id&&other.fields.includes(id);});
         },function(id,checked){
           action.fields=checked?action.fields.concat([id]):action.fields.filter(function(x){return x!==id;});
           pickerState={type:"fields",ruleId:rule.id,actionId:action.id};markDirty();renderRuleGroups();
-        },"没有符合条件的字段。请检查字段基础控制属性是否为「不控制」。"));
+        },"没有可选字段。字段默认状态与当前命中后状态相同，或已被同组其他控制动作占用。"));
       }
       return wrap;
     }
     function renderAction(rule,action,index){
       var card=element("div","rule-action-card");
       var top=element("div","rule-action-top");
-      top.appendChild(element("label","","控制动作"));
+      var modeLabel=element("label","","命中后状态");var modeTip=element("span","hint-icon","i");modeTip.tabIndex=0;modeTip.title="仅能选择与受控字段默认状态不同的状态；如果状态相同，不会产生联动效果，因此不支持配置。";modeTip.setAttribute("aria-label",modeTip.title);modeLabel.appendChild(modeTip);top.appendChild(modeLabel);
       var select=element("select","rule-action-mode");
-      [["readonly","只读"],["required","必填"],["none","不控制"]].forEach(function(pair){
+      [["readonly","只读"],["required","必填"],["none","正常"]].forEach(function(pair){
         var option=document.createElement("option");option.value=pair[0];option.textContent=pair[1];select.appendChild(option);
       });
       select.value=action.mode;
-      select.addEventListener("change",function(){action.mode=select.value;markDirty();});
+      select.addEventListener("change",function(){
+        var next=select.value;
+        var conflicts=action.fields.map(function(id){return info(id);}).filter(function(meta){return meta&&meta.base===next;});
+        if(conflicts.length){
+          toast("命中后状态「"+stateLabel(next)+"」与字段「"+conflicts.map(function(meta){return meta.name;}).join("、")+"」的默认状态一致，无需配置。请先移除这些受控字段，或选择其他状态。");
+          select.value=action.mode;return;
+        }
+        action.mode=next;markDirty();renderRuleGroups();
+      });
       top.appendChild(select);
       top.appendChild(button("×","rule-action-delete",function(){
         rule.actions=rule.actions.filter(function(a){return a.id!==action.id;});
@@ -428,8 +445,10 @@
         markDirty();renderRuleGroups();
       }));
       card.appendChild(top);
-      var fl=element("label","rule-action-fields-label","受控字段");var tip=element("span","hint-icon","i");tip.tabIndex=0;tip.title="仅基础字段控制为「不控制」的字段可选；同组内每个字段仅可选择一次。";tip.setAttribute("aria-label",tip.title);fl.appendChild(tip);card.appendChild(fl);
+      var fl=element("label","rule-action-fields-label","受控字段");var tip=element("span","hint-icon","i");tip.tabIndex=0;tip.title="根据当前命中后状态，自动排除默认状态相同的字段，因为状态不变无需配置。同一规则组内每个字段只能配置一次；不同规则组可以重复使用同一字段。";tip.setAttribute("aria-label",tip.title);fl.appendChild(tip);card.appendChild(fl);
       card.appendChild(makeFieldPicker(rule,action));
+      var invalid=action.fields.map(function(id){return info(id);}).filter(function(meta){return meta&&meta.base===action.mode;});
+      if(invalid.length)card.appendChild(element("div","rule-inline-warning","字段「"+invalid.map(function(meta){return meta.name;}).join("、")+"」的默认状态与命中后状态一致，请移除字段或调整状态。"));
       return card;
     }
     function renderRuleGroups(){
@@ -447,7 +466,7 @@
         }));
         card.appendChild(head);
         var valueRow=element("div","rule-row");
-        valueRow.appendChild(element("label","rule-label","选项值"));
+        var valueLabel=element("label","rule-label","命中选项值");var valueTip=element("span","hint-icon","i");valueTip.tabIndex=0;valueTip.title="每个枚举值只能分配给一个规则组；选中后，其他规则组会自动禁用该值。";valueTip.setAttribute("aria-label",valueTip.title);valueLabel.appendChild(valueTip);valueRow.appendChild(valueLabel);
         var valueControl=element("div","rule-control");
         valueControl.appendChild(makeValuePicker(rule));valueRow.appendChild(valueControl);card.appendChild(valueRow);
         var actionRow=element("div","rule-row");
@@ -481,7 +500,7 @@
           for(var n=0;n<action.fields.length;n++){
             var id=action.fields[n],meta=info(id);
             if(!meta)return"受控字段不存在，请重新配置。";
-            if(meta.base!=="none")return"「"+meta.name+"」的基础控制属性不是「不控制」，不能作为受控字段。";
+            if(meta.base===action.mode)return"「"+meta.name+"」的默认状态与规则 "+(i+1)+" 的命中后状态（"+stateLabel(action.mode)+"）一致，无需配置。请调整控制动作或移除该受控字段。";
             if(usedFields[id])return"「"+meta.name+"」在同一规则组中被重复配置，请检查控制动作。";
             usedFields[id]=true;
           }
@@ -504,7 +523,8 @@
       var host=document.getElementById("preview-fields");host.innerHTML="";
       fields().forEach(function(f){
         var id=f.dataset.fieldId,meta=info(id),isMaster=id===mainId;
-        var mode=isMaster?meta.base:(actionFor(id,selected)||meta.base);
+        var linkedMode=isMaster?null:actionFor(id,selected);
+        var mode=linkedMode===null?meta.base:linkedMode;
         var readonly=mode==="readonly",required=mode==="required";
         var box=element("div","preview-field"+(isMaster?" preview-master":""));
         var label=element("label","",meta.name);
@@ -524,7 +544,7 @@
           control.required=required;control.addEventListener("input",function(){previewValues[id]=control.value;});
         }
         box.appendChild(control);
-        var stateText=isMaster?"主控字段 · 选择不同值触发联动":mode==="required"?"当前状态：必填":mode==="readonly"?"当前状态：只读":"当前状态：不控制（基础属性）";
+        var stateText=isMaster?"主控字段 · 选择不同值触发联动":linkedMode!==null?"联动命中 · "+stateLabel(mode):"默认状态 · "+stateLabel(mode);
         box.appendChild(element("span","preview-state "+(mode==="required"?"required":mode==="readonly"?"readonly":""),stateText));
         host.appendChild(box);
       });
