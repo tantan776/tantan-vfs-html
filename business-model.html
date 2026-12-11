@@ -192,7 +192,6 @@
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(models));
           return true;
         } catch (error) {
-          notify("浏览器存储不可用，本次修改未能持久保存。");
           return false;
         }
       }
@@ -287,11 +286,11 @@
         } else {
           models.push({id:"bm-" + Date.now(),name:name,forms:selected,entry:entry});
         }
-        persistModels();
+        var wasEditing = !!editingId;
+        var persisted = persistModels();
         closeEditor();
         renderRows();
-        notify(editingId ? "业务模型已更新" : "业务模型已新增");
-        editingId = "";
+        notify(persisted ? (wasEditing ? "业务模型已更新" : "业务模型已新增") : "修改已应用到当前页面，但未能持久保存");
       });
       loadModels();
       renderRows();
