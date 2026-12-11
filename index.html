@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统管理 - VFS 管理后台</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="dashboard">
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="sidebar-home" href="index.html"><span class="back-icon">↶</span> 返回首页</a>
+      <nav class="side-nav">
+        <a class="nav-item active" href="index.html"><span class="nav-icon">▤</span>系统管理</a>
+        <a class="nav-item" href="#"><span class="nav-icon">♟</span>组织管理</a>
+        <a class="nav-item" href="applications.html"><span class="nav-icon">✿</span>应用管理</a>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span>数据中心</a>
+        <a class="nav-item" href="#"><span class="nav-icon">▣</span>接口集成</a>
+        <a class="nav-item" href="#"><span class="nav-icon">✿</span>业务模型</a>
+      </nav>
+    </aside>
+    <main class="main-area">
+      <div class="page-heading"><span class="heading-icon">▤</span><strong>系统管理</strong></div>
+      <div class="tabs">
+        <a class="tab active" href="#overview">管理首页</a>
+        <a class="tab" href="#basic">基本信息</a>
+        <a class="tab" href="#security">安全设置</a>
+      </div>
+      <section class="content-panel" id="overview">
+        <div class="welcome-banner">
+          <div class="avatar-circle">管理员</div>
+          <div class="welcome-copy">
+            <div class="welcome-title">Hi, vfs 管理员</div>
+            <div>欢迎使用，您现在所在的是【vfs】的管理后台</div>
+          </div>
+          <div class="org-code">机构编号： PN364578</div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="dashboard-section">
+            <div class="section-title">版本信息</div>
+            <div class="info-card version-card">
+              <div class="rocket-badge">🚀</div>
+              <div>
+                <div class="card-main-title">当前版本</div>
+                <div><a class="blue-link" href="#version">旗舰版</a><span class="version-label">系统版本：12.6.1</span></div>
+              </div>
+            </div>
+          </section>
+          <section class="dashboard-section">
+            <div class="section-title">账号使用情况</div>
+            <div class="info-card usage-card">
+              <div class="donut-wrap"><div class="donut"><div class="donut-center"><span>剩余可用</span><strong>10个</strong></div></div></div>
+              <div class="usage-copy"><p>已授权用户数：11个</p><p>已使用用户数：1个</p></div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
