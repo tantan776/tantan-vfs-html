@@ -172,6 +172,11 @@
     .designer-body .rule-inline-warning{margin-top:6px;padding:6px 8px;border-radius:4px;background:#fff5e8;color:#9b5b12;font-size:11px;line-height:1.5}
     @media(max-width:1100px){.designer-body .designer-workspace{grid-template-columns:minmax(330px,1fr) 320px}.designer-body .component-panel{display:none}.designer-body .settings-panel{display:block}}
     @media(max-width:700px){.designer-body{height:auto;overflow:auto}.designer-body .designer-workspace{height:auto;grid-template-columns:1fr}.designer-body .settings-panel{display:block;overflow:visible}.designer-body .field-settings-content{height:auto;overflow:visible}.designer-body .form-canvas-area{min-height:340px}.designer-body .rule-action-top{flex-wrap:nowrap}.designer-body .rule-action-mode{min-width:0}}
+  
+    .designer-body .toast{position:fixed;top:68px;bottom:auto;left:50%;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 28px);padding:10px 14px;background:#fff;color:#4C5660;border:1px solid #E6E9EC;border-radius:6px;box-shadow:0 5px 18px rgba(31,45,56,.14);font-size:13px;line-height:1.55;white-space:normal;pointer-events:none}
+    .designer-body .toast-icon{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 16px;border-radius:50%;background:#F0B43C;color:#fff;font-size:11px;font-weight:700;line-height:1}
+    .designer-body .toast-success .toast-icon{background:#2FA66F}
+    .designer-body .toast-success{border-color:#DCEDE4}
   </style>
 </head>
 <body class="designer-body" data-page="designer">
@@ -303,10 +308,15 @@
         localStorage.setItem(STORE,JSON.stringify({rules:rules,baseControls:baseControls}));
       }catch(e){toast("浏览器未能保存本地演示配置");}
     }
-    function toast(message){
+    function toast(message,type){
       var old=document.querySelector(".toast");if(old)old.remove();
-      var node=element("div","toast",message);document.body.appendChild(node);
-      setTimeout(function(){node.remove();},2400);
+      var kind=type==="success"?"success":"warning";
+      var node=document.createElement("div");node.className="toast toast-"+kind;
+      node.setAttribute("role","status");node.setAttribute("aria-live",kind==="warning"?"assertive":"polite");
+      var icon=document.createElement("span");icon.className="toast-icon";icon.setAttribute("aria-hidden","true");icon.textContent=kind==="success"?"✓":"!";
+      var text=document.createElement("span");text.className="toast-message";text.textContent=message;
+      node.appendChild(icon);node.appendChild(text);document.body.appendChild(node);
+      setTimeout(function(){if(node.parentNode)node.remove();},3000);
     }
     function markDirty(){dirty=true;document.getElementById("save-form").textContent="保存 *";}
     function setSelected(id){
@@ -555,7 +565,7 @@
     },true);
     document.getElementById("save-form").addEventListener("click",function(e){
       e.stopImmediatePropagation();var error=validateDraft();if(error){toast(error);return;}
-      rules=clone(draft);persist();dirty=false;this.textContent="保存";toast("已保存");
+      rules=clone(draft);persist();dirty=false;this.textContent="保存";toast("已保存","success");
     },true);
     document.getElementById("close-preview").addEventListener("click",function(){previewOverlay.hidden=true;});
     previewOverlay.addEventListener("click",function(e){if(e.target===previewOverlay)previewOverlay.hidden=true;});
