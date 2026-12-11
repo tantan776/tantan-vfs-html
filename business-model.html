@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>业务模型 - VFS 管理后台</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .business-model-panel{padding:14px 20px 20px}
+    .business-model-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:66px;padding:0 2px 8px}
+    .business-model-heading-copy{display:flex;align-items:flex-start;gap:10px;min-width:0}
+    .business-model-heading-copy .heading-icon{width:20px;flex:none;color:#4c5663;font-size:18px;line-height:1.3}
+    .business-model-heading-copy strong{display:block;font-size:15px;font-weight:600;color:#3f4852}
+    .business-model-heading-copy p{margin:7px 0 0;color:#9299a2;font-size:12px}
+    .business-model-heading .primary-btn{height:36px;padding:0 16px;border-radius:4px}
+    .business-model-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+    .business-model-search{width:255px;max-width:100%;height:34px;padding:0 12px;border:1px solid #e1e5e9;border-radius:4px;background:#fff;color:#4f5963;font:inherit;font-size:12px;outline:none}
+    .business-model-search:focus{border-color:#80b9f2;box-shadow:0 0 0 2px rgba(22,139,242,.08)}
+    .business-model-refresh{height:34px;min-width:72px;padding:0 12px;border:1px solid #e3e6ea;border-radius:4px;background:#fff;color:#6d7680;font:inherit;font-size:12px;cursor:pointer}
+    .business-model-refresh:hover{border-color:#a9ccef;color:#168bf2}
+    .business-model-table{width:100%;min-width:850px;table-layout:fixed}
+    .business-model-table th:nth-child(1){width:24%}
+    .business-model-table th:nth-child(2){width:39%}
+    .business-model-table th:nth-child(3){width:21%}
+    .business-model-table th:nth-child(4){width:16%}
+    .business-model-table td{height:51px;padding:8px 12px;line-height:1.5;vertical-align:middle;font-size:12px}
+    .business-model-table td:first-child{color:#555e68;font-weight:500}
+    .business-model-table td:nth-child(2),.business-model-table td:nth-child(3){color:#727982;overflow-wrap:anywhere}
+    .business-model-table tbody tr:nth-child(even){background:#fafafa}
+    .business-model-table tbody tr:hover{background:#f4f8fc}
+    .business-model-table .row-actions{white-space:nowrap}
+    .business-model-table .model-action{display:inline-block;margin-right:13px;padding:4px 0;border:0;background:transparent;color:#2689e7;font:inherit;font-size:12px;cursor:pointer}
+    .business-model-table .model-action:last-child{margin-right:0}
+    .business-model-table .model-action:hover{color:#0876d5;text-decoration:underline}
+    .business-model-table .empty-row{height:110px;text-align:center;color:#9aa1a9}
+    .model-modal-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(30,40,52,.36)}
+    .model-modal-backdrop[hidden]{display:none!important}
+    .model-modal{width:min(560px,96vw);max-height:calc(100vh - 36px);overflow:auto;border-radius:8px;background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+    .model-modal-head{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#4389ed;color:#fff}
+    .model-modal-head strong{font-size:15px}
+    .model-modal-close{border:0;background:transparent;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+    .model-modal-form{padding:20px}
+    .model-form-field{display:block;margin:0 0 18px}
+    .model-form-field>span{display:block;margin:0 0 8px;color:#4e5862;font-size:13px;font-weight:600}
+    .model-form-field input[type=text],.model-form-field select{width:100%;height:36px;padding:0 10px;border:1px solid #dfe4e9;border-radius:4px;background:#fff;color:#4f5963;font:inherit;font-size:13px}
+    .model-form-field input:focus,.model-form-field select:focus{outline:none;border-color:#80b9f2}
+    .model-form-options{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;max-height:190px;overflow:auto;padding:10px 12px;border:1px solid #e4e8ec;border-radius:4px}
+    .model-form-option{display:flex;align-items:center;gap:7px;min-width:0;color:#606a74;font-size:12px;cursor:pointer}
+    .model-form-option input{accent-color:#168bf2}
+    .model-form-option span{overflow-wrap:anywhere}
+    .model-form-hint{display:block;margin-top:7px;color:#9aa1a9;font-size:11px;line-height:1.5}
+    .model-modal-foot{display:flex;justify-content:flex-end;gap:9px;padding-top:8px;border-top:1px solid #edf0f3}
+    .model-modal-foot button{height:34px;min-width:70px;padding:0 14px;border:1px solid #dfe4e9;border-radius:4px;background:#fff;color:#626c76;font:inherit;font-size:12px;cursor:pointer}
+    .model-modal-foot .model-save{border-color:#4199ed;background:#4199ed;color:#fff}
+    .model-modal-foot .model-save:hover{background:#287fd5}
+    @media(max-width:760px){
+      .business-model-panel{padding:12px}
+      .business-model-heading{align-items:flex-start}
+      .business-model-heading .primary-btn{padding:0 10px;font-size:12px}
+      .business-model-toolbar{align-items:stretch}
+      .business-model-search{width:100%}
+      .model-form-options{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body data-page="business-model">
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="sidebar-home" href="index.html"><span class="back-icon">↶</span> 返回首页</a>
+      <nav class="side-nav">
+        <a class="nav-item" href="index.html"><span class="nav-icon">▤</span>系统管理</a>
+        <a class="nav-item" href="#"><span class="nav-icon">♟</span>组织管理</a>
+        <a class="nav-item" href="applications.html"><span class="nav-icon">✿</span>应用管理</a>
+        <a class="nav-item" href="#"><span class="nav-icon">▥</span>数据中心</a>
+        <a class="nav-item" href="#"><span class="nav-icon">▣</span>接口集成</a>
+        <a class="nav-item active" href="business-model.html"><span class="nav-icon">✿</span>业务模型</a>
+      </nav>
+    </aside>
+    <main class="main-area">
+      <a class="back-link" href="index.html">← 返回</a>
+      <section class="content-panel business-model-panel">
+        <div class="business-model-heading">
+          <div class="business-model-heading-copy">
+            <span class="heading-icon">✿</span>
+            <div>
+              <strong>业务模型</strong>
+              <p>配置多个表单之间的业务流程与审批</p>
+            </div>
+          </div>
+          <button class="primary-btn" id="new-business-model" type="button">＋ 新增业务模型</button>
+        </div>
+        <div class="business-model-toolbar">
+          <input class="business-model-search" id="business-model-search" type="search" placeholder="搜索模型名称" aria-label="搜索模型名称">
+          <button class="business-model-refresh" id="refresh-business-models" type="button">↻　刷新</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table business-model-table">
+            <thead>
+              <tr><th>模型名称</th><th>关联表单</th><th>入口表单</th><th>操作</th></tr>
+            </thead>
+            <tbody id="business-model-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="model-modal-backdrop" id="model-modal" hidden>
+    <section class="model-modal" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
+      <div class="model-modal-head">
+        <strong id="model-modal-title">新增业务模型</strong>
+        <button class="model-modal-close" id="close-model-modal" type="button" aria-label="关闭">×</button>
+      </div>
+      <form class="model-modal-form" id="business-model-form">
+        <label class="model-form-field">
+          <span>模型名称</span>
+          <input id="model-name" type="text" maxlength="80" placeholder="请输入模型名称" required>
+        </label>
+        <div class="model-form-field">
+          <span>关联表单</span>
+          <div class="model-form-options" id="model-form-options"></div>
+          <small class="model-form-hint">选择该业务模型涉及的表单，可多选。</small>
+        </div>
+        <label class="model-form-field">
+          <span>入口表单</span>
+          <select id="model-entry-form" required disabled>
+            <option value="">请先选择关联表单</option>
+          </select>
+          <small class="model-form-hint">入口表单必须属于当前模型的关联表单。</small>
+        </label>
+        <div class="model-modal-foot">
+          <button id="cancel-model-edit" type="button">取消</button>
+          <button class="model-save" type="submit">保存</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    (function () {
+      var STORAGE_KEY = "tantan-vfs-business-models-v1";
+      var FORM_OPTIONS = [
+        "业务流验收订单", "业务流验收客户", "业务流验收工单", "业务流验收回执",
+        "退回验收额度台账", "业务流验收调度单", "业务流验收调度明细",
+        "测试模块", "银行管理", "111"
+      ];
+      var DEFAULT_MODELS = [
+        {id:"bm-001",name:"业务流验收·订单到工单及回执",forms:["业务流验收订单","业务流验收客户","业务流验收工单","业务流验收回执"],entry:"业务流验收订单"},
+        {id:"bm-002",name:"业务流验收·工单核验子流程",forms:["业务流验收工单"],entry:"业务流验收工单"},
+        {id:"bm-003",name:"退回验收·读取已核额度",forms:["退回验收额度台账"],entry:"退回验收额度台账"},
+        {id:"bm-004",name:"退回验收·工单确认、占用与审批",forms:["退回验收额度台账","业务流验收工单"],entry:"退回验收额度台账"},
+        {id:"bm-005",name:"12",forms:["测试模块"],entry:"测试模块"},
+        {id:"bm-006",name:"测试",forms:["银行管理"],entry:"银行管理"},
+        {id:"bm-007",name:"业务流验收·批量调度和接口结果",forms:["业务流验收调度单","业务流验收调度明细"],entry:"业务流验收调度单"},
+        {id:"bm-008",name:"1",forms:["测试模块","111"],entry:"测试模块"}
+      ];
+      var models = [];
+      var editingId = "";
+      var rows = document.getElementById("business-model-rows");
+      var search = document.getElementById("business-model-search");
+      var modal = document.getElementById("model-modal");
+      var form = document.getElementById("business-model-form");
+      var nameInput = document.getElementById("model-name");
+      var formOptions = document.getElementById("model-form-options");
+      var entrySelect = document.getElementById("model-entry-form");
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+        });
+      }
+      function notify(message) {
+        var old = document.querySelector(".toast");
+        if (old) old.remove();
+        var toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        window.setTimeout(function () { toast.remove(); }, 2200);
+      }
+      function loadModels() {
+        try {
+          var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
+          models = Array.isArray(saved) ? saved : JSON.parse(JSON.stringify(DEFAULT_MODELS));
+        } catch (error) {
+          models = JSON.parse(JSON.stringify(DEFAULT_MODELS));
+        }
+      }
+      function persistModels() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(models));
+          return true;
+        } catch (error) {
+          notify("浏览器存储不可用，本次修改未能持久保存。");
+          return false;
+        }
+      }
+      function renderRows() {
+        var keyword = search.value.trim().toLowerCase();
+        var visible = models.filter(function (model) {
+          return model.name.toLowerCase().indexOf(keyword) !== -1;
+        });
+        if (!visible.length) {
+          rows.innerHTML = '<tr><td class="empty-row" colspan="4">暂无符合条件的业务模型</td></tr>';
+          return;
+        }
+        rows.innerHTML = visible.map(function (model) {
+          return '<tr>' +
+            '<td>' + escapeHtml(model.name) + '</td>' +
+            '<td>' + escapeHtml((model.forms || []).join("、") || "—") + '</td>' +
+            '<td>' + escapeHtml(model.entry || "—") + '</td>' +
+            '<td class="row-actions">' +
+              '<a class="model-action" href="bank-designer.html?from=business-model&amp;modelId=' + encodeURIComponent(model.id) + '&amp;modelName=' + encodeURIComponent(model.name) + '#approval-flow">设计流程</a>' +
+              '<button class="model-action" type="button" data-edit-model="' + escapeHtml(model.id) + '">编辑模型</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      }
+      function selectedForms() {
+        return Array.prototype.slice.call(formOptions.querySelectorAll('input[type="checkbox"]:checked')).map(function (input) {
+          return input.value;
+        });
+      }
+      function renderFormOptions(selected) {
+        var picked = selected || [];
+        formOptions.innerHTML = FORM_OPTIONS.map(function (name) {
+          return '<label class="model-form-option"><input type="checkbox" value="' + escapeHtml(name) + '" ' + (picked.indexOf(name) !== -1 ? "checked" : "") + '><span>' + escapeHtml(name) + '</span></label>';
+        }).join("");
+      }
+      function refreshEntryOptions(preferred) {
+        var chosen = selectedForms();
+        entrySelect.innerHTML = '<option value="">请选择入口表单</option>' + chosen.map(function (name) {
+          return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+        }).join("");
+        entrySelect.disabled = chosen.length === 0;
+        if (preferred && chosen.indexOf(preferred) !== -1) entrySelect.value = preferred;
+      }
+      function openEditor(model) {
+        editingId = model ? model.id : "";
+        document.getElementById("model-modal-title").textContent = model ? "编辑业务模型" : "新增业务模型";
+        nameInput.value = model ? model.name : "";
+        renderFormOptions(model ? model.forms : []);
+        refreshEntryOptions(model ? model.entry : "");
+        modal.hidden = false;
+        nameInput.focus();
+      }
+      function closeEditor() {
+        modal.hidden = true;
+        editingId = "";
+      }
+
+      document.getElementById("new-business-model").addEventListener("click", function () { openEditor(null); });
+      document.getElementById("close-model-modal").addEventListener("click", closeEditor);
+      document.getElementById("cancel-model-edit").addEventListener("click", closeEditor);
+      modal.addEventListener("click", function (event) { if (event.target === modal) closeEditor(); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !modal.hidden) closeEditor(); });
+      formOptions.addEventListener("change", function () { refreshEntryOptions(entrySelect.value); });
+      search.addEventListener("input", renderRows);
+      document.getElementById("refresh-business-models").addEventListener("click", function () {
+        search.value = "";
+        loadModels();
+        renderRows();
+        notify("业务模型列表已刷新");
+      });
+      rows.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-edit-model]");
+        if (!button) return;
+        var model = models.find(function (item) { return item.id === button.getAttribute("data-edit-model"); });
+        if (model) openEditor(model);
+      });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = nameInput.value.trim();
+        var selected = selectedForms();
+        var entry = entrySelect.value;
+        if (!name) { notify("请输入模型名称"); nameInput.focus(); return; }
+        if (!selected.length) { notify("请至少选择一个关联表单"); return; }
+        if (!entry || selected.indexOf(entry) === -1) { notify("请选择一个已关联的入口表单"); return; }
+        var duplicate = models.some(function (item) {
+          return item.id !== editingId && item.name.toLowerCase() === name.toLowerCase();
+        });
+        if (duplicate) { notify("模型名称已存在，请更换名称"); nameInput.focus(); return; }
+        if (editingId) {
+          var current = models.find(function (item) { return item.id === editingId; });
+          if (current) { current.name = name; current.forms = selected; current.entry = entry; }
+        } else {
+          models.push({id:"bm-" + Date.now(),name:name,forms:selected,entry:entry});
+        }
+        persistModels();
+        closeEditor();
+        renderRows();
+        notify(editingId ? "业务模型已更新" : "业务模型已新增");
+        editingId = "";
+      });
+      loadModels();
+      renderRows();
+    })();
+  </script>
+</body>
+</html>
