@@ -129,6 +129,48 @@
     .designer-body .rule-empty{padding:30px 12px;border:1px dashed #D5E0DA;border-radius:8px;text-align:center;color:#929D97;font-size:12px}
     @media(max-width:760px){.designer-body .rule-row{display:block}.designer-body .rule-label{display:block;width:auto;padding:0 0 6px}.designer-body .rule-action-top{flex-wrap:wrap}.designer-body .rule-action-mode{min-width:100%}}
 
+   
+    /* Compact inline field settings; no linkage modal. */
+    .designer-body .designer-workspace{grid-template-columns:280px minmax(360px,1fr) 340px;gap:10px}
+    .designer-body .settings-panel{overflow:hidden}
+    .designer-body .settings-section{padding:12px 14px}
+    .designer-body .settings-section h3{display:flex;align-items:center;gap:5px;margin:0 0 9px;font-size:13px}
+    .designer-body .field-option-item{padding:5px 14px;font-size:12px;color:#535e59}
+    .designer-body .hint-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1px solid #a6b1ab;border-radius:50%;font-size:10px;font-weight:600;color:#7f8d85;cursor:help;flex-shrink:0}
+    .designer-body .hint-icon:focus{outline:2px solid #167C63}
+    .designer-body .base-radio{display:flex;flex-direction:column;gap:7px;padding-left:13px;font-size:12px;color:#505a55}
+    .designer-body .base-radio label{display:flex;gap:6px;align-items:center;cursor:pointer}
+    .designer-body .base-radio input{margin:0;accent-color:#167C63}
+    .designer-body .inline-linkage{margin-top:14px;border-top:1px solid #e7ece9;padding-top:12px}
+    .designer-body .inline-linkage-heading{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#35443e;font-size:12px}
+    .designer-body .inline-count{margin-left:auto;color:#89958e;font-size:11px}
+    .designer-body .rule-groups{gap:8px}
+    .designer-body .rule-group-card{padding:10px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
+    .designer-body .rule-group-head{margin-bottom:8px}
+    .designer-body .rule-group-head strong{font-size:12px}
+    .designer-body .rule-group-delete,.designer-body .rule-action-delete{font-size:16px;padding:0 4px;line-height:1.2}
+    .designer-body .rule-row{display:block;margin:8px 0}
+    .designer-body .rule-label{display:block;width:auto;padding:0 0 5px;font-size:12px}
+    .designer-body .rule-action-list{gap:7px}
+    .designer-body .rule-action-card{padding:8px;background:#fff;border-radius:5px}
+    .designer-body .rule-action-top{gap:6px;margin-bottom:6px}
+    .designer-body .rule-action-top label{font-size:11px}
+    .designer-body .rule-action-mode{height:29px;font-size:12px;min-width:0}
+    .designer-body .rule-action-fields-label{display:flex;align-items:center;gap:5px;font-size:11px;margin:3px 0 5px}
+    .designer-body .rule-picker-trigger{min-height:31px;padding:4px 7px;border-radius:4px;gap:5px}
+    .designer-body .rule-chip{font-size:11px;padding:3px 5px;max-width:100%;overflow-wrap:anywhere}
+    .designer-body .rule-chip-list{gap:4px}
+    .designer-body .rule-picker-panel{position:static;max-height:180px;margin-top:4px;box-shadow:none;padding:6px;border-radius:4px}
+    .designer-body .rule-picker-search{height:28px;font-size:12px}
+    .designer-body .rule-option-row{padding:4px;font-size:11px;gap:4px;min-height:26px;overflow-wrap:anywhere}
+    .designer-body .rule-option-hint{font-size:10px;white-space:nowrap}
+    .designer-body .rule-add-action,.designer-body .inline-add{height:28px;border:0;background:transparent;color:#167c63;text-align:left;padding:0 3px;font-size:12px;cursor:pointer}
+    .designer-body .rule-add-action{margin-top:4px}
+    .designer-body .inline-add{margin-top:8px;width:100%}
+    .designer-body .inline-add:disabled{color:#a3ada7;cursor:not-allowed}
+    .designer-body .rule-empty{display:none}
+    @media(max-width:1100px){.designer-body .designer-workspace{grid-template-columns:minmax(330px,1fr) 320px}.designer-body .component-panel{display:none}.designer-body .settings-panel{display:block}}
+    @media(max-width:700px){.designer-body{height:auto;overflow:auto}.designer-body .designer-workspace{height:auto;grid-template-columns:1fr}.designer-body .settings-panel{display:block;overflow:visible}.designer-body .field-settings-content{height:auto;overflow:visible}.designer-body .form-canvas-area{min-height:340px}.designer-body .rule-action-top{flex-wrap:nowrap}.designer-body .rule-action-mode{min-width:0}}
   </style>
 </head>
 <body class="designer-body" data-page="designer">
@@ -196,42 +238,19 @@
       <div class="settings-title">字段设置</div>
       <div id="field-settings" class="field-settings-content">
         <section class="settings-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
-        <section class="settings-section"><h3>▾　选项内容</h3><p class="section-caption">主控字段的枚举值用于配置触发条件；一个选项值只能分配给一条规则。</p><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
-        <section class="settings-section" id="base-control-section" hidden><h3>▾　字段控制</h3><div class="property-line"><span>基础控制属性</span><select class="base-control-select" id="base-control-select"><option value="none">不控制</option><option value="readonly">只读</option><option value="required">必填</option></select></div><div class="eligibility-status eligible" id="eligibility-status">✓ 可作为受控字段</div><p class="section-caption" id="eligibility-note">基础属性为「不控制」的字段，才可以加入其他字段的联动规则。</p></section>
-        <section class="settings-section" id="linkage-settings-section"><h3>▾　字段联动</h3><div class="linkage-summary"><strong id="linkage-summary-count">已配置 2 条规则</strong><span>按需新增规则组；每组可以配置多个控制动作和受控字段。</span></div><button class="linkage-entry" id="open-linkage" type="button">配置联动规则</button></section>
-        <section class="settings-section" id="target-settings-section" hidden><h3>▾　受控字段资格</h3><p class="section-caption">仅基础控制属性为「不控制」的字段可以被联动规则控制。未命中规则时，字段保持基础属性。</p></section>
+        <section class="settings-section" id="master-options-section"><h3>▾　选项内容</h3><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
+        <section class="settings-section" id="base-control-section"><h3>▾　字段控制 <span class="hint-icon" tabindex="0" aria-label="字段控制说明" title="仅基础控制为不控制的字段可作为受控字段。已被联动引用的字段须先解除引用，才能改为只读或必填。">i</span></h3>
+          <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label><input type="radio" name="base-control" value="none"> 不控制</label></div>
+          <div id="linkage-settings-section" class="inline-linkage">
+            <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任意选项值时执行该组动作。不同规则组的选项值互斥；同组的受控字段不可重复。未命中时恢复基础控制属性。">i</span><span id="rule-count" class="inline-count"></span></div>
+            <div id="rule-groups" class="rule-groups"></div>
+            <button class="inline-add" id="add-rule" type="button">＋ 添加联动规则</button>
+          </div>
+        </section>
+        <section class="settings-section"><h3>▾　字段权限</h3><label class="check-line"><input type="checkbox" checked> 新增时显示</label><label class="check-line"><input type="checkbox" checked> 编辑时显示</label><label class="check-line"><input type="checkbox" checked> 详情时显示</label></section>
       </div>
     </aside>
   </div>
-
-  <div class="linkage-backdrop" id="linkage-modal" hidden>
-    <section class="linkage-dialog" role="dialog" aria-modal="true" aria-labelledby="linkage-title">
-      <header class="linkage-head">
-        <div><h2 id="linkage-title">字段联动配置</h2><p>按需新增规则组：选择触发选项值，再设置控制动作和受控字段。</p></div>
-        <button class="linkage-close" id="close-linkage" type="button" aria-label="关闭">×</button>
-      </header>
-      <div class="linkage-body">
-        <div class="master-summary">
-          <div><small>主控字段</small><strong>下拉选项</strong></div>
-          <div><small>触发方式</small><strong>命中任意一个已选选项值</strong></div>
-          <div><small>可用选项</small><strong>新合作 / 新增银行 / 增续</strong></div>
-        </div>
-        <div class="rule-toolbar">
-          <div><strong>联动规则组</strong><span class="rule-count" id="rule-count">2 条规则</span><p>同一规则组可以添加多个控制动作；不同规则组的选项值不能重复。</p></div>
-          <button class="outline-btn" id="add-rule" type="button">＋ 添加规则</button>
-        </div>
-        <div class="rule-groups" id="rule-groups"></div>
-        <div class="linkage-legend">
-          <div><span class="legend-dot legend-required"></span><strong>必填</strong><span>允许填写，提交时必须有值</span></div>
-          <div><span class="legend-dot legend-readonly"></span><strong>只读</strong><span>显示字段并保留已有值，但不能修改</span></div>
-          <div><span class="legend-dot legend-none"></span><strong>不控制</strong><span>沿用字段基础控制属性</span></div>
-        </div>
-        <div class="linkage-tip"><strong>配置说明：</strong>① 一个枚举值只能分配给一个规则组，已被其他规则使用的选项值会置灰。② 同一规则组内，同一个字段不能重复添加到多个控制动作；不同规则组可以控制相同字段。③ 受控字段仅支持基础控制属性为「不控制」的字段。④ 未命中任何规则时，受控字段保持基础属性；由于受控字段基础属性必须为「不控制」，因此未命中时可编辑且非必填。</div>
-      </div>
-      <footer class="linkage-foot"><span class="dirty-state saved" id="linkage-dirty-state">当前规则已保存</span><div><button class="outline-btn" id="cancel-linkage" type="button">取消</button><button class="primary-btn" id="save-linkage" type="button">保存规则</button></div></footer>
-    </section>
-  </div>
-
   <script src="assets/js/app.js"></script>
   <script>
   (function(){
@@ -245,7 +264,7 @@
     var rules=clone(initialRules),draft=null,dirty=false,selectedId=mainId,serial=0,nextRuleId=3,nextActionId=3;
     var pickerState=null,pickerSearch="";
     var form=document.getElementById("form-fields");
-    var modal=document.getElementById("linkage-modal");
+    var previewValues={};
     var ruleGroups=document.getElementById("rule-groups");
     var previewOverlay=document.getElementById("preview-overlay");
     var baseControlSelect=document.getElementById("base-control-select");
@@ -287,33 +306,18 @@
       var node=element("div","toast",message);document.body.appendChild(node);
       setTimeout(function(){node.remove();},2400);
     }
-    function markDirty(){
-      dirty=true;
-      var state=document.getElementById("linkage-dirty-state");
-      state.textContent="有未保存的修改";state.classList.remove("saved");
-    }
+    function markDirty(){dirty=true;document.getElementById("save-form").textContent="保存 *";}
     function setSelected(id){
-      selectedId=id;
+      selectedId=id;pickerState=null;
       fields().forEach(function(f){f.classList.toggle("selected",f.dataset.fieldId===id);});
       var f=info(id);if(!f)return;
       var master=id===mainId;
       document.getElementById("selected-field-name").textContent=f.name;
       document.getElementById("selected-field-type").textContent=f.type;
       document.getElementById("linkage-settings-section").hidden=!master;
-      document.getElementById("base-control-section").hidden=master;
-      document.getElementById("target-settings-section").hidden=master;
-      if(master){
-        document.getElementById("linkage-summary-count").textContent="已配置 "+rules.length+" 条规则";
-      }else{
-        baseControlSelect.value=f.base;
-        var eligible=f.base==="none";
-        var status=document.getElementById("eligibility-status");
-        status.className="eligibility-status "+(eligible?"eligible":"ineligible");
-        status.textContent=eligible?"✓ 可作为受控字段":"! 不可作为受控字段";
-        document.getElementById("eligibility-note").textContent=eligible?
-          "当前基础属性为「不控制」，可以加入主控字段的联动规则。":
-          "只有基础控制属性为「不控制」的字段才能加入联动规则。请先将基础属性调整为「不控制」。";
-      }
+      document.getElementById("master-options-section").hidden=!master;
+      baseControlSelect.querySelectorAll("input").forEach(function(r){r.checked=r.value===f.base;});
+      if(master)renderRuleGroups();
     }
     form.addEventListener("click",function(e){
       var field=e.target.closest(".form-field");if(field){ensureIds();setSelected(field.dataset.fieldId);}
@@ -323,17 +327,12 @@
         setTimeout(function(){ensureIds();var list=fields();if(list.length)setSelected(list[list.length-1].dataset.fieldId);},0);
       });
     });
-    baseControlSelect.addEventListener("change",function(){
+    baseControlSelect.addEventListener("change",function(e){
       var f=info(selectedId);if(!f)return;
-      var next=this.value;
-      var isUsed=rules.some(function(r){return(r.actions||[]).some(function(a){return(a.fields||[]).includes(selectedId);});});
-      if(next!=="none"&&isUsed){
-        alert("该字段已被联动规则引用。请先在字段联动配置中移除该字段，再修改基础控制属性。");
-        this.value=f.base;return;
-      }
-      f.element.dataset.baseControl=next;
-      setSelected(selectedId);
-      toast("基础控制属性已更新，请记得保存表单");
+      var next=e.target.value;
+      var used=draft.some(function(r){return r.actions.some(function(a){return a.fields.includes(selectedId);});});
+      if(next!=="none"&&used){toast("该字段已被联动引用，请先解除引用。");setSelected(selectedId);return;}
+      f.element.dataset.baseControl=next;markDirty();setSelected(selectedId);
     });
     function isPickerOpen(type,ruleId,actionId){
       return pickerState&&pickerState.type===type&&pickerState.ruleId===ruleId&&(pickerState.actionId||null)===(actionId||null);
@@ -342,12 +341,12 @@
       if(isPickerOpen(type,ruleId,actionId)){pickerState=null;}else{pickerState={type:type,ruleId:ruleId,actionId:actionId||null};pickerSearch="";}
       renderRuleGroups();
     }
-    function makeChips(values,onRemove){
+    function makeChips(values,onRemove,display){
       var chips=element("span","rule-chip-list");
       if(!values.length)chips.appendChild(element("span","rule-picker-placeholder","请选择（支持多选）"));
       values.forEach(function(value){
         var chip=element("span","rule-chip");
-        chip.appendChild(element("span","",value));
+        chip.appendChild(element("span","",display?display(value):value));
         chip.appendChild(button("×","",function(e){onRemove(value);}));
         chip.lastChild.addEventListener("click",function(e){e.stopPropagation();});
         chips.appendChild(chip);
@@ -361,7 +360,7 @@
       items.forEach(function(item){
         var row=element("label","rule-option-row");row.dataset.search=item.label.toLowerCase();
         var cb=document.createElement("input");cb.type="checkbox";cb.checked=selected(item.value);
-        var disabled=isDisabled(item.value);cb.disabled=disabled;if(disabled)row.classList.add("disabled");
+        var disabled=isDisabled(item.value);cb.disabled=disabled;if(disabled)row.classList.add("disabled");row.hidden=!item.label.toLowerCase().includes(pickerSearch.toLowerCase());
         cb.addEventListener("change",function(){onChange(item.value,cb.checked);});
         row.appendChild(cb);row.appendChild(element("span","",item.label));
         if(disabled&&item.hint)row.appendChild(element("span","rule-option-hint",item.hint));
@@ -370,21 +369,21 @@
       if(!items.length)list.appendChild(element("div","rule-picker-placeholder",emptyText||"暂无可选项"));
       search.addEventListener("input",function(){
         pickerSearch=search.value;
-        Array.prototype.forEach.call(list.children,function(row){row.hidden=!row.dataset.search.includes(pickerSearch.toLowerCase());});
+        Array.prototype.forEach.call(list.children,function(row){row.hidden=!!row.dataset.search&&!row.dataset.search.includes(pickerSearch.toLowerCase());});
       });
       panel.appendChild(search);panel.appendChild(list);
       return panel;
     }
     function makeValuePicker(rule){
       var wrap=element("div","rule-picker-wrap");
-      var trigger=button("","rule-picker-trigger",function(){togglePicker("values",rule.id,null);});
+      var trigger=element("div","rule-picker-trigger");trigger.tabIndex=0;trigger.setAttribute("role","button");trigger.addEventListener("click",function(){togglePicker("values",rule.id,null);});trigger.addEventListener("keydown",function(e){if(e.target===trigger&&(e.key==="Enter"||e.key===" ")){e.preventDefault();togglePicker("values",rule.id,null);}});
       trigger.appendChild(makeChips(rule.values,function(value){
         rule.values=rule.values.filter(function(v){return v!==value;});
         pickerState={type:"values",ruleId:rule.id,actionId:null};markDirty();renderRuleGroups();
       }));
       trigger.appendChild(element("span","","⌄"));wrap.appendChild(trigger);
       if(isPickerOpen("values",rule.id,null)){
-        var items=options.map(function(v){return{value:v,label:v};});
+        var items=options.map(function(v){return{value:v,label:v,hint:"已占用"};});
         wrap.appendChild(makeSearchPanel(items,function(v){return rule.values.includes(v);},function(v){return draft.some(function(other){return other.id!==rule.id&&other.values.includes(v);});},function(v,checked){
           rule.values=checked?rule.values.concat([v]):rule.values.filter(function(x){return x!==v;});
           pickerState={type:"values",ruleId:rule.id,actionId:null};markDirty();renderRuleGroups();
@@ -394,11 +393,11 @@
     }
     function makeFieldPicker(rule,action){
       var wrap=element("div","rule-picker-wrap");
-      var trigger=button("","rule-picker-trigger",function(){togglePicker("fields",rule.id,action.id);});
+      var trigger=element("div","rule-picker-trigger");trigger.tabIndex=0;trigger.setAttribute("role","button");trigger.addEventListener("click",function(){togglePicker("fields",rule.id,action.id);});trigger.addEventListener("keydown",function(e){if(e.target===trigger&&(e.key==="Enter"||e.key===" ")){e.preventDefault();togglePicker("fields",rule.id,action.id);}});
       trigger.appendChild(makeChips(action.fields,function(value){
         action.fields=action.fields.filter(function(v){return v!==value;});
         pickerState={type:"fields",ruleId:rule.id,actionId:action.id};markDirty();renderRuleGroups();
-      }));
+      },function(id){var m=info(id);return m?m.name:"已失效字段";}));
       trigger.appendChild(element("span","","⌄"));wrap.appendChild(trigger);
       if(isPickerOpen("fields",rule.id,action.id)){
         var candidates=fields().filter(function(f){return f.dataset.fieldId!==mainId&&baseControl(f)==="none";});
@@ -415,7 +414,7 @@
     function renderAction(rule,action,index){
       var card=element("div","rule-action-card");
       var top=element("div","rule-action-top");
-      top.appendChild(element("label","","控制动作 "+(index+1)));
+      top.appendChild(element("label","","控制动作"));
       var select=element("select","rule-action-mode");
       [["readonly","只读"],["required","必填"],["none","不控制"]].forEach(function(pair){
         var option=document.createElement("option");option.value=pair[0];option.textContent=pair[1];select.appendChild(option);
@@ -423,25 +422,25 @@
       select.value=action.mode;
       select.addEventListener("change",function(){action.mode=select.value;markDirty();});
       top.appendChild(select);
-      top.appendChild(button("删除","rule-action-delete",function(){
+      top.appendChild(button("×","rule-action-delete",function(){
         rule.actions=rule.actions.filter(function(a){return a.id!==action.id;});
         if(pickerState&&pickerState.actionId===action.id)pickerState=null;
         markDirty();renderRuleGroups();
       }));
       card.appendChild(top);
-      card.appendChild(element("label","rule-action-fields-label","受控字段"));
+      var fl=element("label","rule-action-fields-label","受控字段");var tip=element("span","hint-icon","i");tip.tabIndex=0;tip.title="仅基础字段控制为「不控制」的字段可选；同组内每个字段仅可选择一次。";tip.setAttribute("aria-label",tip.title);fl.appendChild(tip);card.appendChild(fl);
       card.appendChild(makeFieldPicker(rule,action));
       return card;
     }
     function renderRuleGroups(){
       ruleGroups.innerHTML="";
-      document.getElementById("rule-count").textContent=draft.length+" 条规则";
+      document.getElementById("rule-count").textContent=draft.length?draft.length+" 条":"";document.getElementById("add-rule").disabled=options.every(function(v){return draft.some(function(r){return r.values.includes(v);});})||draft.some(function(r){return !r.values.length;});document.getElementById("add-rule").title=document.getElementById("add-rule").disabled?"请先完成当前规则，或释放已占用选项值。":"";
       if(!draft.length){ruleGroups.appendChild(element("div","rule-empty","暂未配置联动规则。点击「添加规则」开始配置。"));return;}
       draft.forEach(function(rule,index){
         var card=element("section","rule-group-card");
         var head=element("div","rule-group-head");
         head.appendChild(element("strong","","规则 "+(index+1)));
-        head.appendChild(button("删除规则","rule-group-delete",function(){
+        head.appendChild(button("×","rule-group-delete",function(){
           draft=draft.filter(function(r){return r.id!==rule.id;});
           if(pickerState&&pickerState.ruleId===rule.id)pickerState=null;
           markDirty();renderRuleGroups();
@@ -452,7 +451,7 @@
         var valueControl=element("div","rule-control");
         valueControl.appendChild(makeValuePicker(rule));valueRow.appendChild(valueControl);card.appendChild(valueRow);
         var actionRow=element("div","rule-row");
-        actionRow.appendChild(element("label","rule-label","控制动作"));
+
         var actionControl=element("div","rule-control");
         var actionList=element("div","rule-action-list");
         rule.actions.forEach(function(action,actionIndex){actionList.appendChild(renderAction(rule,action,actionIndex));});
@@ -461,20 +460,8 @@
           rule.actions.push({id:nextActionId++,mode:"readonly",fields:[]});markDirty();renderRuleGroups();
         }));
         actionRow.appendChild(actionControl);card.appendChild(actionRow);
-        var summary=rule.values.length?"当 A 字段选择 "+rule.values.join("、")+" 时，执行本规则中的控制动作。":"请选择至少一个选项值。";
-        card.appendChild(element("div","section-caption",summary));
         ruleGroups.appendChild(card);
       });
-    }
-    function openModal(){
-      ensureIds();draft=clone(rules);dirty=false;pickerState=null;pickerSearch="";
-      renderRuleGroups();modal.hidden=false;
-      var state=document.getElementById("linkage-dirty-state");
-      state.textContent="当前规则已保存";state.classList.add("saved");
-    }
-    function closeModal(){
-      if(dirty&&!confirm("当前规则尚未保存，确定放弃修改吗？"))return;
-      modal.hidden=true;draft=null;pickerState=null;
     }
     function validateDraft(){
       var seenValues={};
@@ -502,21 +489,13 @@
       }
       return"";
     }
-    document.getElementById("open-linkage").addEventListener("click",openModal);
     document.getElementById("add-rule").addEventListener("click",function(){
       draft.push({id:nextRuleId++,values:[],actions:[{id:nextActionId++,mode:"readonly",fields:[]}]});
       markDirty();pickerState=null;renderRuleGroups();
     });
-    document.getElementById("close-linkage").addEventListener("click",closeModal);
-    document.getElementById("cancel-linkage").addEventListener("click",closeModal);
-    document.getElementById("save-linkage").addEventListener("click",function(){
-      var error=validateDraft();if(error){toast(error);return;}
-      rules=clone(draft);persist();dirty=false;modal.hidden=true;draft=null;pickerState=null;
-      setSelected(selectedId);toast("字段联动规则已保存");
-    });
-    modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
+    document.addEventListener("click",function(e){if(pickerState&&!e.target.closest(".rule-picker-wrap")&&e.target.isConnected){pickerState=null;renderRuleGroups();}});
     function actionFor(fieldId,selectedValue){
-      var active=rules.find(function(rule){return rule.values.includes(selectedValue);});
+      var active=draft.find(function(rule){return rule.values.includes(selectedValue);});
       if(!active)return null;
       for(var i=0;i<active.actions.length;i++)if(active.actions[i].fields.includes(fieldId))return active.actions[i].mode;
       return null;
@@ -525,7 +504,7 @@
       var host=document.getElementById("preview-fields");host.innerHTML="";
       fields().forEach(function(f){
         var id=f.dataset.fieldId,meta=info(id),isMaster=id===mainId;
-        var mode=isMaster?null:(actionFor(id,selected)||meta.base);
+        var mode=isMaster?meta.base:(actionFor(id,selected)||meta.base);
         var readonly=mode==="readonly",required=mode==="required";
         var box=element("div","preview-field"+(isMaster?" preview-master":""));
         var label=element("label","",meta.name);
@@ -538,11 +517,11 @@
           (isMaster?options:["选项1","选项2"]).forEach(function(value){var option=document.createElement("option");option.value=value;option.textContent=value;control.appendChild(option);});
         }else{control=document.createElement("input");control.type="text";control.placeholder="请输入";}
         if(isMaster){
-          control.value=selected||"";
+          control.value=selected||"";control.disabled=readonly;control.required=required;
           control.addEventListener("change",function(){renderPreview(control.value);});
         }else{
-          control.disabled=readonly;
-          control.required=required;
+          control.value=previewValues[id]||"";control.disabled=readonly;
+          control.required=required;control.addEventListener("input",function(){previewValues[id]=control.value;});
         }
         box.appendChild(control);
         var stateText=isMaster?"主控字段 · 选择不同值触发联动":mode==="required"?"当前状态：必填":mode==="readonly"?"当前状态：只读":"当前状态：不控制（基础属性）";
@@ -550,14 +529,18 @@
         host.appendChild(box);
       });
     }
-    document.getElementById("preview-btn").addEventListener("click",function(){
-      renderPreview("");previewOverlay.hidden=false;
-    });
-    document.getElementById("save-form").addEventListener("click",function(){persist();toast("表单演示配置已保存在当前浏览器");});
+    document.getElementById("preview-btn").addEventListener("click",function(e){
+      e.stopImmediatePropagation();var error=validateDraft();if(error){toast(error);return;}
+      previewValues={};renderPreview("");previewOverlay.hidden=false;
+    },true);
+    document.getElementById("save-form").addEventListener("click",function(e){
+      e.stopImmediatePropagation();var error=validateDraft();if(error){toast(error);return;}
+      rules=clone(draft);persist();dirty=false;this.textContent="保存";toast("已保存");
+    },true);
     document.getElementById("close-preview").addEventListener("click",function(){previewOverlay.hidden=true;});
     previewOverlay.addEventListener("click",function(e){if(e.target===previewOverlay)previewOverlay.hidden=true;});
-    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.hidden)closeModal();});
-    readSaved();ensureIds();setSelected(mainId);
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(pickerState){pickerState=null;renderRuleGroups();}else{previewOverlay.hidden=true;}}});
+    readSaved();ensureIds();draft=clone(rules);setSelected(mainId);
   })();
   </script>
 </body>
