@@ -256,12 +256,63 @@
     .ap-full{width:100%}.ap-hint{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #9da4ab;border-radius:50%;font-size:10px;color:#8e959d;cursor:help;margin-left:5px;vertical-align:middle}
     .ap-muted{font-size:12px;color:#9299a0}
     .ap-perms{width:100%;border-collapse:collapse;table-layout:fixed}.ap-perms th,.ap-perms td{border:1px solid #eef0f3;padding:9px 10px;text-align:center}.ap-perms th{background:#eef3fd;font-weight:600}.ap-perms td:first-child,.ap-perms th:first-child{width:56%;text-align:left}
-    .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules select{width:100%}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-when{width:96px}.ap-rules .ap-ops{width:86px;text-align:right}
+    .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-when{width:112px}.ap-rules .ap-ops{width:142px;text-align:right;white-space:nowrap}
+
+    .ap-rule-picker{position:relative;min-width:0}
+    .ap-rule-picker input{width:100%;height:32px;padding:4px 28px 4px 8px!important;border:1px solid #dfe4ea;border-radius:3px;background:#fff}
+    .ap-rule-picker input:focus{outline:0;border-color:#4199ed;box-shadow:0 0 0 2px #4199ed1c}
+    .ap-rule-picker-arrow{position:absolute;right:9px;top:4px;color:#7c858e;pointer-events:none}
+    .ap-rule-options{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:35;max-height:220px;overflow:auto;background:#fff;border:1px solid #dfe4ea;border-radius:4px;box-shadow:0 5px 16px #0002}
+    .ap-rule-options[hidden]{display:none!important}
+    .ap-rule-options button{display:block;width:100%;padding:8px 10px;border:0;background:#fff;text-align:left;color:#4a5158;cursor:pointer}
+    .ap-rule-options button:hover{background:#edf5ff;color:#2d7fd2}
+    .ap-rule-options-empty{padding:10px;color:#9299a0;font-size:12px}
+
     .ap-text-btn{border:0;background:transparent;color:#408fe4;padding:3px 5px;cursor:pointer}.ap-text-btn:disabled{color:#b9c0c7;cursor:not-allowed}.ap-text-btn.danger{color:#b65d5d}
     .ap-add{border:0;background:transparent;color:#4199ed;padding:6px 0;cursor:pointer}.ap-empty{padding:12px 0;color:#999;font-size:12px}
     #ap-menu{position:fixed;z-index:80;background:white;border:1px solid #e1e4e7;box-shadow:0 4px 16px #0002;padding:10px;width:245px;max-height:65vh;overflow:auto}
     #ap-menu strong{display:block;padding:5px 6px 8px}#ap-menu input{width:100%;padding:7px;border:1px solid #9fc6ee;margin-bottom:6px}#ap-menu button{display:block;width:100%;border:0;background:white;text-align:left;padding:9px;color:#555}#ap-menu button:hover:not(:disabled){background:#eff5fb}#ap-menu button:disabled{color:#aaa}
     .ap-toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:120;max-width:90vw;background:white;border:1px solid #e6e9ec;border-radius:6px;box-shadow:0 5px 18px #0002;padding:10px 14px;color:#555;display:flex;align-items:center;gap:8px;font-size:13px}.ap-toast b{background:#efb23a;color:white;border-radius:50%;width:16px;height:16px;text-align:center;line-height:16px}.ap-toast.ok b{background:#29a66e}
+
+    #ap-rule-viewer[hidden]{display:none!important}
+    #ap-rule-viewer{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:#fff;color:#3f454c;font-size:13px}
+    .ap-rule-viewer-header{height:58px;min-height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#4389ed;color:#fff}
+    .ap-rule-viewer-heading{display:flex;align-items:center;gap:14px}.ap-rule-viewer-heading strong{font-size:16px;font-weight:600}.ap-rule-viewer-heading span{font-size:12px;opacity:.9}
+    .ap-rule-viewer-header button{border:0;background:transparent;color:#fff;font-size:25px;line-height:1;cursor:pointer;width:34px;height:34px}
+    .ap-rule-viewer-main{display:grid;grid-template-columns:minmax(0,1fr) 420px;flex:1;min-height:0}
+    .ap-rule-viewer-graph-panel{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #e7e9ed}
+    .ap-rule-viewer-toolbar{height:48px;min-height:48px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8ebef;background:#fff}
+    .ap-rule-viewer-zoom{display:flex;align-items:center;gap:6px}.ap-rule-viewer-zoom button{height:28px;min-width:30px;padding:0 8px;border:1px solid #e1e5ea;background:#fff;border-radius:3px;color:#555;cursor:pointer}.ap-rule-viewer-zoom span{min-width:44px;text-align:center;color:#66717d;font-size:12px}
+    .ap-rule-viewer-canvas{flex:1;min-height:0;overflow:auto;padding:24px;background-color:#f7f8fb;background-image:radial-gradient(#dfe4eb 1px,transparent 1px);background-size:16px 16px}
+    .ap-rule-viewer-stage{position:relative;margin:0 auto}
+    .ap-rule-viewer-graph{position:relative;transform-origin:top left}
+    .ap-rule-viewer-lines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+    .ap-rule-flow-node{position:absolute;left:320px;display:flex;align-items:center;justify-content:center;gap:9px;transform:translateX(-50%);width:200px;height:64px;padding:8px 12px;border:2px solid #65a486;border-radius:11px;background:#f2faf5;color:#39795d;text-align:center;cursor:pointer;box-sizing:border-box;box-shadow:0 1px 2px #00000008}
+    .ap-rule-flow-node:hover{background:#eaf6ef}
+    .ap-rule-flow-node.active{outline:2px solid #4389ed;outline-offset:3px;border-color:#4389ed;background:#f5faff;color:#3479c8}
+    .ap-rule-flow-icon{font-size:18px;line-height:1;flex:0 0 auto}
+    .ap-rule-flow-name{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+    .ap-rule-flow-node.start,.ap-rule-flow-node.end{width:42px;height:42px;padding:0;border-radius:50%;background:#f2faf5}
+    .ap-rule-flow-node.start .ap-rule-flow-name,.ap-rule-flow-node.end .ap-rule-flow-name{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#4d916f}
+    .ap-rule-flow-node.start.active,.ap-rule-flow-node.end.active{background:#f5faff}
+    .ap-rule-flow-node.decision{width:150px;height:70px;border-radius:3px;transform:translateX(-50%) rotate(0deg);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#f2faf5;border:0;outline:2px solid #65a486}
+    .ap-rule-flow-node.decision .ap-rule-flow-name{max-width:90px}
+    .ap-rule-viewer-properties{display:flex;flex-direction:column;min-height:0;background:#fff}
+    .ap-rule-viewer-properties-head{height:58px;min-height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8ebef}
+    .ap-rule-viewer-properties-head strong{font-size:16px}.ap-rule-viewer-properties-head span{padding:3px 8px;border-radius:10px;background:#f0f5fb;color:#5682b5;font-size:11px}
+    .ap-rule-viewer-property-content{overflow:auto;padding:20px 22px 28px}
+    .ap-rule-property-summary{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid #edf0f3}
+    .ap-rule-property-label{display:block;margin:0 0 5px;color:#8a929b;font-size:12px}
+    .ap-rule-property-summary strong{font-size:15px;color:#3d4650}
+    .ap-rule-property-row{padding:0 0 15px;margin:0 0 14px;border-bottom:1px solid #f0f2f5}
+    .ap-rule-property-row label{display:block;margin-bottom:7px;color:#777f88;font-size:12px}
+    .ap-rule-property-value{color:#424a53;line-height:1.65;overflow-wrap:anywhere}
+    .ap-rule-property-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .ap-rule-property-chips span{padding:4px 8px;border-radius:4px;background:#f1f5fa;color:#536579;font-size:12px}
+    .ap-rule-property-condition{padding:10px 12px;background:#f5f7fa;border:1px solid #e8edf2;border-radius:5px;line-height:1.7}
+    .ap-rule-property-empty{padding:18px 0;color:#969da5;font-size:12px}
+    @media(max-width:900px){.ap-rule-viewer-main{grid-template-columns:1fr;grid-template-rows:minmax(320px,1fr) minmax(220px,38vh)}.ap-rule-viewer-graph-panel{border-right:0;border-bottom:1px solid #e7e9ed}.ap-rule-viewer-properties{min-height:220px}.ap-rule-viewer-heading{gap:8px}.ap-rule-viewer-heading strong{font-size:14px}}
+
     @media(max-width:850px){#approval-page{padding:10px}.ap-toolbar{height:auto}.ap-drawer{width:95vw}.ap-drawer-body{padding:15px}.ap-tabs{gap:15px}.ap-stage{left:100px}}
 
 </style>
@@ -363,6 +414,37 @@
     <nav class="ap-tabs" id="ap-tabs"></nav><div class="ap-drawer-body" id="ap-body"></div>
     <div class="ap-drawer-foot"><button class="ap-btn" id="ap-cancel">取消</button><button class="ap-btn primary" id="ap-confirm">确定</button></div>
   </aside></div>
+  <div id="ap-rule-viewer" hidden role="dialog" aria-modal="true" aria-label="规则配置详情">
+    <header class="ap-rule-viewer-header">
+      <div class="ap-rule-viewer-heading"><strong id="ap-rule-viewer-title">规则配置详情</strong><span>规则配置图 · 只读查看</span></div>
+      <button id="ap-rule-viewer-close" type="button" aria-label="关闭规则详情">×</button>
+    </header>
+    <div class="ap-rule-viewer-main">
+      <section class="ap-rule-viewer-graph-panel">
+        <div class="ap-rule-viewer-toolbar">
+          <strong>规则流程图</strong>
+          <div class="ap-rule-viewer-zoom">
+            <button type="button" data-rule-viewer-action="zoom-out" aria-label="缩小">−</button>
+            <span id="ap-rule-viewer-zoom-label">100%</span>
+            <button type="button" data-rule-viewer-action="zoom-in" aria-label="放大">＋</button>
+            <button type="button" data-rule-viewer-action="fit">适配</button>
+          </div>
+        </div>
+        <div id="ap-rule-viewer-canvas" class="ap-rule-viewer-canvas">
+          <div id="ap-rule-viewer-stage" class="ap-rule-viewer-stage">
+            <div id="ap-rule-viewer-graph" class="ap-rule-viewer-graph">
+              <svg id="ap-rule-viewer-lines" class="ap-rule-viewer-lines" aria-hidden="true"></svg>
+              <div id="ap-rule-viewer-nodes"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside class="ap-rule-viewer-properties">
+        <div class="ap-rule-viewer-properties-head"><strong>属性配置</strong><span>只读</span></div>
+        <div id="ap-rule-viewer-property-content" class="ap-rule-viewer-property-content"></div>
+      </aside>
+    </div>
+  </div>
   <div id="ap-menu" hidden><div class="ap-menu-head"><strong>更改节点类型</strong><div class="ap-menu-tools"><button type="button" data-menu-layout="grid" title="分栏视图">Ⅲ</button><button type="button" data-menu-layout="list" title="列表视图">☰</button><button type="button" data-menu-reset title="恢复默认">↶</button></div></div><input id="ap-menu-search" placeholder="搜索节点类型"><div id="ap-menu-options"></div></div>
 
 <script src="assets/js/app.js"></script>
@@ -696,6 +778,55 @@ let lastStartClick=0,lastStartId="";
 function startActions(){return '<button disabled title="添加结束事件（本原型已有结束节点）">'+eventIcon("end")+'</button><button disabled title="添加网关（暂未实现）">◇</button><button title="添加后续任务">▢</button><button disabled title="添加中间事件（暂未实现）">'+eventIcon("intermediate")+'</button><button disabled title="添加文本注释（暂未实现）">⋯[</button><span></span><button title="更改节点类型" aria-label="更改节点类型">⚒</button><button disabled title="当前流程必须保留开始节点">♜</button><button class="ap-start-settings-btn" title="编辑节点">✎</button><button class="ap-start-link-btn" disabled title="连接节点（暂未实现）">↗</button>'}
 const catalog=[{id:"RULE-001",name:"查询关联单据数据",when:"submit",version:"V1.0"},{id:"RULE-002",name:"初始化当前单据数据",when:"submit",version:"V1.0"},{id:"RULE-003",name:"更新关联单据字段",when:"nodeApproved",version:"V1.0"},{id:"RULE-004",name:"创建后续业务单据",when:"approved",version:"V1.0"},{id:"RULE-005",name:"回写单据关联关系",when:"approved",version:"V1.0"},{id:"RULE-006",name:"计算当前业务数据",when:"node",version:"V1.0"},{id:"RULE-007",name:"判断业务类型",when:"node",version:"V1.0",decision:true}];
 const timing={submit:"业务提交后",nodeApproved:"当前审批节点通过后",approved:"全部审批通过后",node:"节点执行时"};
+
+const ruleDesigns={
+ "RULE-001":{selected:"lookup",nodes:[
+  {id:"start",type:"start",name:"保存测试订单",details:{"事件类型":"开始事件","触发方式":"业务提交后"}},
+  {id:"amount",type:"service",name:"接入订单金额",details:{"节点输出参数":["orderAmount"],"数据来源":"当前订单","处理方式":"读取订单金额并写入规则上下文"}},
+  {id:"lookup",type:"service",name:"按订单查询客户",details:{"节点输出参数":["customerList"],"查询表单":"业务流验收客户","查询对象":"表单数据","结果类型":"多条列表","没有结果时":"停止并提示","查询条件":"查询目标表单 → 业务流验收客户 → 客户编码 等于 保存测试订单 → 业务流验收订单 → 客户编码"}},
+  {id:"collect",type:"service",name:"整理客户集合",details:{"输入参数":["customerList"],"处理方式":"去重并整理客户记录","输出参数":["uniqueCustomers"]}},
+  {id:"auth",type:"service",name:"读取唯一客户授权",details:{"输入参数":["uniqueCustomers"],"查询对象":"客户授权记录","处理方式":"读取有效授权信息","输出参数":["customerAuthorizations"]}},
+  {id:"calculate",type:"service",name:"计算客户数量与金额",details:{"输入参数":["uniqueCustomers","orderAmount"],"计算内容":"客户数量、关联订单金额汇总","输出参数":["customerCount","totalAmount"]}},
+  {id:"end",type:"end",name:"返回查询结果",details:{"输出参数":["customerList","customerCount","totalAmount"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-002":{selected:"init",nodes:[
+  {id:"start",type:"start",name:"提交当前单据",details:{"事件类型":"开始事件","触发方式":"业务提交后"}},
+  {id:"read",type:"service",name:"读取单据默认值",details:{"输入参数":["当前单据"],"数据来源":"当前业务表单","输出参数":["defaultValues"]}},
+  {id:"init",type:"service",name:"初始化当前单据数据",details:{"处理方式":"根据默认值初始化当前单据字段","输出参数":["initializedData"]}},
+  {id:"end",type:"end",name:"返回初始化结果",details:{"输出参数":["initializedData"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-003":{selected:"update",nodes:[
+  {id:"start",type:"start",name:"审批节点通过",details:{"事件类型":"审批事件","触发时机":"当前审批节点通过后"}},
+  {id:"locate",type:"service",name:"定位关联单据",details:{"输入参数":["关联单据ID"],"查询对象":"关联业务单据","输出参数":["relatedRecord"]}},
+  {id:"update",type:"service",name:"更新关联单据字段",details:{"输入参数":["relatedRecord","审批结果"],"处理方式":"按规则映射更新关联单据字段","输出参数":["updatedRecord"]}},
+  {id:"end",type:"end",name:"返回更新结果",details:{"输出参数":["updatedRecord"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-004":{selected:"create",nodes:[
+  {id:"start",type:"start",name:"全部审批通过",details:{"事件类型":"开始事件","触发时机":"全部审批通过后"}},
+  {id:"assemble",type:"service",name:"组装后续业务单据",details:{"输入参数":["已审批单据"],"处理方式":"映射并组装新业务单据字段","输出参数":["newRecordPayload"]}},
+  {id:"create",type:"service",name:"创建业务单据",details:{"输入参数":["newRecordPayload"],"执行操作":"创建目标业务单据","输出参数":["newRecordId"]}},
+  {id:"end",type:"end",name:"返回新单据编号",details:{"输出参数":["newRecordId"],"结果处理":"返回新建单据标识"}}
+ ]},
+ "RULE-005":{selected:"writeback",nodes:[
+  {id:"start",type:"start",name:"新单据创建成功",details:{"事件类型":"开始事件","触发时机":"新单据创建成功后"}},
+  {id:"read",type:"service",name:"读取单据关联信息",details:{"输入参数":["sourceRecordId","newRecordId"],"查询对象":"单据关联信息","输出参数":["relationData"]}},
+  {id:"writeback",type:"service",name:"回写单据关联关系",details:{"输入参数":["relationData"],"处理方式":"写入源单据与新单据的关联关系","输出参数":["relationId"]}},
+  {id:"end",type:"end",name:"完成关系回写",details:{"输出参数":["relationId"],"结果处理":"返回关联关系标识"}}
+ ]},
+ "RULE-006":{selected:"calculate",nodes:[
+  {id:"start",type:"start",name:"节点开始执行",details:{"事件类型":"开始事件","触发时机":"节点执行时"}},
+  {id:"read",type:"service",name:"读取计算参数",details:{"输入参数":["当前业务上下文"],"处理方式":"读取参与计算的字段","输出参数":["calculationInputs"]}},
+  {id:"calculate",type:"service",name:"计算当前业务数据",details:{"输入参数":["calculationInputs"],"计算表达式":"按规则配置的公式计算业务数据","输出参数":["calculationResult"]}},
+  {id:"end",type:"end",name:"返回计算结果",details:{"输出参数":["calculationResult"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-007":{selected:"judge",nodes:[
+  {id:"start",type:"start",name:"接收判断请求",details:{"事件类型":"开始事件","触发时机":"节点执行时"}},
+  {id:"judge",type:"decision",name:"判断业务类型",details:{"输入参数":["业务类型","业务状态"],"判断方式":"按已配置的条件分支进行匹配","输出参数":["decisionResult"]}},
+  {id:"output",type:"service",name:"输出决策结果",details:{"输入参数":["decisionResult"],"处理方式":"整理并返回命中的业务类型","输出参数":["decisionResult"]}},
+  {id:"end",type:"end",name:"返回判断结果",details:{"输出参数":["decisionResult"],"结果处理":"返回当前规则调用方"}}
+ ]}
+};
+
 const contextModelId=new URLSearchParams(location.search).get("modelId");const key="vfs-approval-designer-v1"+(contextModelId?"-"+contextModelId:""),tempKey=key+"-draft";
 const defaultProps={subject:"申请人，类型",flow:"固定流程",visibility:"发起人可见",remind:false,ops:["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批"],back:"跳过历史节点",dedup:"不启用自动去重",checkFields:[]};
 function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
@@ -745,13 +876,118 @@ function service(){draft.settings.serviceType="rule";return section("调用服�
 function decision(){return section("调用决策",rulesTable(),"业务规则任务仅调用决策类规则并返回决策结果，不承担建单等副作用。")+section("结果变量",input("settings.resultVar",draft.settings.resultVar,"例如 decisionResult"))}
 function ruleUI(){return section(draft.type==="service"?"节点执行监听":"规则调用",draft.type==="service"?'<div class="ap-muted">本期服务任务的业务规则统一在「服务配置」中维护，不重复挂载监听器。</div>':rulesTable(),draft.type==="start"?"仅引用业务提交后执行的规则；开始事件结束时触发。":"仅引用与审批节点事件匹配的规则。审批通过不等于任务完成，驳回不执行通过类规则。")}
 function allowed(r){if(draft.type==="start")return r.when==="submit";if(draft.type==="user")return r.when==="nodeApproved"||r.when==="node";if(draft.type==="decision")return !!r.decision;return !r.decision&&(r.when==="node"||r.when==="approved"&&draft.settings.approvalPath)}
-function rulesTable(){let rows=draft.rules;return '<table class="ap-rules"><thead><tr><th class="ap-order">顺序</th><th>引用规则</th><th class="ap-when">业务时机</th><th class="ap-ops">操作</th></tr></thead><tbody>'+rows.map((r,i)=>{let meta=catalog.find(x=>x.id===r.id);return '<tr><td class="ap-order">'+(i+1)+'</td><td><select data-rule="'+i+'"><option value="">请选择规则</option>'+catalog.filter(x=>(allowed(x)||x.id===r.id)&&!rows.some((y,j)=>j!==i&&y.id===x.id)).map(x=>'<option value="'+x.id+'" '+(x.id===r.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select>'+'</td><td>'+esc(meta?timing[meta.when]:"—")+'</td><td class="ap-ops"><button class="ap-text-btn" data-move="'+i+':-1" '+(i===0?"disabled":"")+' title="上移">↑</button><button class="ap-text-btn" data-move="'+i+':1" '+(i===rows.length-1?"disabled":"")+' title="下移">↓</button><button class="ap-text-btn danger" data-remove-rule="'+i+'" title="删除">×</button></td></tr>'}).join("")+'</tbody></table>'+(rows.length?"":'<div class="ap-empty">暂未引用规则</div>')+'<button class="ap-add" data-add-rule '+(!catalog.some(x=>allowed(x)&&!rows.some(y=>y.id===x.id))||rows.some(x=>!x.id)?"disabled":"")+'>＋ 添加规则</button>'}
+function rulePickerMarkup(index,rows){
+ const currentId=rows[index]&&rows[index].id||"",current=catalog.find(x=>x.id===currentId);
+ return '<div class="ap-rule-picker" data-rule-picker="'+index+'"><input type="search" data-rule-search="'+index+'" value="'+esc(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span class="ap-rule-picker-arrow">⌄</span><div class="ap-rule-options" data-rule-options="'+index+'" hidden></div></div>';
+}
+function renderRuleOptions(index,query,show){
+ const row=draft&&draft.rules[index],list=body.querySelector('[data-rule-options="'+index+'"]');
+ if(!row||!list)return;
+ const q=String(query||"").trim().toLowerCase();
+ const options=catalog.filter(x=>(allowed(x)||x.id===row.id)&&!draft.rules.some((y,j)=>j!==index&&y.id===x.id))
+  .filter(x=>!q||x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
+ list.innerHTML=options.length?options.map(x=>'<button type="button" data-rule-option="'+index+':'+x.id+'">'+esc(x.name)+'</button>').join(""):'<div class="ap-rule-options-empty">暂无匹配规则</div>';
+ list.hidden=!show;
+}
+function rulesTable(){
+ let rows=draft.rules;
+ return '<table class="ap-rules"><thead><tr><th class="ap-order">顺序</th><th>引用规则</th><th class="ap-when">执行时机</th><th class="ap-ops">操作</th></tr></thead><tbody>'+
+ rows.map((r,i)=>{let meta=catalog.find(x=>x.id===r.id);return '<tr><td class="ap-order">'+(i+1)+'</td><td>'+rulePickerMarkup(i,rows)+'</td><td>'+esc(meta?timing[meta.when]:"—")+'</td><td class="ap-ops">'+
+ (meta?'<button class="ap-text-btn" data-view-rule="'+meta.id+'" title="查看规则配置图">查看规则</button>':"")+
+ '<button class="ap-text-btn" data-move="'+i+':-1" '+(i===0?"disabled":"")+' title="上移">↑</button><button class="ap-text-btn" data-move="'+i+':1" '+(i===rows.length-1?"disabled":"")+' title="下移">↓</button><button class="ap-text-btn danger" data-remove-rule="'+i+'" title="删除">×</button></td></tr>'}).join("")+
+ '</tbody></table>'+(rows.length?"":'<div class="ap-empty">暂未引用规则</div>')+
+ '<button class="ap-add" data-add-rule '+(!catalog.some(x=>allowed(x)&&!rows.some(y=>y.id===x.id))||rows.some(x=>!x.id)?"disabled":"")+' >＋ 添加规则</button>';
+}
+function ruleDefinition(id){
+ const data=ruleDesigns[id];
+ if(data)return data;
+ const meta=catalog.find(x=>x.id===id);
+ return {selected:"task",nodes:[{id:"start",type:"start",name:"规则开始",details:{"触发时机":meta?timing[meta.when]:"—"}},{id:"task",type:"service",name:meta?meta.name:"规则执行",details:{"执行说明":"查看当前规则配置快照。"}},{id:"end",type:"end",name:"返回结果",details:{"结果处理":"返回规则执行结果"}}]};
+}
+let activeRuleId=null,activeRuleNodeId=null,ruleViewZoom=1;
+function openRuleViewer(id){
+ const meta=catalog.find(x=>x.id===id);
+ if(!meta){toast("未找到对应规则");return}
+ activeRuleId=id;
+ const definition=ruleDefinition(id);
+ activeRuleNodeId=definition.selected||definition.nodes[0].id;
+ ruleViewZoom=1;
+ $("ap-rule-viewer-title").textContent="规则详情："+meta.name;
+ $("ap-rule-viewer").hidden=false;
+ renderRuleViewer();
+}
+function closeRuleViewer(){
+ $("ap-rule-viewer").hidden=true;
+ activeRuleId=null;activeRuleNodeId=null;
+}
+function renderRuleViewer(){
+ if(!activeRuleId)return;
+ const definition=ruleDefinition(activeRuleId),stage=$("ap-rule-viewer-stage"),graph=$("ap-rule-viewer-graph");
+ const nodesEl=$("ap-rule-viewer-nodes"),svg=$("ap-rule-viewer-lines");
+ const width=640,rowGap=112,top=34,height=Math.max(500,top+definition.nodes.length*rowGap+52);
+ stage.style.width=(width*ruleViewZoom)+"px";stage.style.height=(height*ruleViewZoom)+"px";
+ graph.style.width=width+"px";graph.style.height=height+"px";graph.style.transform="scale("+ruleViewZoom+")";
+ $("ap-rule-viewer-zoom-label").textContent=Math.round(ruleViewZoom*100)+"%";
+ svg.setAttribute("width",width);svg.setAttribute("height",height);svg.setAttribute("viewBox","0 0 "+width+" "+height);
+ let lineMarkup='<defs><marker id="ap-rule-viewer-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#414a54"></path></marker></defs>';
+ const positions=definition.nodes.map((n,i)=>{const h=n.type==="start"||n.type==="end"?42:64;return{node:n,x:width/2,y:top+i*rowGap,h:h}});
+ positions.slice(0,-1).forEach((p,i)=>{const next=positions[i+1],y1=p.y+p.h,y2=next.y;lineMarkup+='<path d="M'+(width/2)+' '+y1+' L'+(width/2)+' '+(y2-3)+'" stroke="#414a54" stroke-width="1.6" fill="none" marker-end="url(#ap-rule-viewer-arrow)"></path>'});
+ svg.innerHTML=lineMarkup;
+ nodesEl.replaceChildren();
+ positions.forEach(p=>{
+  const n=p.node,node=document.createElement("button");
+  node.type="button";node.className="ap-rule-flow-node "+n.type+(activeRuleNodeId===n.id?" active":"");
+  node.style.top=p.y+"px";
+  if(n.type==="start"||n.type==="end")node.innerHTML='<span class="ap-rule-flow-name">'+esc(n.name)+'</span>';
+  else node.innerHTML='<span class="ap-rule-flow-icon">'+(n.type==="decision"?"◇":"⚙")+'</span><span class="ap-rule-flow-name">'+esc(n.name)+'</span>';
+  node.setAttribute("aria-label","查看节点："+n.name);
+  node.onclick=()=>{activeRuleNodeId=n.id;renderRuleViewer()};
+  nodesEl.append(node);
+ });
+ renderRuleViewerProperties(definition);
+}
+function renderRuleViewerProperties(definition){
+ const node=definition.nodes.find(x=>x.id===activeRuleNodeId)||definition.nodes[0];
+ const typeNames={start:"开始事件",service:"服务任务",decision:"业务规则判断",end:"结束事件"};
+ let out='<div class="ap-rule-property-summary"><span class="ap-rule-property-label">节点名称</span><strong>'+esc(node.name)+'</strong></div>'+
+ '<div class="ap-rule-property-row"><label>节点类型</label><div class="ap-rule-property-value">'+esc(typeNames[node.type]||"流程节点")+'</div></div>';
+ const details=node.details||{},entries=Object.entries(details);
+ if(!entries.length)out+='<div class="ap-rule-property-empty">暂无节点配置详情</div>';
+ entries.forEach(([key,value])=>{
+  const isCondition=key.indexOf("条件")>=0;
+  const rendered=Array.isArray(value)?'<div class="ap-rule-property-chips">'+value.map(v=>'<span>'+esc(v)+'</span>').join("")+'</div>':'<div class="ap-rule-property-value'+(isCondition?" ap-rule-property-condition":"")+'">'+esc(value)+'</div>';
+  out+='<div class="ap-rule-property-row"><label>'+esc(key)+'</label>'+rendered+'</div>';
+ });
+ $("ap-rule-viewer-property-content").innerHTML=out;
+}
+
 function put(path,value){let obj=path.startsWith("props.")?propDraft:draft;let keys=path.replace(/^props\./,"").split(".");for(let i=0;i<keys.length-1;i++)obj=obj[keys[i]];obj[keys.at(-1)]=value}
 function get(path){return path.replace(/^props\./,"").split(".").reduce((o,k)=>o[k],path.startsWith("props.")?propDraft:draft)}
-body.addEventListener("input",e=>{const el=e.target;if(el.dataset.bind&&el.matches('input:not([type=radio]):not([type=checkbox])'))put(el.dataset.bind,el.type==="number"?Number(el.value):el.value)});
+body.addEventListener("focusin",e=>{const el=e.target;if(el.dataset.ruleSearch!==undefined)renderRuleOptions(+el.dataset.ruleSearch,"",true)});
+body.addEventListener("input",e=>{const el=e.target;if(el.dataset.ruleSearch!==undefined){const index=+el.dataset.ruleSearch,current=catalog.find(x=>x.id===draft.rules[index].id);if(current&&current.name!==el.value)draft.rules[index].id="";renderRuleOptions(index,el.value,true);return}if(el.dataset.bind&&el.matches('input:not([type=radio]):not([type=checkbox])'))put(el.dataset.bind,el.type==="number"?Number(el.value):el.value)});
 body.addEventListener("change",e=>{const el=e.target;if(el.dataset.bind){put(el.dataset.bind,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);if(el.type==="radio"||el.type==="checkbox"||el.tagName==="SELECT")renderDrawer()}else if(el.dataset.array){let a=get(el.dataset.array);put(el.dataset.array,el.checked?[...a,el.value]:a.filter(x=>x!==el.value));renderDrawer()}else if(el.dataset.rule!==undefined){draft.rules[+el.dataset.rule].id=el.value;renderDrawer()}else if(el.dataset.perm){let p=clone(perm(el.dataset.perm));p[el.dataset.kind]=el.checked;if(!p.view)p.edit=false;draft.permissions[el.dataset.perm]=p;renderDrawer()}else if(el.dataset.all){fieldList().forEach(f=>{let p=clone(perm(f.id));p[el.dataset.all]=el.checked;if(el.dataset.all==="edit"&&el.checked)p.view=true;if(!p.view)p.edit=false;draft.permissions[f.id]=p});renderDrawer()}});
-body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-add-rule")){draft.rules.push({id:""});renderDrawer()}else if(b.dataset.removeRule!==undefined){draft.rules.splice(+b.dataset.removeRule,1);renderDrawer()}else if(b.dataset.move){let [i,d]=b.dataset.move.split(":").map(Number),j=i+d;if(j>=0&&j<draft.rules.length){[draft.rules[i],draft.rules[j]]=[draft.rules[j],draft.rules[i]];renderDrawer()}}});
+body.addEventListener("click",e=>{
+ const option=e.target.closest("[data-rule-option]");
+ if(option){const parts=option.dataset.ruleOption.split(":");draft.rules[+parts[0]].id=parts[1];renderDrawer();return}
+ if(!e.target.closest(".ap-rule-picker"))body.querySelectorAll(".ap-rule-options").forEach(x=>x.hidden=true);
+ const view=e.target.closest("[data-view-rule]");
+ if(view){openRuleViewer(view.dataset.viewRule);return}
+ const b=e.target.closest("button");if(!b)return;
+ if(b.hasAttribute("data-add-rule")){draft.rules.push({id:""});renderDrawer()}
+ else if(b.dataset.removeRule!==undefined){draft.rules.splice(+b.dataset.removeRule,1);renderDrawer()}
+ else if(b.dataset.move){let [i,d]=b.dataset.move.split(":").map(Number),j=i+d;if(j>=0&&j<draft.rules.length){[draft.rules[i],draft.rules[j]]=[draft.rules[j],draft.rules[i]];renderDrawer()}}
+});
 $("ap-tabs").onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;renderDrawer()}};
+
+$("ap-rule-viewer-close").onclick=closeRuleViewer;
+$("ap-rule-viewer").addEventListener("click",e=>{
+ const action=e.target.closest("[data-rule-viewer-action]");if(!action)return;
+ if(action.dataset.ruleViewerAction==="zoom-in")ruleViewZoom=Math.min(1.6,Math.round((ruleViewZoom+0.1)*10)/10);
+ else if(action.dataset.ruleViewerAction==="zoom-out")ruleViewZoom=Math.max(0.6,Math.round((ruleViewZoom-0.1)*10)/10);
+ else if(action.dataset.ruleViewerAction==="fit")ruleViewZoom=1;
+ renderRuleViewer();
+});
+
 function validate(n){if(n.type==="user"&&!n.name.trim())n.name=types.user;if(n.type!=="user"&&!n.name.trim())return"节点名称不能为空";if(n.type==="start"&&n.eventKind&&n.eventKind!=="none"&&!String(n.settings.eventDefinition||"").trim())return"请配置"+eventNames[n.eventKind]+"的触发条件";if(n.type==="user"&&n.settings.branch==="满足指定条件才可流入该节点"&&!n.settings.branchExpr.trim())return"请填写分支条件";if(n.type==="user"&&n.settings.timeout&&!(Number(n.settings.timeoutHours)>0))return"节点限时必须大于0";if(n.rules.some(x=>!x.id))return"请选择调用规则";if(new Set(n.rules.map(x=>x.id)).size!==n.rules.length)return"同一节点不能重复引用规则";let before=draft;draft=n;const invalid=n.rules.find(x=>!catalog.some(r=>r.id===x.id&&allowed(r)));draft=before;if(invalid)return"引用规则与节点执行时机不匹配，请调整配置";if(n.type==="service"&&!n.rules.length)return"服务任务至少需要引用一条规则";if(n.type==="decision"&&!n.rules.length)return"业务规则任务至少需要引用一条决策";return""}
 $("ap-confirm").onclick=()=>{let err=validate(draft);if(err){toast(err);return}remember();model.nodes[model.nodes.findIndex(x=>x.id===draft.id)]=clone(draft);model.props=clone(propDraft);close();toast("节点配置已更新，请保存流程",true)};
 $("ap-close").onclick=$("ap-cancel").onclick=close;mask.onclick=e=>{if(e.target===mask)close()};
@@ -770,7 +1006,7 @@ let pan=null;canvas.addEventListener("pointerdown",e=>{if(canvas.dataset.pan==="
 page.querySelector('[draggable="true"]').addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain","ap-task"));canvas.addEventListener("dragover",e=>e.preventDefault());canvas.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.getData("text/plain")==="ap-task"){const b=page.querySelector('[draggable="true"]');showMenu(b,"add")}});
 $("ap-show-conditions").onchange=drawEdges;
 document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest("button"))menu.hidden=true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!menu.hidden)menu.hidden=true;else if(!mask.hidden)close()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("ap-rule-viewer").hidden){closeRuleViewer();return}if(!menu.hidden)menu.hidden=true;else if(!mask.hidden)close()}});
 const steps=document.querySelectorAll(".stepper .step");function switchStep(flow){document.body.classList.toggle("ap-mode",flow);page.hidden=!flow;steps[0].classList.toggle("active",!flow);steps[1].classList.toggle("active",flow);if(flow){render();location.hash="approval-flow"}else{close();location.hash="form-design"}}
 [0,1].forEach(i=>{steps[i].tabIndex=0;steps[i].setAttribute("role","button");steps[i].onclick=()=>switchStep(i===1);steps[i].onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();switchStep(i===1)}}});
 document.addEventListener("click",e=>{if(!page.hidden&&e.target.closest("#preview-btn")){e.preventDefault();e.stopImmediatePropagation();toast("当前为流程配置原型，真实审批及规则执行尚未接入")}},true);
