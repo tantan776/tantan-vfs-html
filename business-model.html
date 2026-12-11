@@ -29,9 +29,8 @@
     .business-model-table tbody tr:nth-child(even){background:#fafafa}
     .business-model-table tbody tr:hover{background:#f4f8fc}
     .business-model-table .row-actions{white-space:nowrap}
-    .business-model-table .model-action{display:inline-block;margin-right:13px;padding:4px 0;border:0;background:transparent;color:#2689e7;font:inherit;font-size:12px;cursor:pointer}
+    .business-model-table .model-action{display:inline-block;margin-right:13px;padding:4px 0;border:0;background:transparent;color:#2689e7;font:inherit;font-size:12px;cursor:default;pointer-events:none;user-select:none}
     .business-model-table .model-action:last-child{margin-right:0}
-    .business-model-table .model-action:hover{color:#0876d5;text-decoration:underline}
     .business-model-table .empty-row{height:110px;text-align:center;color:#9aa1a9}
     .model-modal-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(30,40,52,.36)}
     .model-modal-backdrop[hidden]{display:none!important}
@@ -210,8 +209,8 @@
             '<td>' + escapeHtml((model.forms || []).join("、") || "—") + '</td>' +
             '<td>' + escapeHtml(model.entry || "—") + '</td>' +
             '<td class="row-actions">' +
-              '<a class="model-action" href="bank-designer.html?from=business-model&amp;modelId=' + encodeURIComponent(model.id) + '&amp;modelName=' + encodeURIComponent(model.name) + '#approval-flow">设计流程</a>' +
-              '<button class="model-action" type="button" data-edit-model="' + escapeHtml(model.id) + '">编辑模型</button>' +
+              '<span class="model-action" aria-disabled="true">设计流程</span>' +
+              '<span class="model-action" aria-disabled="true">编辑模型</span>' +
             '</td>' +
           '</tr>';
         }).join("");
@@ -261,12 +260,6 @@
         loadModels();
         renderRows();
         notify("业务模型列表已刷新");
-      });
-      rows.addEventListener("click", function (event) {
-        var button = event.target.closest("[data-edit-model]");
-        if (!button) return;
-        var model = models.find(function (item) { return item.id === button.getAttribute("data-edit-model"); });
-        if (model) openEditor(model);
       });
       form.addEventListener("submit", function (event) {
         event.preventDefault();
