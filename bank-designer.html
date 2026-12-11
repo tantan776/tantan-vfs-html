@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>银行管理 - 表单设计</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="designer-body" data-page="designer">
+  <header class="designer-topbar">
+    <a class="designer-back" href="vfs.html">← 返回</a>
+    <div class="designer-app"><span class="app-icon blue">▣</span><strong>银行管理</strong></div>
+    <div class="stepper"><span class="step active"><b>1</b> 页面布局</span><span class="step"><b>2</b> 审批流程</span><span class="step"><b>3</b> 全局设置</span><span class="step"><b>4</b> 业务流程</span></div>
+    <button class="preview-btn" id="preview-btn">▣ 预览</button>
+  </header>
+  <div class="designer-tabs">
+    <a class="designer-tab active" href="#form-design">▤ 表单设计</a>
+    <a class="designer-tab" href="#list-settings">▤ 列表设置</a>
+    <a class="designer-tab" href="#detail-layout">▣ 详情布局</a>
+    <a class="designer-tab" href="#web-form">▱ web表单</a>
+    <button class="primary-btn save-btn" id="save-form">保存</button>
+  </div>
+  <div class="designer-workspace">
+    <aside class="component-panel">
+      <div class="component-tabs"><button class="component-tab active">字段组件</button><button class="component-tab">常用字段</button><button class="component-tab">未使用字段</button></div>
+      <div class="component-scroll">
+        <div class="component-heading">基础字段 <small>（拖拽添加字段）</small></div>
+        <div class="component-grid" id="component-palette">
+          <button class="component-item" data-field="单行文本">▣　单行文本</button><button class="component-item" data-field="多行文本">▤　多行文本</button>
+          <button class="component-item" data-field="富文本">T　富文本</button><button class="component-item" data-field="下拉选项">⌄　下拉选项</button>
+          <button class="component-item" data-field="电话">♧　电话</button><button class="component-item" data-field="电子邮箱">✉　电子邮箱</button>
+          <button class="component-item" data-field="数字">123　数字</button><button class="component-item" data-field="日期/时间">▦　日期/时间</button>
+          <button class="component-item" data-field="附件">♧　附件</button><button class="component-item" data-field="超链接">↗　超链接</button>
+          <button class="component-item" data-field="定位">⌖　定位</button><button class="component-item" data-field="图片">▧　图片</button>
+          <button class="component-item" data-field="复选框">☑　复选框</button><button class="component-item" data-field="人员">♙　人员</button>
+          <button class="component-item" data-field="部门">♧　部门</button><button class="component-item" data-field="多级下拉">⌄　多级下拉</button>
+          <button class="component-item" data-field="简单公式">▦　简单公式</button><button class="component-item" data-field="省市区">♧　省市区</button>
+        </div>
+        <div class="component-heading advanced-heading">高级类组件</div>
+        <div class="component-grid">
+          <button class="component-item" data-field="自动编号">☷　自动编号</button><button class="component-item" data-field="关联关系">▢　关联关系</button>
+          <button class="component-item" data-field="子表单">▦　子表单</button><button class="component-item" data-field="函数公式">ƒx　函数公式</button>
+          <button class="component-item" data-field="高级公式">∑　高级公式</button><button class="component-item" data-field="条码">▥　条码</button>
+          <button class="component-item" data-field="流水号">☷　流水号</button><button class="component-item" data-field="引用公式">↵　引用公式</button>
+          <button class="component-item" data-field="手写签名">✎　手写签名</button><button class="component-item" data-field="图文识别">▧　图文识别</button>
+        </div>
+      </div>
+    </aside>
+    <main class="form-canvas-area">
+      <div class="canvas-toolbar"><span class="canvas-tab active">标准页面</span><button class="add-page-btn">＋ 新增页面</button></div>
+      <div class="canvas-meta"><span>▤　数据库表名 · <strong>bank</strong></span><span>⚑ 外观设置</span><span>⚙ 模块设置</span></div>
+      <section class="form-canvas" id="form-canvas">
+        <div class="form-section">
+          <div class="form-section-head"><span class="drag-handle">⠿</span><strong>基本信息</strong><span class="section-controls">⚙　♜　⌃</span></div>
+          <div class="form-fields" id="form-fields">
+            <div class="form-field"><label>单行文本</label><input type="text" placeholder="请输入"></div>
+            <div class="form-field"><label><i>*</i>负责人</label><button class="fake-select">请选择 <span>＋</span></button></div>
+          </div>
+        </div>
+        <button class="add-section-btn" id="add-section">⊕ 添加分栏</button>
+      </section>
+      <div class="preview-overlay" id="preview-overlay" hidden>
+        <div class="preview-card"><div class="preview-head"><strong>银行管理 · 表单预览</strong><button id="close-preview">✕</button></div><p>这是表单预览模式。当前页面包含基本信息分栏及已添加字段。</p><div id="preview-fields"></div></div>
+      </div>
+    </main>
+    <aside class="settings-panel">
+      <div class="settings-title">模块设置</div>
+      <section class="settings-section">
+        <h3>▾　数据库表名</h3>
+        <label class="required-label">＊ 数据库表名</label>
+        <input class="settings-input" value="bank" type="text">
+        <p>原表单标识： bean1796634399554</p>
+        <p>表名预览： bank_97</p>
+        <p>实际表名会自动追加 _企业编号，无需填写后缀。</p>
+        <p>小写字母开头，1至40位，可包含数字和下划线；不可使用保留名或 pg_ 前缀。</p>
+        <p>必填。实体表直接使用填写的名称，不添加 data_ 前缀；保存后不可清空或修改。</p>
+      </section>
+      <section class="settings-section">
+        <h3>▾　详情控件</h3>
+        <label class="check-line"><input type="checkbox"> 沟通</label>
+        <label class="check-line"><input type="checkbox"> 动态</label>
+      </section>
+      <section class="settings-section">
+        <h3>▾　终端</h3>
+        <label class="check-line checked"><input type="checkbox" checked> PC</label>
+        <label class="check-line checked"><input type="checkbox" checked> APP</label>
+      </section>
+      <section class="settings-section">
+        <h3>▾　单据提交即提审</h3>
+        <p>开启：单据保存后直接进入审批，一旦开启【全局设置-自定义按钮-触发事件：发起审批】将失效。</p>
+        <p>关闭：单据无法进入审批，需要在【全局设置-自定义按钮-触发事件：发起审批】中配置。</p>
+      </section>
+    </aside>
+  </div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
