@@ -3,95 +3,253 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>银行管理 - 表单设计</title>
+  <title>银行管理 - 表单设计与字段联动</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .designer-body{--link-green:#167C63}
+    .designer-body .designer-tab.active,.designer-body .component-tab.active{color:var(--link-green);border-color:var(--link-green)}
+    .designer-body .primary-btn{background:var(--link-green);border-radius:7px}
+    .designer-body .primary-btn:hover{background:#126852}
+    .designer-body .component-item:hover{border-color:#9BBFB3;background:#F1F8F5;color:var(--link-green)}
+    .designer-body .canvas-meta{color:var(--link-green)}
+    .designer-body .form-field{position:relative;padding:8px 10px;margin:-8px -10px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+    .designer-body .form-field:hover{background:#F8FBFA;border-color:#C8DDD6}
+    .designer-body .form-field.selected{background:#F1F8F5;border-color:var(--link-green);box-shadow:0 0 0 2px rgba(22,124,99,.08)}
+    .designer-body .form-field .field-type-note{grid-column:2;font-size:11px;color:#98A1A8;margin-top:3px}
+    .designer-body .field-required-mark{color:#D84A4A;font-style:normal;margin-right:3px}
+    .designer-body .field-settings-content{height:calc(100% - 48px);overflow:auto}
+    .designer-body .settings-section .section-caption{font-size:12px;color:#87918D;line-height:1.65;margin:4px 0 10px}
+    .designer-body .settings-section .property-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:12px;color:#59636B}
+    .designer-body .property-line input[type=text]{width:145px;height:30px;border:1px solid #DCE3E5;border-radius:6px;padding:0 8px}
+    .designer-body .property-line input[type=checkbox]{accent-color:var(--link-green)}
+    .designer-body .linkage-summary{padding:11px 12px;background:#F5F8F7;border:1px solid #E0E9E5;border-radius:7px;margin:8px 0 10px}
+    .designer-body .linkage-summary strong{display:block;font-size:13px;color:#34443F;margin-bottom:4px}
+    .designer-body .linkage-summary span{font-size:12px;color:#77847F;line-height:1.6}
+    .designer-body .linkage-entry{width:100%;height:34px;border:1px solid #9CBFB3;border-radius:7px;background:#fff;color:var(--link-green);font-weight:600}
+    .designer-body .linkage-entry:hover{background:#E8F3EF}
+    .designer-body .linkage-backdrop{position:fixed;inset:0;z-index:40;background:rgba(19,34,38,.48);display:grid;place-items:center;padding:20px}
+    .designer-body .linkage-backdrop[hidden],.designer-body .preview-overlay[hidden],.designer-body [hidden]{display:none!important}
+    .designer-body .linkage-dialog{width:min(1080px,96vw);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:#fff;border:1px solid #DCE3E5;border-radius:12px;box-shadow:0 24px 70px rgba(13,39,35,.24);overflow:hidden}
+    .designer-body .linkage-head{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 16px;border-bottom:1px solid #E8EDEE}
+    .designer-body .linkage-head h2{margin:0 0 6px;font-size:19px;color:#263B36}
+    .designer-body .linkage-head p{margin:0;color:#7C8984;font-size:12px}
+    .designer-body .linkage-close{border:0;background:transparent;color:#7E8985;font-size:25px;line-height:1}
+    .designer-body .linkage-body{padding:18px 24px;overflow:auto}
+    .designer-body .master-summary{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;padding:13px 16px;background:#F5F8F7;border:1px solid #E0E9E5;border-radius:8px}
+    .designer-body .master-summary div{display:grid;gap:5px}
+    .designer-body .master-summary small{font-size:11px;color:#87938E}
+    .designer-body .master-summary strong{font-size:13px;color:#34443F}
+    .designer-body .matrix-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 0 12px}
+    .designer-body .matrix-toolbar strong{font-size:15px;color:#2F403B}
+    .designer-body .matrix-toolbar p{font-size:12px;color:#87918D;margin:5px 0 0}
+    .designer-body .count-pill{display:inline-flex;margin-left:8px;padding:3px 8px;border-radius:20px;background:#EEF4F1;color:#5B746A;font-size:11px}
+    .designer-body .outline-btn{height:34px;padding:0 12px;border:1px solid #C9D8D2;border-radius:7px;background:#fff;color:#42685B;font-size:12px}
+    .designer-body .outline-btn:hover{background:#F4F8F6;border-color:#9BB9AD}
+    .designer-body .add-target-controls{display:flex;gap:6px;align-items:center;margin-top:7px}
+    .designer-body .add-target-controls select{height:34px;min-width:190px;border:1px solid #DCE3E5;border-radius:7px;padding:0 9px;background:#fff;color:#3E4B46;font-size:12px}
+    .designer-body .small-btn{height:34px;padding:0 12px;font-size:12px}
+    .designer-body .matrix-wrap{border:1px solid #E0E7E4;border-radius:8px;overflow:auto;max-height:330px}
+    .designer-body .linkage-matrix{width:100%;min-width:690px;border-collapse:separate;border-spacing:0;font-size:12px}
+    .designer-body .linkage-matrix th{position:sticky;top:0;z-index:1;background:#F3F7F5;color:#53645D;font-weight:600;height:43px;text-align:left;border-bottom:1px solid #DDE7E2;padding:0 12px;white-space:nowrap}
+    .designer-body .linkage-matrix td{height:58px;padding:8px 12px;border-bottom:1px solid #EDF1EF;color:#4B5852;white-space:nowrap}
+    .designer-body .linkage-matrix tr:last-child td{border-bottom:0}
+    .designer-body .linkage-matrix th:first-child,.designer-body .linkage-matrix td:first-child{min-width:210px}
+    .designer-body .linkage-matrix th:last-child,.designer-body .linkage-matrix td:last-child{width:54px;text-align:center}
+    .designer-body .target-name{font-weight:600;color:#35443E}
+    .designer-body .target-type{display:block;margin-top:3px;font-size:10px;color:#929C97}
+    .designer-body .action-select{width:100%;min-width:104px;height:32px;border:1px solid #DCE5E1;border-radius:6px;padding:0 8px;background:#fff;color:#46554E;font-size:12px}
+    .designer-body .action-select[data-action=required]{border-color:#A7CFC0;background:#F5FAF7;color:#176C56}
+    .designer-body .action-select[data-action=readonly]{border-color:#E9D1B6;background:#FFFAF4;color:#99601F}
+    .designer-body .remove-target{border:0;background:transparent;color:#A1AAA5;font-size:18px;padding:4px 7px}
+    .designer-body .remove-target:hover{color:#C34E4E}
+    .designer-body .matrix-empty{text-align:center!important;padding:34px 12px!important;color:#9AA49F!important}
+    .designer-body .linkage-legend{display:flex;flex-wrap:wrap;gap:18px;margin:15px 0 10px}
+    .designer-body .linkage-legend div{display:flex;align-items:center;gap:6px;font-size:11px;color:#87918C}
+    .designer-body .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .designer-body .legend-required{background:#167C63}.designer-body .legend-readonly{background:#D18A3B}.designer-body .legend-none{background:#AAB3AE}
+    .designer-body .linkage-tip{padding:10px 12px;border-radius:7px;background:#F7F9F8;color:#7A8680;font-size:11px;line-height:1.65}
+    .designer-body .linkage-foot{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-top:1px solid #E8EDEE;background:#FCFDFC}
+    .designer-body .linkage-foot>div{display:flex;gap:8px}
+    .designer-body .dirty-state{font-size:11px;color:#A17A40}
+    .designer-body .dirty-state.saved{color:#167C63}
+    .designer-body .preview-card{width:min(900px,94vw)}
+    .designer-body .preview-intro{font-size:12px;color:#77827D;margin:14px 0}
+    .designer-body .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .designer-body .preview-field{padding:12px;border:1px solid #E1E8E4;border-radius:7px;margin:0;min-width:0}
+    .designer-body .preview-field label{display:block;font-size:12px;color:#46564F;margin-bottom:8px}
+    .designer-body .preview-field .required-mark{color:#D84A4A;margin-left:3px}
+    .designer-body .preview-field input,.designer-body .preview-field select{width:100%;height:34px;border:1px solid #DCE3E5;border-radius:6px;padding:0 9px;background:#fff;color:#435149;font-size:12px}
+    .designer-body .preview-field input:disabled,.designer-body .preview-field select:disabled{background:#F0F2F1;color:#929B96;cursor:not-allowed}
+    .designer-body .preview-state{display:block;margin-top:7px;font-size:10px;color:#8A9690}
+    .designer-body .preview-state.required{color:#167C63}.designer-body .preview-state.readonly{color:#A96720}
+    .designer-body .preview-master{border-color:#A6C8BA;background:#FAFCFB}
+    @media(max-width:760px){.designer-body .linkage-backdrop{padding:6px}.designer-body .linkage-dialog{width:100%;max-height:calc(100vh - 12px);border-radius:8px}.designer-body .linkage-head,.designer-body .linkage-foot{padding-left:14px;padding-right:14px}.designer-body .linkage-body{padding:14px}.designer-body .master-summary{grid-template-columns:1fr 1fr}.designer-body .master-summary div:first-child{grid-column:1/-1}.designer-body .matrix-toolbar{align-items:flex-start;flex-direction:column}.designer-body .preview-grid{grid-template-columns:1fr}}
+  </style>
 </head>
 <body class="designer-body" data-page="designer">
   <header class="designer-topbar">
     <a class="designer-back" href="vfs.html">← 返回</a>
     <div class="designer-app"><span class="app-icon blue">▣</span><strong>银行管理</strong></div>
     <div class="stepper"><span class="step active"><b>1</b> 页面布局</span><span class="step"><b>2</b> 审批流程</span><span class="step"><b>3</b> 全局设置</span><span class="step"><b>4</b> 业务流程</span></div>
-    <button class="preview-btn" id="preview-btn">▣ 预览</button>
+    <button class="preview-btn" id="preview-btn" type="button">▣ 预览</button>
   </header>
   <div class="designer-tabs">
-    <a class="designer-tab active" href="#form-design">▤ 表单设计</a>
-    <a class="designer-tab" href="#list-settings">▤ 列表设置</a>
-    <a class="designer-tab" href="#detail-layout">▣ 详情布局</a>
-    <a class="designer-tab" href="#web-form">▱ web表单</a>
-    <button class="primary-btn save-btn" id="save-form">保存</button>
+    <a class="designer-tab active" href="#form-design">▤ 表单设计</a><a class="designer-tab" href="#list-settings">▤ 列表设置</a><a class="designer-tab" href="#detail-layout">▣ 详情布局</a><a class="designer-tab" href="#web-form">▱ web表单</a>
+    <button class="primary-btn save-btn" id="save-form" type="button">保存</button>
   </div>
   <div class="designer-workspace">
     <aside class="component-panel">
-      <div class="component-tabs"><button class="component-tab active">字段组件</button><button class="component-tab">常用字段</button><button class="component-tab">未使用字段</button></div>
+      <div class="component-tabs"><button class="component-tab active" type="button">字段组件</button><button class="component-tab" type="button">常用字段</button><button class="component-tab" type="button">未使用字段</button></div>
       <div class="component-scroll">
-        <div class="component-heading">基础字段 <small>（拖拽添加字段）</small></div>
+        <div class="component-heading">基础字段 <small>（点击添加字段）</small></div>
         <div class="component-grid" id="component-palette">
-          <button class="component-item" data-field="单行文本">▣　单行文本</button><button class="component-item" data-field="多行文本">▤　多行文本</button>
-          <button class="component-item" data-field="富文本">T　富文本</button><button class="component-item" data-field="下拉选项">⌄　下拉选项</button>
-          <button class="component-item" data-field="电话">♧　电话</button><button class="component-item" data-field="电子邮箱">✉　电子邮箱</button>
-          <button class="component-item" data-field="数字">123　数字</button><button class="component-item" data-field="日期/时间">▦　日期/时间</button>
-          <button class="component-item" data-field="附件">♧　附件</button><button class="component-item" data-field="超链接">↗　超链接</button>
-          <button class="component-item" data-field="定位">⌖　定位</button><button class="component-item" data-field="图片">▧　图片</button>
-          <button class="component-item" data-field="复选框">☑　复选框</button><button class="component-item" data-field="人员">♙　人员</button>
-          <button class="component-item" data-field="部门">♧　部门</button><button class="component-item" data-field="多级下拉">⌄　多级下拉</button>
-          <button class="component-item" data-field="简单公式">▦　简单公式</button><button class="component-item" data-field="省市区">♧　省市区</button>
+          <button class="component-item" data-field="单行文本" type="button">▣　单行文本</button><button class="component-item" data-field="多行文本" type="button">▤　多行文本</button>
+          <button class="component-item" data-field="富文本" type="button">T　富文本</button><button class="component-item" data-field="下拉选项" type="button">⌄　下拉选项</button>
+          <button class="component-item" data-field="电话" type="button">♧　电话</button><button class="component-item" data-field="电子邮箱" type="button">✉　电子邮箱</button>
+          <button class="component-item" data-field="数字" type="button">123　数字</button><button class="component-item" data-field="日期/时间" type="button">▦　日期/时间</button>
+          <button class="component-item" data-field="附件" type="button">♧　附件</button><button class="component-item" data-field="超链接" type="button">↗　超链接</button>
+          <button class="component-item" data-field="定位" type="button">⌖　定位</button><button class="component-item" data-field="图片" type="button">▧　图片</button>
+          <button class="component-item" data-field="复选框" type="button">☑　复选框</button><button class="component-item" data-field="人员" type="button">♙　人员</button>
+          <button class="component-item" data-field="部门" type="button">♧　部门</button><button class="component-item" data-field="多级下拉" type="button">⌄　多级下拉</button>
+          <button class="component-item" data-field="简单公式" type="button">▦　简单公式</button><button class="component-item" data-field="省市区" type="button">♧　省市区</button>
         </div>
         <div class="component-heading advanced-heading">高级类组件</div>
         <div class="component-grid">
-          <button class="component-item" data-field="自动编号">☷　自动编号</button><button class="component-item" data-field="关联关系">▢　关联关系</button>
-          <button class="component-item" data-field="子表单">▦　子表单</button><button class="component-item" data-field="函数公式">ƒx　函数公式</button>
-          <button class="component-item" data-field="高级公式">∑　高级公式</button><button class="component-item" data-field="条码">▥　条码</button>
-          <button class="component-item" data-field="流水号">☷　流水号</button><button class="component-item" data-field="引用公式">↵　引用公式</button>
-          <button class="component-item" data-field="手写签名">✎　手写签名</button><button class="component-item" data-field="图文识别">▧　图文识别</button>
+          <button class="component-item" data-field="自动编号" type="button">☷　自动编号</button><button class="component-item" data-field="关联关系" type="button">▢　关联关系</button>
+          <button class="component-item" data-field="子表单" type="button">▦　子表单</button><button class="component-item" data-field="函数公式" type="button">ƒx　函数公式</button>
+          <button class="component-item" data-field="高级公式" type="button">∑　高级公式</button><button class="component-item" data-field="条码" type="button">▥　条码</button>
+          <button class="component-item" data-field="流水号" type="button">☷　流水号</button><button class="component-item" data-field="引用公式" type="button">↵　引用公式</button>
+          <button class="component-item" data-field="手写签名" type="button">✎　手写签名</button><button class="component-item" data-field="图文识别" type="button">▧　图文识别</button>
         </div>
       </div>
     </aside>
     <main class="form-canvas-area">
-      <div class="canvas-toolbar"><span class="canvas-tab active">标准页面</span><button class="add-page-btn">＋ 新增页面</button></div>
+      <div class="canvas-toolbar"><span class="canvas-tab active">标准页面</span><button class="add-page-btn" type="button">＋ 新增页面</button></div>
       <div class="canvas-meta"><span>▤　数据库表名 · <strong>bank</strong></span><span>⚑ 外观设置</span><span>⚙ 模块设置</span></div>
       <section class="form-canvas" id="form-canvas">
         <div class="form-section">
           <div class="form-section-head"><span class="drag-handle">⠿</span><strong>基本信息</strong><span class="section-controls">⚙　♜　⌃</span></div>
           <div class="form-fields" id="form-fields">
-            <div class="form-field"><label>单行文本</label><input type="text" placeholder="请输入"></div>
-            <div class="form-field"><label><i>*</i>负责人</label><button class="fake-select">请选择 <span>＋</span></button></div>
+            <div class="form-field" data-field-id="owner" data-field-type="人员"><label><i class="field-required-mark">*</i>负责人</label><button class="fake-select" type="button">请选择 <span>＋</span></button><small class="field-type-note">人员</small></div>
+            <div class="form-field selected" data-field-id="trigger" data-field-type="下拉选项"><label>下拉选项</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项 · 主控字段</small></div>
+            <div class="form-field" data-field-id="controlled-1" data-field-type="下拉选项"><label>被控制选项1</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项</small></div>
+            <div class="form-field" data-field-id="controlled-2" data-field-type="下拉选项"><label>被控制选项2</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项</small></div>
+            <div class="form-field" data-field-id="controlled-3" data-field-type="单行文本"><label>被控制选项3</label><input type="text" placeholder="请输入" readonly><small class="field-type-note">单行文本</small></div>
+            <div class="form-field" data-field-id="controlled-4" data-field-type="单行文本"><label>被控制选项4</label><input type="text" placeholder="请输入" readonly><small class="field-type-note">单行文本</small></div>
           </div>
         </div>
-        <button class="add-section-btn" id="add-section">⊕ 添加分栏</button>
+        <button class="add-section-btn" id="add-section" type="button">⊕ 添加分栏</button>
       </section>
       <div class="preview-overlay" id="preview-overlay" hidden>
-        <div class="preview-card"><div class="preview-head"><strong>银行管理 · 表单预览</strong><button id="close-preview">✕</button></div><p>这是表单预览模式。当前页面包含基本信息分栏及已添加字段。</p><div id="preview-fields"></div></div>
+        <div class="preview-card" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+          <div class="preview-head"><strong id="preview-title">银行管理 · 表单预览</strong><button id="close-preview" type="button" aria-label="关闭预览">✕</button></div>
+          <p class="preview-intro">切换「下拉选项」的值，查看被控制字段状态。</p><div id="preview-fields" class="preview-grid"></div>
+        </div>
       </div>
     </main>
     <aside class="settings-panel">
-      <div class="settings-title">模块设置</div>
-      <section class="settings-section">
-        <h3>▾　数据库表名</h3>
-        <label class="required-label">＊ 数据库表名</label>
-        <input class="settings-input" value="bank" type="text">
-        <p>原表单标识： bean1796634399554</p>
-        <p>表名预览： bank_97</p>
-        <p>实际表名会自动追加 _企业编号，无需填写后缀。</p>
-        <p>小写字母开头，1至40位，可包含数字和下划线；不可使用保留名或 pg_ 前缀。</p>
-        <p>必填。实体表直接使用填写的名称，不添加 data_ 前缀；保存后不可清空或修改。</p>
-      </section>
-      <section class="settings-section">
-        <h3>▾　详情控件</h3>
-        <label class="check-line"><input type="checkbox"> 沟通</label>
-        <label class="check-line"><input type="checkbox"> 动态</label>
-      </section>
-      <section class="settings-section">
-        <h3>▾　终端</h3>
-        <label class="check-line checked"><input type="checkbox" checked> PC</label>
-        <label class="check-line checked"><input type="checkbox" checked> APP</label>
-      </section>
-      <section class="settings-section">
-        <h3>▾　单据提交即提审</h3>
-        <p>开启：单据保存后直接进入审批，一旦开启【全局设置-自定义按钮-触发事件：发起审批】将失效。</p>
-        <p>关闭：单据无法进入审批，需要在【全局设置-自定义按钮-触发事件：发起审批】中配置。</p>
-      </section>
+      <div class="settings-title">字段设置</div>
+      <div id="field-settings" class="field-settings-content">
+        <section class="settings-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
+        <section class="settings-section"><h3>▾　选项内容</h3><p class="section-caption">主控字段的选项值将自动成为联动配置列。</p><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
+        <section class="settings-section" id="linkage-settings-section"><h3>▾　字段联动</h3><div class="linkage-summary"><strong id="linkage-summary-count">当前控制 4 个字段</strong><span>每个选项可以分别设置多个目标字段的状态。</span></div><button class="linkage-entry" id="open-linkage" type="button">配置联动规则</button></section>
+        <section class="settings-section" id="target-settings-section" hidden><h3>▾　被控制字段</h3><p class="section-caption">该字段可被主控下拉字段引用。控制状态在「字段联动配置」中统一维护。</p></section>
+      </div>
     </aside>
   </div>
+
+  <div class="linkage-backdrop" id="linkage-modal" hidden>
+    <section class="linkage-dialog" role="dialog" aria-modal="true" aria-labelledby="linkage-title">
+      <header class="linkage-head"><div><h2 id="linkage-title">字段联动配置</h2><p>一个主控字段可以控制多个字段；每个触发选项都可以独立设置目标字段状态。</p></div><button class="linkage-close" id="close-linkage" type="button" aria-label="关闭">×</button></header>
+      <div class="linkage-body">
+        <div class="master-summary"><div><small>主控字段</small><strong>下拉选项</strong></div><div><small>触发方式</small><strong>字段值发生变化时</strong></div><div><small>触发选项</small><strong>新合作 / 新增银行 / 增续</strong></div></div>
+        <div class="matrix-toolbar"><div><strong>被控制字段规则</strong><span class="count-pill" id="target-count">4 个字段</span><p>每行配置一个被控制字段，每列对应主控字段的一个选项。</p></div><div><button class="outline-btn" id="show-add-target" type="button">＋ 添加被控制字段</button><div class="add-target-controls" id="add-target-controls" hidden><select id="available-targets" aria-label="选择被控制字段"><option value="">请选择字段</option></select><button class="primary-btn small-btn" id="confirm-add-target" type="button">添加</button></div></div></div>
+        <div class="matrix-wrap"><table class="linkage-matrix"><thead id="matrix-head"></thead><tbody id="matrix-body"></tbody></table></div>
+        <div class="linkage-legend">
+          <div><span class="legend-dot legend-required"></span><strong>必填</strong><span>允许填写，提交时必须有值</span></div>
+          <div><span class="legend-dot legend-readonly"></span><strong>只读</strong><span>显示字段并保留已有值，但不能修改</span></div>
+          <div><span class="legend-dot legend-none"></span><strong>不控制</strong><span>恢复字段自身基础属性，不叠加本条联动限制</span></div>
+        </div>
+        <div class="linkage-tip"><strong>配置说明：</strong>清空主控字段时，所有被控制字段恢复基础属性；同一主控字段下，一个字段只能添加一次。第一期暂不支持多个主控字段同时控制同一字段。</div>
+      </div>
+      <footer class="linkage-foot"><span class="dirty-state saved" id="linkage-dirty-state">当前规则已保存</span><div><button class="outline-btn" id="cancel-linkage" type="button">取消</button><button class="primary-btn" id="save-linkage" type="button">保存规则</button></div></footer>
+    </section>
+  </div>
+
   <script src="assets/js/app.js"></script>
+  <script>
+  (function(){
+    var STORE="tantan-vfs-field-linkage-demo-v1", options=["新合作","新增银行","增续"], mainId="trigger";
+    var initial=[
+      {fieldId:"controlled-1",actions:{"新合作":"required","新增银行":"required","增续":"readonly"}},
+      {fieldId:"controlled-2",actions:{"新合作":"none","新增银行":"none","增续":"none"}},
+      {fieldId:"controlled-3",actions:{"新合作":"none","新增银行":"none","增续":"none"}},
+      {fieldId:"controlled-4",actions:{"新合作":"none","新增银行":"none","增续":"none"}}
+    ];
+    var rules=initial, draft=null, dirty=false, selectedId=mainId, serial=0;
+    var form=document.getElementById("form-fields"), modal=document.getElementById("linkage-modal");
+    function readSaved(){try{var v=JSON.parse(localStorage.getItem(STORE)||"null");if(Array.isArray(v))rules=v;}catch(e){}}
+    function persist(){try{localStorage.setItem(STORE,JSON.stringify(rules));}catch(e){toast("浏览器未能保存本地演示配置");}}
+    function toast(msg){var old=document.querySelector(".toast");if(old)old.remove();var el=document.createElement("div");el.className="toast";el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.remove();},2200);}
+    function fields(){return Array.prototype.slice.call(form.querySelectorAll(".form-field"));}
+    function ensureIds(){fields().forEach(function(f){if(!f.dataset.fieldId){serial++;f.dataset.fieldId="added-"+serial;}if(!f.dataset.fieldType){f.dataset.fieldType=(f.querySelector("label")||{}).textContent||"单行文本";}});}
+    function info(id){var f=form.querySelector('[data-field-id="'+id+'"]');if(!f)return null;return{id:id,name:(f.querySelector("label")||{}).textContent.replace("*","").trim(),type:f.dataset.fieldType||"单行文本",element:f};}
+    function actionFor(fieldId,option){var r=rules.find(function(x){return x.fieldId===fieldId;});return r&&r.actions[option]||"none";}
+    function setSelected(id){selectedId=id;fields().forEach(function(f){f.classList.toggle("selected",f.dataset.fieldId===id);});var f=info(id);if(!f)return;document.getElementById("selected-field-name").textContent=f.name;document.getElementById("selected-field-type").textContent=f.type;var master=id===mainId;document.getElementById("linkage-settings-section").hidden=!master;document.getElementById("target-settings-section").hidden=master; if(master)document.getElementById("linkage-summary-count").textContent="当前控制 "+rules.length+" 个字段";}
+    form.addEventListener("click",function(e){var f=e.target.closest(".form-field");if(f){ensureIds();setSelected(f.dataset.fieldId);}});
+    document.querySelectorAll(".component-item").forEach(function(b){b.addEventListener("click",function(){setTimeout(function(){ensureIds();var list=fields();if(list.length){var last=list[list.length-1];setSelected(last.dataset.fieldId);}},0);});});
+    function openModal(){ensureIds();draft=JSON.parse(JSON.stringify(rules));dirty=false;renderMatrix();modal.hidden=false;document.getElementById("linkage-dirty-state").textContent="当前规则已保存";document.getElementById("linkage-dirty-state").classList.add("saved");}
+    function closeModal(){if(dirty&&!confirm("当前规则尚未保存，确定放弃修改吗？"))return;modal.hidden=true;draft=null;}
+    function markDirty(){dirty=true;var el=document.getElementById("linkage-dirty-state");el.textContent="有未保存的修改";el.classList.remove("saved");}
+    function renderMatrix(){
+      var head=document.getElementById("matrix-head"),body=document.getElementById("matrix-body");head.innerHTML="";body.innerHTML="";
+      var tr=document.createElement("tr");["被控制字段"].concat(options).concat(["操作"]).forEach(function(v){var th=document.createElement("th");th.textContent=v;tr.appendChild(th);});head.appendChild(tr);
+      document.getElementById("target-count").textContent=draft.length+" 个字段";
+      if(!draft.length){var row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=options.length+2;cell.className="matrix-empty";cell.textContent="尚未添加被控制字段。点击右上角「添加被控制字段」开始配置。";row.appendChild(cell);body.appendChild(row);}
+      draft.forEach(function(rule){
+        var f=info(rule.fieldId);if(!f)return;var row=document.createElement("tr"),name=document.createElement("td");
+        name.innerHTML='<span class="target-name">'+f.name.replace(/</g,"&lt;")+'</span><span class="target-type">'+f.type.replace(/</g,"&lt;")+'</span>';row.appendChild(name);
+        options.forEach(function(opt){var td=document.createElement("td"),sel=document.createElement("select");sel.className="action-select";sel.dataset.action=rule.actions[opt]||"none";sel.setAttribute("aria-label",f.name+"在"+opt+"时的状态");
+          [["none","不控制"],["readonly","只读"],["required","必填"]].forEach(function(pair){var o=document.createElement("option");o.value=pair[0];o.textContent=pair[1];sel.appendChild(o);});
+          sel.value=rule.actions[opt]||"none";sel.addEventListener("change",function(){rule.actions[opt]=sel.value;sel.dataset.action=sel.value;markDirty();});td.appendChild(sel);row.appendChild(td);});
+        var op=document.createElement("td"),del=document.createElement("button");del.className="remove-target";del.type="button";del.textContent="×";del.title="移除被控制字段";del.addEventListener("click",function(){draft=draft.filter(function(x){return x.fieldId!==rule.fieldId;});markDirty();renderMatrix();});op.appendChild(del);row.appendChild(op);body.appendChild(row);
+      });
+      refreshPicker();
+    }
+    function refreshPicker(){var pick=document.getElementById("available-targets");pick.innerHTML='<option value="">请选择字段</option>';var used=draft.map(function(x){return x.fieldId;});var candidates=fields().filter(function(f){return f.dataset.fieldId!==mainId&&!used.includes(f.dataset.fieldId);});candidates.forEach(function(f){var o=document.createElement("option");o.value=f.dataset.fieldId;o.textContent=info(f.dataset.fieldId).name+"（"+f.dataset.fieldType+"）";pick.appendChild(o);});document.getElementById("confirm-add-target").disabled=!candidates.length;}
+    function addTarget(){var id=document.getElementById("available-targets").value;if(!id){toast("请先选择被控制字段");return;}if(draft.some(function(x){return x.fieldId===id;})){toast("该字段已添加，不能重复配置");return;}var a={};options.forEach(function(o){a[o]="none";});draft.push({fieldId:id,actions:a});markDirty();renderMatrix();document.getElementById("available-targets").value="";}
+    document.getElementById("open-linkage").addEventListener("click",openModal);
+    document.getElementById("show-add-target").addEventListener("click",function(){document.getElementById("add-target-controls").hidden=false;this.hidden=true;refreshPicker();});
+    document.getElementById("confirm-add-target").addEventListener("click",addTarget);
+    document.getElementById("close-linkage").addEventListener("click",closeModal);
+    document.getElementById("cancel-linkage").addEventListener("click",closeModal);
+    document.getElementById("save-linkage").addEventListener("click",function(){var ids=draft.map(function(x){return x.fieldId;});if(new Set(ids).size!==ids.length){toast("同一个字段不能重复添加");return;}rules=JSON.parse(JSON.stringify(draft));persist();dirty=false;modal.hidden=true;draft=null;setSelected(selectedId);toast("字段联动规则已保存");});
+    modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
+    function renderPreview(selected){
+      var host=document.getElementById("preview-fields");host.innerHTML="";
+      fields().forEach(function(f){
+        var id=f.dataset.fieldId,meta=info(id),isMaster=id===mainId,ruleAction=isMaster?"none":actionFor(id,selected),baseRequired=id==="owner",baseReadonly=false;
+        var readonly=ruleAction==="readonly"||(ruleAction==="none"&&baseReadonly),required=ruleAction==="required"||(ruleAction==="none"&&baseRequired);
+        var box=document.createElement("div");box.className="preview-field"+(isMaster?" preview-master":"");
+        var label=document.createElement("label");label.textContent=meta.name;if(required){var star=document.createElement("span");star.className="required-mark";star.textContent="*";label.appendChild(star);}box.appendChild(label);
+        var control;
+        if((meta.type||"").indexOf("下拉")>=0||meta.type==="人员"||meta.type==="部门"||meta.type==="日期/时间"){
+          control=document.createElement("select");var blank=document.createElement("option");blank.value="";blank.textContent="请选择";control.appendChild(blank);
+          (isMaster?options:["选项1","选项2"]).forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;control.appendChild(o);});
+        }else{control=document.createElement("input");control.type="text";control.placeholder="请输入";}
+        if(isMaster){control.value=selected||"";control.addEventListener("change",function(){renderPreview(control.value);});}
+        else{control.disabled=readonly;control.required=required;}
+        box.appendChild(control);
+        var note=document.createElement("span");note.className="preview-state "+(ruleAction==="required"?"required":ruleAction==="readonly"?"readonly":"");note.textContent=isMaster?"主控字段 · 选择不同值触发联动":ruleAction==="required"?"当前状态：必填":ruleAction==="readonly"?"当前状态：只读":"当前状态：不控制（沿用字段基础属性）";box.appendChild(note);host.appendChild(box);
+      });
+    }
+    document.getElementById("preview-btn").addEventListener("click",function(){renderPreview("");});
+    document.getElementById("save-form").addEventListener("click",function(){persist();});
+    document.getElementById("close-preview").addEventListener("click",function(){document.getElementById("preview-overlay").hidden=true;});
+    document.getElementById("preview-overlay").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.hidden)closeModal();});
+    readSaved();ensureIds();setSelected(mainId);
+  })();
+  </script>
 </body>
 </html>
