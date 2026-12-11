@@ -416,7 +416,7 @@
         },function(id,checked){
           action.fields=checked?action.fields.concat([id]):action.fields.filter(function(x){return x!==id;});
           pickerState={type:"fields",ruleId:rule.id,actionId:action.id};markDirty();renderRuleGroups();
-        },"没有可选字段。字段默认状态与当前命中后状态相同，或已被同组其他控制动作占用。"));
+        },"没有可选字段。字段默认状态与当前命中后状态相同，或已被同组其他状态配置占用。"));
       }
       return wrap;
     }
@@ -475,7 +475,7 @@
         var actionList=element("div","rule-action-list");
         rule.actions.forEach(function(action,actionIndex){actionList.appendChild(renderAction(rule,action,actionIndex));});
         actionControl.appendChild(actionList);
-        actionControl.appendChild(button("＋ 添加控制动作","rule-add-action",function(){
+        actionControl.appendChild(button("＋ 添加状态配置","rule-add-action",function(){
           rule.actions.push({id:nextActionId++,mode:"readonly",fields:[]});markDirty();renderRuleGroups();
         }));
         actionRow.appendChild(actionControl);card.appendChild(actionRow);
@@ -492,16 +492,16 @@
           if(seenValues[v])return"选项值「"+v+"」已被规则 "+seenValues[v]+" 使用，请勿重复选择。";
           seenValues[v]=i+1;
         }
-        if(!rule.actions.length)return"规则 "+(i+1)+"：请至少添加一个控制动作。";
+        if(!rule.actions.length)return"规则 "+(i+1)+"：请至少添加一个状态配置。";
         var usedFields={};
         for(var k=0;k<rule.actions.length;k++){
           var action=rule.actions[k];
-          if(!action.fields.length)return"规则 "+(i+1)+" 的控制动作 "+(k+1)+"：请至少选择一个受控字段。";
+          if(!action.fields.length)return"规则 "+(i+1)+" 的状态配置 "+(k+1)+"：请至少选择一个受控字段。";
           for(var n=0;n<action.fields.length;n++){
             var id=action.fields[n],meta=info(id);
             if(!meta)return"受控字段不存在，请重新配置。";
-            if(meta.base===action.mode)return"「"+meta.name+"」的默认状态与规则 "+(i+1)+" 的命中后状态（"+stateLabel(action.mode)+"）一致，无需配置。请调整控制动作或移除该受控字段。";
-            if(usedFields[id])return"「"+meta.name+"」在同一规则组中被重复配置，请检查控制动作。";
+            if(meta.base===action.mode)return"「"+meta.name+"」的默认状态与规则 "+(i+1)+" 的命中后状态（"+stateLabel(action.mode)+"）一致，无需配置。请调整命中后状态或移除该受控字段。";
+            if(usedFields[id])return"「"+meta.name+"」在同一规则组中被重复配置，请检查状态配置。";
             usedFields[id]=true;
           }
         }
