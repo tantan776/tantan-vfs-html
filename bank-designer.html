@@ -240,8 +240,8 @@
       <div id="field-settings" class="field-settings-content">
         <section class="settings-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
         <section class="settings-section" id="master-options-section"><h3>▾　选项内容</h3><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
-        <section class="settings-section" id="base-control-section"><h3>▾　字段控制 <span class="hint-icon" tabindex="0" aria-label="字段控制说明" title="字段未命中任何联动规则时使用的状态。正常表示可编辑且非必填；命中联动规则后，以对应的命中后状态为准。">i</span></h3>
-          <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label title="可编辑且非必填"><input type="radio" name="base-control" value="none"> 正常 <span class="hint-icon" aria-hidden="true">i</span></label></div>
+        <section class="settings-section" id="base-control-section"><h3>▾　字段控制 <span class="hint-icon" tabindex="0" aria-label="字段控制说明" title="字段未命中任何联动规则时使用的状态。不控制表示字段可编辑且非必填；命中联动规则后，以对应的命中后状态为准。">i</span></h3>
+          <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label title="可编辑且非必填"><input type="radio" name="base-control" value="none"> 不控制 <span class="hint-icon" aria-hidden="true">i</span></label></div>
           <div id="linkage-settings-section" class="inline-linkage">
             <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任一选项值时执行该组动作。不同规则组的选项值不能重复；同一规则组内，一个字段只能配置一个命中后状态，不同规则组可以配置同一字段。未命中任何规则时，字段恢复默认状态。">i</span><span id="rule-count" class="inline-count"></span></div>
             <div id="rule-groups" class="rule-groups"></div>
@@ -281,7 +281,7 @@
       });
     }
     function baseControl(f){return f&&f.dataset.baseControl||"none";}
-    function stateLabel(state){return state==="readonly"?"只读":state==="required"?"必填":"正常";}
+    function stateLabel(state){return state==="readonly"?"只读":state==="required"?"必填":"不控制";}
     function info(id){
       var f=form.querySelector('[data-field-id="'+id+'"]');
       if(!f)return null;
@@ -425,7 +425,7 @@
       var top=element("div","rule-action-top");
       var modeLabel=element("label","","命中后状态");var modeTip=element("span","hint-icon","i");modeTip.tabIndex=0;modeTip.title="仅能选择与受控字段默认状态不同的状态；如果状态相同，不会产生联动效果，因此不支持配置。";modeTip.setAttribute("aria-label",modeTip.title);modeLabel.appendChild(modeTip);top.appendChild(modeLabel);
       var select=element("select","rule-action-mode");
-      [["readonly","只读"],["required","必填"],["none","正常"]].forEach(function(pair){
+      [["readonly","只读"],["required","必填"],["none","不控制"]].forEach(function(pair){
         var option=document.createElement("option");option.value=pair[0];option.textContent=pair[1];select.appendChild(option);
       });
       select.value=action.mode;
