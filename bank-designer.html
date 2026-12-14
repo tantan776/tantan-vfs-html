@@ -326,11 +326,10 @@
     .designer-body .field-setting-choice.active{background:#167C63;color:#fff}
     .designer-body .field-setting-choice:focus-visible{outline:2px solid #167C63;outline-offset:-2px}
     .designer-body .inline-rule-call-heading{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#35443e;font-size:12px}
-    .designer-body .field-rule-cards{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+    .designer-body .field-rule-cards{display:flex;flex-direction:column;gap:6px}
     .designer-body .rule-call-card{padding:7px 8px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
     .designer-body .rule-call-main{display:flex;align-items:center;gap:6px;min-width:0}
     .designer-body .rule-call-main>strong{flex:0 0 42px;font-size:12px;color:#35443e}
-    .designer-body .rule-call-main>label{flex:0 0 48px;color:#66736D;font-size:11px}
     .designer-body .rule-call-picker{position:relative;flex:1;min-width:0}
     .designer-body .rule-call-picker input{box-sizing:border-box;width:100%;height:29px;padding:0 27px 0 8px;border:1px solid #DCE3E5;border-radius:5px;background:#fff;color:#46544E;font-size:12px}
     .designer-body .rule-call-picker input:focus{outline:0;border-color:#8EB7A8}
@@ -592,7 +591,7 @@
       count.textContent=rows.length?rows.length+" 条":"";
       host.innerHTML=rows.length?rows.map(function(row,index){
         var current=catalog.find(function(item){return item.id===row.id;});
-        return'<section class="rule-call-card"><div class="rule-call-main"><strong>规则 '+(index+1)+'</strong><label>引用规则</label><div class="rule-call-picker"><input type="search" data-field-rule-search="'+index+'" value="'+htmlEscape(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span>⌄</span><div class="rule-call-options" data-field-rule-options="'+index+'" hidden></div></div><button class="rule-call-remove" type="button" data-field-rule-remove="'+index+'" aria-label="删除规则 '+(index+1)+'" title="删除">×</button></div><div class="rule-call-toolbar">'+(current?'<button type="button" data-field-rule-view="'+htmlEscape(current.id)+'">查看规则</button>':'<span class="rule-call-options-empty">请选择规则</span>')+'<div class="rule-call-order"><button type="button" data-field-rule-move="'+index+':-1" '+(index===0?"disabled":"")+' title="上移">↑</button><button type="button" data-field-rule-move="'+index+':1" '+(index===rows.length-1?"disabled":"")+' title="下移">↓</button></div></div></section>';
+        return'<section class="rule-call-card"><div class="rule-call-main"><strong>规则 '+(index+1)+'</strong><div class="rule-call-picker"><input type="search" data-field-rule-search="'+index+'" value="'+htmlEscape(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span>⌄</span><div class="rule-call-options" data-field-rule-options="'+index+'" hidden></div></div><button class="rule-call-remove" type="button" data-field-rule-remove="'+index+'" aria-label="删除规则 '+(index+1)+'" title="删除">×</button></div><div class="rule-call-toolbar">'+(current?'<button type="button" data-field-rule-view="'+htmlEscape(current.id)+'">查看规则</button>':'<span class="rule-call-options-empty">请选择规则</span>')+'<div class="rule-call-order"><button type="button" data-field-rule-move="'+index+':-1" '+(index===0?"disabled":"")+' title="上移">↑</button><button type="button" data-field-rule-move="'+index+':1" '+(index===rows.length-1?"disabled":"")+' title="下移">↓</button></div></div></section>';
       }).join(""):'<div class="rule-call-empty">暂未引用规则</div>';
       var incomplete=rows.some(function(row){return!row.id;});
       var allUsed=catalog.length>0&&catalog.every(function(item){return rows.some(function(row){return row.id===item.id;});});
