@@ -325,32 +325,31 @@
     .designer-body .field-setting-choice:last-child{border-right:0}
     .designer-body .field-setting-choice.active{background:#167C63;color:#fff}
     .designer-body .field-setting-choice:focus-visible{outline:2px solid #167C63;outline-offset:-2px}
-    .designer-body .inline-rule-call-heading{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#35443e;font-size:12px}
-    .designer-body .field-rule-cards{display:flex;flex-direction:column;gap:8px}
-    .designer-body .rule-call-card{padding:10px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
-    .designer-body .rule-call-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-    .designer-body .rule-call-card-head strong{font-size:12px;color:#35443e}
-    .designer-body .rule-call-card-head button{border:0;background:transparent;color:#9AA49F;font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
-    .designer-body .rule-call-card-head button:hover{color:#C34E4E}
-    .designer-body .rule-call-row{display:flex;align-items:center;gap:8px}
-    .designer-body .rule-call-row>label{flex:0 0 62px;color:#66736D;font-size:11px}
+    .designer-body .inline-rule-call-heading{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#35443e;font-size:12px}
+    .designer-body .field-rule-cards{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+    .designer-body .rule-call-card{padding:7px 8px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
+    .designer-body .rule-call-main{display:flex;align-items:center;gap:6px;min-width:0}
+    .designer-body .rule-call-main>strong{flex:0 0 42px;font-size:12px;color:#35443e}
+    .designer-body .rule-call-main>label{flex:0 0 48px;color:#66736D;font-size:11px}
     .designer-body .rule-call-picker{position:relative;flex:1;min-width:0}
-    .designer-body .rule-call-picker input{width:100%;height:31px;padding:0 27px 0 8px;border:1px solid #DCE3E5;border-radius:5px;background:#fff;color:#46544E;font-size:12px}
+    .designer-body .rule-call-picker input{box-sizing:border-box;width:100%;height:29px;padding:0 27px 0 8px;border:1px solid #DCE3E5;border-radius:5px;background:#fff;color:#46544E;font-size:12px}
     .designer-body .rule-call-picker input:focus{outline:0;border-color:#8EB7A8}
-    .designer-body .rule-call-picker>span{position:absolute;right:9px;top:6px;color:#7C8984;pointer-events:none}
-    .designer-body .rule-call-options{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:25;max-height:190px;overflow:auto;padding:4px;border:1px solid #DCE4E0;border-radius:5px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+    .designer-body .rule-call-picker>span{position:absolute;right:9px;top:5px;color:#7C8984;pointer-events:none}
+    .designer-body .rule-call-remove{flex:0 0 20px;width:20px;height:24px;border:0;background:transparent;color:#9AA49F;font-size:17px;line-height:1;padding:2px;cursor:pointer}
+    .designer-body .rule-call-remove:hover{color:#C34E4E}
+    .designer-body .rule-call-options{position:fixed;z-index:1000;max-height:190px;overflow:auto;padding:4px;border:1px solid #DCE4E0;border-radius:5px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
     .designer-body .rule-call-options[hidden]{display:none!important}
     .designer-body .rule-call-options button{display:block;width:100%;padding:7px 8px;border:0;border-radius:4px;background:#fff;text-align:left;color:#46544E;font-size:12px;cursor:pointer}
     .designer-body .rule-call-options button:hover{background:#F1F7F4;color:#167C63}
     .designer-body .rule-call-options-empty{padding:8px;color:#929D97;font-size:11px}
-    .designer-body .rule-call-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
-    .designer-body .rule-call-toolbar button{border:0;background:transparent;color:#167C63;padding:2px 4px;font-size:11px;cursor:pointer}
+    .designer-body .rule-call-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;min-height:17px}
+    .designer-body .rule-call-toolbar button{border:0;background:transparent;color:#167C63;padding:1px 4px;font-size:11px;line-height:15px;cursor:pointer}
     .designer-body .rule-call-toolbar button:disabled{color:#AAB3AE;cursor:not-allowed}
     .designer-body .rule-call-toolbar .rule-call-order{display:flex;align-items:center;gap:3px}
     .designer-body .rule-call-empty{padding:10px 2px;color:#929D97;font-size:11px}
     .designer-body #field-add-rule{margin-top:7px}
     .designer-body #field-add-rule:disabled{color:#AAB3AE;cursor:not-allowed}
-    @media(max-width:700px){.designer-body .field-setting-grid{grid-template-columns:1fr}.designer-body .rule-call-row{display:block}.designer-body .rule-call-row>label{display:block;margin-bottom:5px}}
+    @media(max-width:700px){.designer-body .field-setting-grid{grid-template-columns:1fr}.designer-body .rule-call-main{gap:5px}.designer-body .rule-call-main>label{flex-basis:44px}}
 
   </style>
 </head>
@@ -571,16 +570,29 @@
       var q=String(query||"").trim().toLowerCase();
       var available=catalog.filter(function(item){return item.id===row.id||!used.includes(item.id);}).filter(function(item){return!q||item.name.toLowerCase().includes(q)||item.id.toLowerCase().includes(q);});
       list.innerHTML=available.length?available.map(function(item){return'<button type="button" data-field-rule-option="'+index+':'+htmlEscape(item.id)+'">'+htmlEscape(item.name)+' <span>('+htmlEscape(item.id)+')</span></button>';}).join(""):'<div class="rule-call-options-empty">暂无匹配规则</div>';
+      if(show){
+        var input=document.querySelector('[data-field-rule-search="'+index+'"]');
+        if(input){
+          var rect=input.getBoundingClientRect(),viewportHeight=window.innerHeight||document.documentElement.clientHeight||600;
+          var estimatedHeight=Math.min(190,Math.max(42,available.length*32+8)),top=rect.bottom+3;
+          if(top+estimatedHeight>viewportHeight-8)top=Math.max(8,rect.top-estimatedHeight-3);
+          list.style.position="fixed";list.style.left=rect.left+"px";list.style.top=top+"px";list.style.width=rect.width+"px";list.style.maxHeight=Math.min(190,viewportHeight-16)+"px";list.style.zIndex="1000";
+        }
+      }
       list.hidden=!show;
     }
     function renderRuleCalls(){
       var host=document.getElementById("field-rule-cards"),count=document.getElementById("field-rule-count"),add=document.getElementById("field-add-rule");
       if(!host||!count||!add)return;
+      if(!host.dataset.ruleScrollBound){
+        host.addEventListener("scroll",function(){host.querySelectorAll(".rule-call-options").forEach(function(list){list.hidden=true;});});
+        host.dataset.ruleScrollBound="1";
+      }
       var rows=fieldRuleCalls[selectedId]||(fieldRuleCalls[selectedId]=[]),catalog=ruleCatalog();
       count.textContent=rows.length?rows.length+" 条":"";
       host.innerHTML=rows.length?rows.map(function(row,index){
         var current=catalog.find(function(item){return item.id===row.id;});
-        return'<section class="rule-call-card"><div class="rule-call-card-head"><strong>规则 '+(index+1)+'</strong><button type="button" data-field-rule-remove="'+index+'" aria-label="删除规则 '+(index+1)+'" title="删除">×</button></div><div class="rule-call-row"><label>引用规则</label><div class="rule-call-picker"><input type="search" data-field-rule-search="'+index+'" value="'+htmlEscape(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span>⌄</span><div class="rule-call-options" data-field-rule-options="'+index+'" hidden></div></div></div><div class="rule-call-toolbar">'+(current?'<button type="button" data-field-rule-view="'+htmlEscape(current.id)+'">查看规则</button>':'<span class="rule-call-options-empty">请选择规则</span>')+'<div class="rule-call-order"><button type="button" data-field-rule-move="'+index+':-1" '+(index===0?"disabled":"")+' title="上移">↑</button><button type="button" data-field-rule-move="'+index+':1" '+(index===rows.length-1?"disabled":"")+' title="下移">↓</button></div></div></section>';
+        return'<section class="rule-call-card"><div class="rule-call-main"><strong>规则 '+(index+1)+'</strong><label>引用规则</label><div class="rule-call-picker"><input type="search" data-field-rule-search="'+index+'" value="'+htmlEscape(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span>⌄</span><div class="rule-call-options" data-field-rule-options="'+index+'" hidden></div></div><button class="rule-call-remove" type="button" data-field-rule-remove="'+index+'" aria-label="删除规则 '+(index+1)+'" title="删除">×</button></div><div class="rule-call-toolbar">'+(current?'<button type="button" data-field-rule-view="'+htmlEscape(current.id)+'">查看规则</button>':'<span class="rule-call-options-empty">请选择规则</span>')+'<div class="rule-call-order"><button type="button" data-field-rule-move="'+index+':-1" '+(index===0?"disabled":"")+' title="上移">↑</button><button type="button" data-field-rule-move="'+index+':1" '+(index===rows.length-1?"disabled":"")+' title="下移">↓</button></div></div></section>';
       }).join(""):'<div class="rule-call-empty">暂未引用规则</div>';
       var incomplete=rows.some(function(row){return!row.id;});
       var allUsed=catalog.length>0&&catalog.every(function(item){return rows.some(function(row){return row.id===item.id;});});
