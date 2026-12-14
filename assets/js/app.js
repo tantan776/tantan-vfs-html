@@ -32,6 +32,7 @@
         var name = button.getAttribute("data-field") || button.textContent.trim();
         var wrapper = document.createElement("div");
         wrapper.className = "form-field";
+        wrapper.dataset.fieldType = name;
         var label = document.createElement("label");
         label.textContent = name;
         var input;
@@ -42,7 +43,7 @@
           input.textContent = "请选择　＋";
         } else {
           input = document.createElement("input");
-          input.type = "text";
+          input.type = name === "数字" ? "number" : "text";
           input.placeholder = "请输入" + name;
         }
         wrapper.appendChild(label);

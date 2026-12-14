@@ -314,7 +314,45 @@
 
     @media(max-width:850px){#approval-page{padding:10px}.ap-toolbar{height:auto}.ap-drawer{width:95vw}.ap-drawer-body{padding:15px}.ap-tabs{gap:15px}.ap-stage{left:100px}}
 
-</style>
+
+    .designer-body .field-setting-input,.designer-body .field-setting-select{width:100%;height:31px;border:1px solid #DCE3E5;border-radius:6px;padding:0 8px;background:#fff;color:#46544E;font-size:12px;min-width:0}
+    .designer-body .field-setting-input:focus,.designer-body .field-setting-select:focus{outline:0;border-color:#8EB7A8;box-shadow:0 0 0 2px rgba(22,124,99,.08)}
+    .designer-body .field-setting-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .designer-body .field-setting-item{display:flex;flex-direction:column;gap:6px;min-width:0;margin:8px 0;font-size:12px;color:#59636B}
+    .designer-body .field-setting-item input[type=color]{width:100%;height:31px;padding:3px;border:1px solid #DCE3E5;border-radius:6px;background:#fff}
+    .designer-body .field-setting-choices{display:flex;width:100%;border:1px solid #DCE3E5;border-radius:6px;overflow:hidden}
+    .designer-body .field-setting-choice{flex:1;height:30px;padding:0 5px;border:0;border-right:1px solid #E5EAE7;background:#fff;color:#59665F;font-size:11px;cursor:pointer}
+    .designer-body .field-setting-choice:last-child{border-right:0}
+    .designer-body .field-setting-choice.active{background:#167C63;color:#fff}
+    .designer-body .field-setting-choice:focus-visible{outline:2px solid #167C63;outline-offset:-2px}
+    .designer-body .inline-rule-call-heading{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#35443e;font-size:12px}
+    .designer-body .field-rule-cards{display:flex;flex-direction:column;gap:8px}
+    .designer-body .rule-call-card{padding:10px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
+    .designer-body .rule-call-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .designer-body .rule-call-card-head strong{font-size:12px;color:#35443e}
+    .designer-body .rule-call-card-head button{border:0;background:transparent;color:#9AA49F;font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
+    .designer-body .rule-call-card-head button:hover{color:#C34E4E}
+    .designer-body .rule-call-row{display:flex;align-items:center;gap:8px}
+    .designer-body .rule-call-row>label{flex:0 0 62px;color:#66736D;font-size:11px}
+    .designer-body .rule-call-picker{position:relative;flex:1;min-width:0}
+    .designer-body .rule-call-picker input{width:100%;height:31px;padding:0 27px 0 8px;border:1px solid #DCE3E5;border-radius:5px;background:#fff;color:#46544E;font-size:12px}
+    .designer-body .rule-call-picker input:focus{outline:0;border-color:#8EB7A8}
+    .designer-body .rule-call-picker>span{position:absolute;right:9px;top:6px;color:#7C8984;pointer-events:none}
+    .designer-body .rule-call-options{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:25;max-height:190px;overflow:auto;padding:4px;border:1px solid #DCE4E0;border-radius:5px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+    .designer-body .rule-call-options[hidden]{display:none!important}
+    .designer-body .rule-call-options button{display:block;width:100%;padding:7px 8px;border:0;border-radius:4px;background:#fff;text-align:left;color:#46544E;font-size:12px;cursor:pointer}
+    .designer-body .rule-call-options button:hover{background:#F1F7F4;color:#167C63}
+    .designer-body .rule-call-options-empty{padding:8px;color:#929D97;font-size:11px}
+    .designer-body .rule-call-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+    .designer-body .rule-call-toolbar button{border:0;background:transparent;color:#167C63;padding:2px 4px;font-size:11px;cursor:pointer}
+    .designer-body .rule-call-toolbar button:disabled{color:#AAB3AE;cursor:not-allowed}
+    .designer-body .rule-call-toolbar .rule-call-order{display:flex;align-items:center;gap:3px}
+    .designer-body .rule-call-empty{padding:10px 2px;color:#929D97;font-size:11px}
+    .designer-body #field-add-rule{margin-top:7px}
+    .designer-body #field-add-rule:disabled{color:#AAB3AE;cursor:not-allowed}
+    @media(max-width:700px){.designer-body .field-setting-grid{grid-template-columns:1fr}.designer-body .rule-call-row{display:block}.designer-body .rule-call-row>label{display:block;margin-bottom:5px}}
+
+  </style>
 </head>
 <body class="designer-body" data-page="designer">
   <header class="designer-topbar">
@@ -364,8 +402,8 @@
             <div class="form-field selected" data-field-id="trigger" data-field-type="下拉选项"><label>下拉选项</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项 · 主控字段</small></div>
             <div class="form-field" data-field-id="controlled-1" data-field-type="下拉选项"><label>被控制选项1</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项</small></div>
             <div class="form-field" data-field-id="controlled-2" data-field-type="下拉选项"><label>被控制选项2</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项</small></div>
-            <div class="form-field" data-field-id="controlled-3" data-field-type="单行文本"><label>被控制选项3</label><input type="text" placeholder="请输入" readonly><small class="field-type-note">单行文本</small></div>
-            <div class="form-field" data-field-id="controlled-4" data-field-type="单行文本"><label>被控制选项4</label><input type="text" placeholder="请输入" readonly><small class="field-type-note">单行文本</small></div>
+            <div class="form-field" data-field-id="controlled-3" data-field-type="单行文本"><label>单行文本-业务模型调用</label><input type="text" placeholder="请输入" readonly><small class="field-type-note">单行文本</small></div>
+            <div class="form-field" data-field-id="controlled-4" data-field-type="数字"><label>数字-业务模型调用</label><input type="number" placeholder="请输入" readonly><small class="field-type-note">数字</small></div>
           </div>
         </div>
         <button class="add-section-btn" id="add-section" type="button">⊕ 添加分栏</button>
@@ -380,17 +418,27 @@
     <aside class="settings-panel">
       <div class="settings-title">字段设置</div>
       <div id="field-settings" class="field-settings-content">
-        <section class="settings-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
+        <section class="settings-section" id="field-basic-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
+        <section class="settings-section" id="component-properties-section"></section>
         <section class="settings-section" id="master-options-section"><h3>▾　选项内容</h3><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
+        <section class="settings-section" id="field-width-section"></section>
+        <section class="settings-section" id="field-structure-section"></section>
         <section class="settings-section" id="base-control-section"><h3>▾　字段控制 <span class="hint-icon" tabindex="0" aria-label="字段控制说明" title="字段未命中任何联动规则时使用的状态。不控制表示字段可编辑且非必填；命中联动规则后，以对应的命中后状态为准。">i</span></h3>
           <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label title="可编辑且非必填"><input type="radio" name="base-control" value="none"> 不控制 <span class="hint-icon" aria-hidden="true">i</span></label></div>
           <div id="linkage-settings-section" class="inline-linkage">
-            <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任一选项值时执行该组动作。不同规则组的选项值不能重复；同一规则组内，一个字段只能配置一个命中后状态，不同规则组可以配置同一字段。未命中任何规则时，字段恢复默认状态。">i</span><span id="rule-count" class="inline-count"></span></div>
+            <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任一选项值时执行该组动作。不同规则组的选项值不能重复；同一规则组内，一个字段只能配置一个命中后状态，不同规则组可以配置同一字段。未命中任何规则时，字段继续执行原有控制状态；命中规则时按规则动作覆盖。">i</span><span id="rule-count" class="inline-count"></span></div>
             <div id="rule-groups" class="rule-groups"></div>
             <button class="inline-add" id="add-rule" type="button">＋ 添加联动规则</button>
           </div>
         </section>
-        <section class="settings-section"><h3>▾　字段权限</h3><label class="check-line"><input type="checkbox" checked> 新增时显示</label><label class="check-line"><input type="checkbox" checked> 编辑时显示</label><label class="check-line"><input type="checkbox" checked> 详情时显示</label></section>
+        <section class="settings-section" id="field-permissions-section"><h3>▾　字段权限</h3><label class="check-line"><input type="checkbox" data-field-prop="permissions.create" checked> 新增时显示</label><label class="check-line"><input type="checkbox" data-field-prop="permissions.edit" checked> 编辑时显示</label><label class="check-line"><input type="checkbox" data-field-prop="permissions.detail" checked> 详情时显示</label></section>
+        <section class="settings-section" id="terminal-section"><h3>▾　终端</h3><label class="check-line"><input type="checkbox" data-field-prop="terminals.pc" checked> PC</label><label class="check-line"><input type="checkbox" data-field-prop="terminals.app" checked> APP</label></section>
+        <section class="settings-section" id="field-index-section"><h3>▾　字段索引</h3><p class="section-caption">勾选后该字段在数据库中建立字段索引功能，优化数据库查询速度。</p><label class="check-line"><input type="checkbox" data-field-prop="index"> 字段索引</label></section>
+        <section class="settings-section" id="field-rule-call-section">
+          <div class="inline-rule-call-heading"><strong>规则调用</strong><span class="hint-icon" tabindex="0" aria-label="规则调用说明" title="按顺序引用已有业务规则；可搜索、查看规则配置图、调整顺序或移除。">i</span><span id="field-rule-count" class="inline-count"></span></div>
+          <div id="field-rule-cards" class="field-rule-cards"></div>
+          <button class="inline-add" id="field-add-rule" type="button">＋ 添加规则</button>
+        </section>
       </div>
     </aside>
   </div>
@@ -462,6 +510,8 @@
     var ruleGroups=document.getElementById("rule-groups");
     var previewOverlay=document.getElementById("preview-overlay");
     var baseControlSelect=document.getElementById("base-control-select");
+    var fieldSettingsContent=document.getElementById("field-settings");
+    var fieldSettings={},fieldRuleCalls={};
     function clone(value){return JSON.parse(JSON.stringify(value));}
     function element(tag,className,text){var node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
     function button(text,className,handler){var b=element("button",className,text);b.type="button";b.addEventListener("click",handler);return b;}
@@ -475,6 +525,92 @@
     }
     function baseControl(f){return f&&f.dataset.baseControl||"none";}
     function stateLabel(state){return state==="readonly"?"只读":state==="required"?"必填":"不控制";}
+    function htmlEscape(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+    function fieldConfig(id){
+      if(!fieldSettings[id])fieldSettings[id]={defaultValue:"",placeholder:"请输入",textColor:"#ffffff",separator:"none",min:"",max:"",width:"50%",structure:"horizontal",permissions:{create:true,edit:true,detail:true},terminals:{pc:true,app:true},index:false};
+      var cfg=fieldSettings[id];
+      cfg.permissions=Object.assign({create:true,edit:true,detail:true},cfg.permissions||{});
+      cfg.terminals=Object.assign({pc:true,app:true},cfg.terminals||{});
+      return cfg;
+    }
+    function setFieldProp(path,value){
+      var target=fieldConfig(selectedId),keys=path.split(".");
+      for(var i=0;i<keys.length-1;i++){if(!target[keys[i]])target[keys[i]]={};target=target[keys[i]];}
+      target[keys[keys.length-1]]=value;markDirty();
+    }
+    function isRuleCallType(type){return type==="数字"||String(type||"").indexOf("单行文本")>=0||String(type||"").indexOf("下拉选项")>=0;}
+    function ruleCatalog(){return window.VFSRuleCall&&Array.isArray(window.VFSRuleCall.catalog)?window.VFSRuleCall.catalog:[];}
+    function renderFieldSettings(meta){
+      var type=meta.type||"单行文本",isText=type.indexOf("单行文本")>=0,isSelect=type.indexOf("下拉选项")>=0,isNumber=type.indexOf("数字")>=0,supported=isText||isSelect||isNumber,cfg=fieldConfig(meta.id);
+      var component=document.getElementById("component-properties-section"),width=document.getElementById("field-width-section"),structure=document.getElementById("field-structure-section");
+      component.hidden=!supported;width.hidden=!supported;structure.hidden=!supported;
+      var componentHtml="";
+      if(isText){
+        componentHtml='<h3>▾　默认值</h3><label class="field-setting-item">默认值<input class="field-setting-input" type="text" data-field-prop="defaultValue" value="'+htmlEscape(cfg.defaultValue)+'" placeholder="请输入默认值"></label><label class="field-setting-item">提示文字<input class="field-setting-input" type="text" data-field-prop="placeholder" value="'+htmlEscape(cfg.placeholder)+'" placeholder="请输入提示文字"></label><label class="field-setting-item">文本颜色设置<input type="color" data-field-prop="textColor" value="'+htmlEscape(cfg.textColor)+'"></label>';
+      }else if(isSelect){
+        componentHtml='<h3>▾　默认值</h3><label class="field-setting-item">默认值<select class="field-setting-select" data-field-prop="defaultValue"><option value="">无</option>'+options.map(function(v){return'<option value="'+htmlEscape(v)+'" '+(cfg.defaultValue===v?"selected":"")+'>'+htmlEscape(v)+'</option>';}).join("")+'</select></label>';
+      }else if(isNumber){
+        componentHtml='<h3>▾　默认值</h3><label class="field-setting-item">默认值<input class="field-setting-input" type="number" data-field-prop="defaultValue" value="'+htmlEscape(cfg.defaultValue)+'" placeholder="请输入默认值"></label><label class="field-setting-item">分隔符<select class="field-setting-select" data-field-prop="separator"><option value="none" '+(cfg.separator==="none"?"selected":"")+'>无分隔符</option><option value="thousands" '+(cfg.separator==="thousands"?"selected":"")+'>千分位分隔符</option></select></label><div class="field-setting-item"><span>输入范围</span><div class="field-setting-grid"><input class="field-setting-input" type="number" data-field-prop="min" value="'+htmlEscape(cfg.min)+'" placeholder="不填代表无限制"><input class="field-setting-input" type="number" data-field-prop="max" value="'+htmlEscape(cfg.max)+'" placeholder="不填代表无限制"></div></div>';
+      }
+      component.innerHTML=componentHtml;
+      var widths=["100%","50%","33%","25%"];
+      width.innerHTML='<h3>▾　字段宽度</h3><div class="field-setting-choices">'+widths.map(function(v){return'<button type="button" class="field-setting-choice '+(cfg.width===v?"active":"")+'" data-field-setting-choice="width" data-value="'+v+'" aria-pressed="'+(cfg.width===v)+'">'+v+'</button>';}).join("")+'</div>';
+      structure.innerHTML='<h3>▾　字段结构</h3><div class="field-setting-choices"><button type="button" class="field-setting-choice '+(cfg.structure==="horizontal"?"active":"")+'" data-field-setting-choice="structure" data-value="horizontal" aria-pressed="'+(cfg.structure==="horizontal")+'">左右布局</button><button type="button" class="field-setting-choice '+(cfg.structure==="vertical"?"active":"")+'" data-field-setting-choice="structure" data-value="vertical" aria-pressed="'+(cfg.structure==="vertical")+'">上下布局</button></div>';
+      fieldSettingsContent.querySelectorAll("[data-field-prop]").forEach(function(el){
+        var path=el.dataset.fieldProp,keys=path.split("."),value=keys.reduce(function(obj,key){return obj&&obj[key];},cfg);
+        if(el.type==="checkbox")el.checked=!!value;
+      });
+      document.getElementById("field-index-section").hidden=!(isText||isSelect);
+      document.getElementById("field-rule-call-section").hidden=!isRuleCallType(type);
+      renderRuleCalls();
+    }
+    function renderRuleCallOptions(index,query,show){
+      var rows=fieldRuleCalls[selectedId]||[],row=rows[index],list=document.querySelector('[data-field-rule-options="'+index+'"]'),catalog=ruleCatalog();
+      if(!row||!list)return;
+      var used=rows.filter(function(item,i){return i!==index&&item.id;}).map(function(item){return item.id;});
+      var q=String(query||"").trim().toLowerCase();
+      var available=catalog.filter(function(item){return item.id===row.id||!used.includes(item.id);}).filter(function(item){return!q||item.name.toLowerCase().includes(q)||item.id.toLowerCase().includes(q);});
+      list.innerHTML=available.length?available.map(function(item){return'<button type="button" data-field-rule-option="'+index+':'+htmlEscape(item.id)+'">'+htmlEscape(item.name)+' <span>('+htmlEscape(item.id)+')</span></button>';}).join(""):'<div class="rule-call-options-empty">暂无匹配规则</div>';
+      list.hidden=!show;
+    }
+    function renderRuleCalls(){
+      var host=document.getElementById("field-rule-cards"),count=document.getElementById("field-rule-count"),add=document.getElementById("field-add-rule");
+      if(!host||!count||!add)return;
+      var rows=fieldRuleCalls[selectedId]||(fieldRuleCalls[selectedId]=[]),catalog=ruleCatalog();
+      count.textContent=rows.length?rows.length+" 条":"";
+      host.innerHTML=rows.length?rows.map(function(row,index){
+        var current=catalog.find(function(item){return item.id===row.id;});
+        return'<section class="rule-call-card"><div class="rule-call-card-head"><strong>规则 '+(index+1)+'</strong><button type="button" data-field-rule-remove="'+index+'" aria-label="删除规则 '+(index+1)+'" title="删除">×</button></div><div class="rule-call-row"><label>引用规则</label><div class="rule-call-picker"><input type="search" data-field-rule-search="'+index+'" value="'+htmlEscape(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span>⌄</span><div class="rule-call-options" data-field-rule-options="'+index+'" hidden></div></div></div><div class="rule-call-toolbar">'+(current?'<button type="button" data-field-rule-view="'+htmlEscape(current.id)+'">查看规则</button>':'<span class="rule-call-options-empty">请选择规则</span>')+'<div class="rule-call-order"><button type="button" data-field-rule-move="'+index+':-1" '+(index===0?"disabled":"")+' title="上移">↑</button><button type="button" data-field-rule-move="'+index+':1" '+(index===rows.length-1?"disabled":"")+' title="下移">↓</button></div></div></section>';
+      }).join(""):'<div class="rule-call-empty">暂未引用规则</div>';
+      var incomplete=rows.some(function(row){return!row.id;});
+      var allUsed=catalog.length>0&&catalog.every(function(item){return rows.some(function(row){return row.id===item.id;});});
+      add.disabled=!catalog.length||incomplete||allUsed;
+      add.title=incomplete?"请先完成当前规则选择。":allUsed?"已引用全部可用规则。":"";
+    }
+    function validateFieldRuleCalls(){
+      var catalog=ruleCatalog();
+      for(var i=0;i<fields().length;i++){
+        var f=fields()[i],id=f.dataset.fieldId,type=f.dataset.fieldType||"";
+        if(!isRuleCallType(type))continue;
+        var rows=fieldRuleCalls[id]||[],seen={};
+        for(var j=0;j<rows.length;j++){
+          if(!rows[j].id)return"字段「"+info(id).name+"」的规则调用第"+(j+1)+"条：请选择引用规则。";
+          if(seen[rows[j].id])return"字段「"+info(id).name+"」不能重复引用同一规则。";
+          if(!catalog.some(function(item){return item.id===rows[j].id;}))return"字段「"+info(id).name+"」引用的规则不存在，请重新选择。";
+          seen[rows[j].id]=true;
+        }
+      }
+      return"";
+    }
+    function renderFieldProperties(meta){
+      var cfg=fieldConfig(meta.id);
+      renderFieldSettings(meta);
+      var permissions=cfg.permissions,terminals=cfg.terminals;
+      ["create","edit","detail","pc","app","index"].forEach(function(key){
+        var el=fieldSettingsContent.querySelector('[data-field-prop="'+(key==="pc"||key==="app"?"terminals.":key==="index"?"":"permissions.")+key+'"]');
+        if(el)el.checked=key==="pc"||key==="app"?!!terminals[key]:key==="index"?!!cfg.index:!!permissions[key];
+      });
+    }
     function info(id){
       var f=form.querySelector('[data-field-id="'+id+'"]');
       if(!f)return null;
@@ -484,6 +620,8 @@
       try{
         var saved=JSON.parse(localStorage.getItem(STORE)||"null");
         if(saved&&Array.isArray(saved.rules))rules=saved.rules;
+        if(saved&&saved.fieldSettings&&typeof saved.fieldSettings==="object")fieldSettings=saved.fieldSettings;
+        if(saved&&saved.ruleCalls&&typeof saved.ruleCalls==="object")fieldRuleCalls=saved.ruleCalls;
         if(saved&&saved.baseControls)Object.keys(saved.baseControls).forEach(function(id){
           var f=form.querySelector('[data-field-id="'+id+'"]');if(f)f.dataset.baseControl=saved.baseControls[id];
         });
@@ -493,7 +631,7 @@
     function persist(){
       try{
         var baseControls={};fields().forEach(function(f){baseControls[f.dataset.fieldId]=baseControl(f);});
-        localStorage.setItem(STORE,JSON.stringify({rules:rules,baseControls:baseControls}));
+        localStorage.setItem(STORE,JSON.stringify({rules:rules,baseControls:baseControls,fieldSettings:fieldSettings,ruleCalls:fieldRuleCalls}));
       }catch(e){toast("浏览器未能保存本地演示配置");}
     }
     function toast(message,type){
@@ -517,8 +655,46 @@
       document.getElementById("linkage-settings-section").hidden=!master;
       document.getElementById("master-options-section").hidden=!master;
       baseControlSelect.querySelectorAll("input").forEach(function(r){r.checked=r.value===f.base;});
+      renderFieldProperties(f);
       if(master)renderRuleGroups();
     }
+    fieldSettingsContent.addEventListener("input",function(e){
+      var el=e.target;
+      if(el.dataset.fieldProp&&el.type!=="checkbox"&&el.tagName!=="SELECT")setFieldProp(el.dataset.fieldProp,el.value);
+      if(el.dataset.fieldRuleSearch!==undefined){
+        var rows=fieldRuleCalls[selectedId]||[],index=Number(el.dataset.fieldRuleSearch),row=rows[index],current=row&&ruleCatalog().find(function(item){return item.id===row.id;});
+        if(row&&current&&current.name!==el.value){row.id="";markDirty();}
+        renderRuleCallOptions(index,el.value,true);
+      }
+    });
+    fieldSettingsContent.addEventListener("change",function(e){
+      var el=e.target;
+      if(el.dataset.fieldProp&&(el.type==="checkbox"||el.tagName==="SELECT"))setFieldProp(el.dataset.fieldProp,el.type==="checkbox"?el.checked:el.value);
+    });
+    fieldSettingsContent.addEventListener("click",function(e){
+      var choice=e.target.closest("[data-field-setting-choice]");
+      if(choice){setFieldProp(choice.dataset.fieldSettingChoice,choice.dataset.value);renderFieldSettings(info(selectedId));return;}
+    });
+    fieldSettingsContent.addEventListener("focusin",function(e){
+      if(e.target.dataset.fieldRuleSearch!==undefined)renderRuleCallOptions(Number(e.target.dataset.fieldRuleSearch),e.target.value,true);
+    });
+    fieldSettingsContent.addEventListener("click",function(e){
+      var option=e.target.closest("[data-field-rule-option]");
+      if(option){
+        var parts=option.dataset.fieldRuleOption.split(":"),rows=fieldRuleCalls[selectedId]||[],row=rows[Number(parts[0])];
+        if(row){row.id=parts[1];markDirty();renderRuleCalls();}
+        return;
+      }
+      var view=e.target.closest("[data-field-rule-view]");
+      if(view){if(window.VFSRuleCall&&typeof window.VFSRuleCall.openViewer==="function")window.VFSRuleCall.openViewer(view.dataset.fieldRuleView);return;}
+      var remove=e.target.closest("[data-field-rule-remove]");
+      if(remove){var removeRows=fieldRuleCalls[selectedId]||[];removeRows.splice(Number(remove.dataset.fieldRuleRemove),1);markDirty();renderRuleCalls();return;}
+      var move=e.target.closest("[data-field-rule-move]");
+      if(move){var pair=move.dataset.fieldRuleMove.split(":").map(Number),moveRows=fieldRuleCalls[selectedId]||[],target=pair[0]+pair[1];if(target>=0&&target<moveRows.length){var temp=moveRows[pair[0]];moveRows[pair[0]]=moveRows[target];moveRows[target]=temp;markDirty();renderRuleCalls();}return;}
+      if(e.target.closest("#field-add-rule")){var addRows=fieldRuleCalls[selectedId]||(fieldRuleCalls[selectedId]=[]);addRows.push({id:""});markDirty();renderRuleCalls();return;}
+      if(!e.target.closest(".rule-call-picker"))fieldSettingsContent.querySelectorAll(".rule-call-options").forEach(function(list){list.hidden=true;});
+    });
+    window.addEventListener("vfs-rule-catalog-ready",function(){renderRuleCalls();});
     form.addEventListener("click",function(e){
       var field=e.target.closest(".form-field");if(field){ensureIds();setSelected(field.dataset.fieldId);}
     });
@@ -704,6 +880,7 @@
           }
         }
       }
+      var callError=validateFieldRuleCalls();if(callError)return callError;
       return"";
     }
     document.getElementById("add-rule").addEventListener("click",function(){
@@ -733,7 +910,7 @@
           control=document.createElement("select");
           var blank=document.createElement("option");blank.value="";blank.textContent="请选择";control.appendChild(blank);
           (isMaster?options:["选项1","选项2"]).forEach(function(value){var option=document.createElement("option");option.value=value;option.textContent=value;control.appendChild(option);});
-        }else{control=document.createElement("input");control.type="text";control.placeholder="请输入";}
+        }else{control=document.createElement("input");control.type=meta.type==="数字"?"number":"text";control.placeholder="请输入";}
         if(isMaster){
           control.value=selected||"";control.disabled=readonly;control.required=required;
           control.addEventListener("change",function(){renderPreview(control.value);});
@@ -1008,6 +1185,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("ap-rule-view
 const steps=document.querySelectorAll(".stepper .step");function switchStep(flow){document.body.classList.toggle("ap-mode",flow);page.hidden=!flow;steps[0].classList.toggle("active",!flow);steps[1].classList.toggle("active",flow);if(flow){render();location.hash="approval-flow"}else{close();location.hash="form-design"}}
 [0,1].forEach(i=>{steps[i].tabIndex=0;steps[i].setAttribute("role","button");steps[i].onclick=()=>switchStep(i===1);steps[i].onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();switchStep(i===1)}}});
 document.addEventListener("click",e=>{if(!page.hidden&&e.target.closest("#preview-btn")){e.preventDefault();e.stopImmediatePropagation();toast("当前为流程配置原型，真实审批及规则执行尚未接入")}},true);
+window.VFSRuleCall={
+ catalog:catalog.map(item=>({id:item.id,name:item.name,version:item.version,when:item.when,decision:!!item.decision})),
+ openViewer:openRuleViewer
+};
+window.dispatchEvent(new Event("vfs-rule-catalog-ready"));
 if(location.hash==="#approval-flow")switchStep(true);else render();
 })();
 </script>
