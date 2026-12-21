@@ -8,6 +8,10 @@ VFS 管理后台页面原型，基于原始界面截图搭建，使用原生 HTM
 - `applications.html`：应用管理 / 定制应用
 - `vfs.html`：VFS 应用模块列表
 - `bank-designer.html`：银行管理表单设计器
+- `business-model.html`：业务模型列表
+- `front.html`：业务前台（审批流程测试）
+- `approval-center.html`：审批中心及办理弹窗
+- `approval-matrix.html`：审批矩阵
 
 ## 本地预览
 
@@ -21,7 +25,12 @@ VFS 管理后台页面原型，基于原始界面截图搭建，使用原生 HTM
 
 - `assets/css/style.css`：公共样式
 - `assets/js/app.js`：页面交互
+- `assets/css/vfs-shell.css`：2026-12-21 新版 PC 公共布局与样式
+- `assets/js/vfs-shell.js`：管理后台和业务前台公共导航
 
 ## 发布
 
 仓库启用 GitHub Pages 后，可将站点根目录设置为 `/(root)` 发布。
+
+
+2026-12-21：更新顶部与侧栏导航、定制应用和业务模型页面；新增业务前台和审批中心静态交互原型。所有办理操作使用浏览器演示数据，不连接真实审批服务。保留银行管理设计器及审批矩阵。

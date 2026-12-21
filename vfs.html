@@ -5,20 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VFS 应用 - 模块管理</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/vfs-shell.css?v=20261221">
 </head>
 <body data-page="vfs">
   <div class="layout">
-    <aside class="sidebar">
-      <a class="sidebar-home" href="index.html"><span class="back-icon">↶</span> 返回首页</a>
-      <nav class="side-nav">
-        <a class="nav-item" href="index.html"><span class="nav-icon">▤</span>系统管理</a>
-        <a class="nav-item" href="#"><span class="nav-icon">♟</span>组织管理</a>
-        <a class="nav-item active" href="applications.html"><span class="nav-icon">✿</span>应用管理</a>
-        <a class="nav-item" href="#"><span class="nav-icon">▥</span>数据中心</a>
-        <a class="nav-item" href="#"><span class="nav-icon">▣</span>接口集成</a>
-        <a class="nav-item" href="business-model.html"><span class="nav-icon">✿</span>业务模型</a>
-      </nav>
-    </aside>
+    <aside class="sidebar" aria-label="侧栏导航"></aside>
     <main class="main-area">
       <a class="back-link" href="applications.html">← 返回</a>
       <section class="content-panel module-panel">
@@ -44,6 +35,11 @@
       </section>
     </main>
   </div>
+  <script src="assets/js/vfs-shell.js?v=20261221"></script>
   <script src="assets/js/app.js"></script>
+  <script>
+  (()=>{const a=new URLSearchParams(location.search).get('app');if(!a)return;const title=a==='approval'?'审批流程测试':a==='region'?'区域中心':a;document.querySelector('.module-brand strong').textContent=title;
+  const tbody=document.getElementById('module-table-body');if(a==='approval'){tbody.textContent='';['驳回测试','测试驳回2'].forEach((n,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td><span class="module-icon">▣</span></td><td><a class="table-link" href="front.html'+(i?'?form=test2':'')+'">'+n+'</a></td><td>演示用户</td><td>2026-12-17 09:20:14</td><td class="row-actions"><a href="front.html'+(i?'?form=test2':'')+'">查看</a></td>';tbody.append(tr)})}else{tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999">暂无模块</td></tr>'}})();
+  </script>
 </body>
 </html>

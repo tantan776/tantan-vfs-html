@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>业务模型 - VFS 管理后台</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/vfs-shell.css?v=20261221">
   <style>
     .business-model-panel{padding:14px 20px 20px}
     .business-model-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:66px;padding:0 2px 8px}
@@ -64,17 +65,7 @@
 </head>
 <body data-page="business-model">
   <div class="layout">
-    <aside class="sidebar">
-      <a class="sidebar-home" href="index.html"><span class="back-icon">↶</span> 返回首页</a>
-      <nav class="side-nav">
-        <a class="nav-item" href="index.html"><span class="nav-icon">▤</span>系统管理</a>
-        <a class="nav-item" href="#"><span class="nav-icon">♟</span>组织管理</a>
-        <a class="nav-item" href="applications.html"><span class="nav-icon">✿</span>应用管理</a>
-        <a class="nav-item" href="#"><span class="nav-icon">▥</span>数据中心</a>
-        <a class="nav-item" href="#"><span class="nav-icon">▣</span>接口集成</a>
-        <a class="nav-item active" href="business-model.html"><span class="nav-icon">✿</span>业务模型</a>
-      </nav>
-    </aside>
+    <aside class="sidebar" aria-label="侧栏导航"></aside>
     <main class="main-area">
       <a class="back-link" href="index.html">← 返回</a>
       <section class="content-panel business-model-panel">
@@ -135,6 +126,7 @@
     </section>
   </div>
 
+  <script src="assets/js/vfs-shell.js?v=20261221"></script>
   <script src="assets/js/app.js"></script>
   <script>
     (function () {
@@ -142,9 +134,10 @@
       var FORM_OPTIONS = [
         "业务流验收订单", "业务流验收客户", "业务流验收工单", "业务流验收回执",
         "退回验收额度台账", "业务流验收调度单", "业务流验收调度明细",
-        "测试模块", "银行管理", "111"
+        "测试模块", "银行管理", "111", "驳回测试", "测试驳回2"
       ];
       var DEFAULT_MODELS = [
+        {id:"bm-009",name:"审批流程测试",forms:["驳回测试"],entry:"驳回测试"},
         {id:"bm-001",name:"业务流验收·订单到工单及回执",forms:["业务流验收订单","业务流验收客户","业务流验收工单","业务流验收回执"],entry:"业务流验收订单"},
         {id:"bm-002",name:"业务流验收·工单核验子流程",forms:["业务流验收工单"],entry:"业务流验收工单"},
         {id:"bm-003",name:"退回验收·读取已核额度",forms:["退回验收额度台账"],entry:"退回验收额度台账"},
