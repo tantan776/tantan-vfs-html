@@ -5,53 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>应用管理 - VFS 管理后台</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/vfs-shell.css?v=20261221">
 </head>
 <body data-page="applications">
   <div class="layout">
-    <aside class="sidebar">
-      <a class="sidebar-home" href="index.html"><span class="back-icon">↶</span> 返回首页</a>
-      <nav class="side-nav">
-        <a class="nav-item" href="index.html"><span class="nav-icon">▤</span>系统管理</a>
-        <a class="nav-item" href="#"><span class="nav-icon">♟</span>组织管理</a>
-        <a class="nav-item active" href="applications.html"><span class="nav-icon">✿</span>应用管理</a>
-        <a class="nav-item" href="#"><span class="nav-icon">▥</span>数据中心</a>
-        <a class="nav-item" href="#"><span class="nav-icon">▣</span>接口集成</a>
-        <a class="nav-item" href="business-model.html"><span class="nav-icon">✿</span>业务模型</a>
-      </nav>
-    </aside>
+    <aside class="sidebar" aria-label="侧栏导航"></aside>
     <main class="main-area">
-      <div class="page-heading"><span class="heading-icon">✿</span><strong>应用管理</strong></div>
-      <div class="tabs">
-        <a class="tab active" href="#custom">定制应用</a>
-        <a class="tab" href="#basic-apps">基础应用</a>
-        <a class="tab" href="#business-config">业务配置</a>
-      </div>
-      <section class="content-panel app-content" id="custom">
+      <div class="page-heading"><span class="heading-icon">▦</span><strong id="app-title">定制应用</strong></div>
+      <section class="content-panel app-content">
         <div class="custom-banner">
-          <div class="banner-copy">
-            <div class="banner-title">定制应用</div>
-            <div class="muted">根据用户自身需求，定制符合业务场景使用的应用系统</div>
-          </div>
-          <div class="banner-actions">
-            <button class="primary-btn"><span>▣</span> 从模板创建应用</button>
-            <button class="primary-btn">创建空白应用</button>
-            <button class="light-btn">⬡ 专家定制服务</button>
-          </div>
+          <div class="banner-copy"><div class="banner-title" id="app-banner-title">定制应用</div><div class="muted" id="app-banner-text">根据用户自身需求，定制符合业务场景使用的应用系统</div></div>
+          <button class="primary-btn" id="create-app">＋ 创建空白应用</button>
         </div>
-        <div class="app-toolbar">
-          <strong>所有应用</strong>
-          <div class="toolbar-links"><button class="text-btn">♧ 上传应用</button><span class="toolbar-divider"></span><button class="text-btn">♙ 我的上传</button></div>
-        </div>
-        <div class="app-grid">
-          <a class="app-card" href="vfs.html"><span class="app-icon blue">▣</span><span>测试模块</span></a>
+        <div class="app-toolbar"><strong>所有应用</strong></div>
+        <div class="app-grid" id="app-grid">
+          <a class="app-card" href="vfs.html?app=approval"><span class="app-icon blue">▣</span><span>审批流程测试</span></a>
+          <a class="app-card" href="vfs.html?app=region"><span class="app-icon orange">▤</span><span>区域中心</span></a>
           <a class="app-card" href="vfs.html"><span class="app-icon orange">◩</span><span>VFS</span></a>
-          <a class="app-card" href="vfs.html"><span class="app-icon cyan">♟</span><span>刘家富测试</span></a>
-          <a class="app-card" href="vfs.html"><span class="app-icon green">▤</span><span>11</span></a>
-          <a class="app-card" href="vfs.html"><span class="app-icon amber">▣</span><span>李中石测试</span></a>
         </div>
       </section>
     </main>
   </div>
+  <script src="assets/js/vfs-shell.js?v=20261221"></script>
   <script src="assets/js/app.js"></script>
+  <dialog class="shell-dialog" id="create-app-dialog"><form method="dialog"><div class="dialog-heading">创建空白应用<button value="cancel" aria-label="关闭">×</button></div><div class="dialog-body"><div class="dialog-line"><label for="new-app-name">应用名称</label><input id="new-app-name" maxlength="40" placeholder="请输入应用名称" required></div></div><div class="dialog-footer"><button class="light-btn" value="cancel" formnovalidate>取消</button><button class="primary-btn" value="save">确定</button></div></form></dialog>
+  <script>
+  (()=>{const q=new URLSearchParams(location.search), basic=q.get('type')==='basic',grid=document.getElementById('app-grid'),dlg=document.getElementById('create-app-dialog'),input=document.getElementById('new-app-name');
+  let extra=[];try{extra=JSON.parse(localStorage.getItem('vfs-demo-apps')||'[]')}catch(e){}
+  function append(name){const a=document.createElement('a');a.className='app-card';a.href='vfs.html?app='+encodeURIComponent(name);a.innerHTML='<span class="app-icon cyan">▦</span><span></span>';a.lastElementChild.textContent=name;grid.append(a)}
+  if(basic){document.getElementById('app-title').textContent='基础应用';document.getElementById('app-banner-title').textContent='基础应用';document.getElementById('app-banner-text').textContent='系统基础应用';document.getElementById('create-app').hidden=true;grid.innerHTML='<a class="app-card" href="approval-center.html"><span class="app-icon amber">☑</span>审批中心</a><a class="app-card" href="front.html?view=portal"><span class="app-icon blue">▥</span>门户</a><a class="app-card" href="front.html?view=memo"><span class="app-icon cyan">▤</span>备忘录</a>'}
+  else{extra.forEach(append);document.getElementById('create-app').onclick=()=>{input.value='';dlg.showModal()};dlg.addEventListener('close',()=>{if(dlg.returnValue!=='save')return;const name=input.value.trim();if(!name)return;if(extra.includes(name)||['审批流程测试','区域中心','VFS'].includes(name)){vfsToast('应用名称已存在',true);return}extra.push(name);localStorage.setItem('vfs-demo-apps',JSON.stringify(extra));append(name);vfsToast('应用已创建')});if(q.get('new')==='1')document.getElementById('create-app').click()}
+  })();</script>
 </body>
 </html>
