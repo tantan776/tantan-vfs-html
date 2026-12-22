@@ -252,6 +252,20 @@
     .ap-drawer input:not([type=checkbox]):not([type=radio]),.ap-drawer select,.ap-drawer textarea{height:32px;border:1px solid #e0e3e8;border-radius:3px;padding:4px 8px;font:inherit;color:#555;background:#fff;min-width:0}
     .ap-drawer input[type=radio],.ap-drawer input[type=checkbox],#approval-page input{accent-color:#4199ed;vertical-align:middle;margin:0 5px 0 0}
     .ap-drawer label{cursor:pointer}.ap-drawer label:has(input:checked){color:#398fe7}.ap-choice{display:flex;align-items:center;gap:3px}.ap-choice-stack{display:grid;gap:5px}
+    .ap-reject-targets{margin:7px 0 7px 21px;max-width:510px}
+    .ap-reject-label{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;color:#555}
+    .ap-reject-label .ap-target-required{color:#e35e59}
+    .ap-reject-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:34px;padding:6px 9px;border:1px solid #dce1e7;border-radius:3px;background:#fff;color:#555;text-align:left;cursor:pointer}
+    .ap-reject-toggle:hover,.ap-reject-toggle[aria-expanded="true"]{border-color:#4199ed}
+    .ap-reject-toggle[aria-invalid="true"]{border-color:#e35e59}
+    .ap-reject-summary{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+    .ap-reject-options{margin-top:4px;border:1px solid #dce1e7;border-radius:4px;background:#fff;box-shadow:0 3px 9px #0000000b;max-height:248px;overflow:auto;padding:4px 0}
+    .ap-reject-options[hidden]{display:none!important}
+    .ap-reject-options label{display:flex;align-items:center;gap:5px;padding:7px 11px;min-height:32px;color:#555;cursor:pointer;overflow-wrap:anywhere}
+    .ap-reject-options label:hover{background:#f5f8fc}
+    .ap-reject-options .ap-reject-all{border-bottom:1px solid #edf0f3;font-weight:500}
+    .ap-reject-empty{padding:10px 12px;color:#999}
+    .ap-reject-invalid{font-size:12px;color:#df5959;margin-top:4px}
     .ap-full{width:100%}.ap-hint{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #9da4ab;border-radius:50%;font-size:10px;color:#8e959d;cursor:help;margin-left:5px;vertical-align:middle}
     .ap-muted{font-size:12px;color:#9299a0}
     .ap-perms{width:100%;border-collapse:collapse;table-layout:fixed}.ap-perms th,.ap-perms td{border:1px solid #eef0f3;padding:9px 10px;text-align:center}.ap-perms th{background:#eef3fd;font-weight:600}.ap-perms td:first-child,.ap-perms th:first-child{width:56%;text-align:left}
@@ -1015,7 +1029,7 @@ const ruleDesigns={
 
 const contextModelId=new URLSearchParams(location.search).get("modelId");const key="vfs-approval-designer-v1"+(contextModelId?"-"+contextModelId:""),tempKey=key+"-draft";
 const defaultProps={subject:"申请人，类型",flow:"固定流程",visibility:"发起人可见",remind:false,ops:["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批"],back:"跳过历史节点",dedup:"不启用自动去重",checkFields:[]};
-function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
+function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],rejectTargetIds:null,serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
 function initial(){let n=[make("start","StartEvent_1"),make("user","Activity_1"),make("end","EndEvent_1")];n[0].y=95;n[1].y=220;n[2].y=385;return{nodes:n,props:clone(defaultProps)}}
 function load(){try{const v=JSON.parse(localStorage.getItem(tempKey)||localStorage.getItem(key)||"null");if(v&&Array.isArray(v.nodes)&&v.nodes.length>=2)return v}catch(e){}return initial()}
 let model=load(),history=[],selected=null,draft=null,propDraft=null,tab="基础设置",zoom=1,menuAction=null,dirty=false,panelDirty=false;
@@ -1045,14 +1059,63 @@ function fieldList(){return Array.from(document.querySelectorAll("#form-fields .
 function open(id){selected=id;const n=model.nodes.find(x=>x.id===id);if(!n)return;draft=n;propDraft=model.props;panelDirty=false;tab=draft.type==="service"?"服务配置":"基础设置";mask.hidden=false;render();renderDrawer()}
 function close(){mask.hidden=true;draft=null;propDraft=null;panelDirty=false;render()}
 function tabs(){return draft.type==="start"||draft.type==="user"?["基础设置","字段权限","流程属性","规则调用"]:draft.type==="service"?["服务配置"]:draft.type==="decision"?["基础设置","决策配置"]:["基础设置"]}
-function renderDrawer(){if(!draft)return;$("ap-drawer-title").textContent=draft.name+" ✎";$("ap-tabs").innerHTML=tabs().map(t=>'<button type="button" data-tab="'+t+'" class="'+(t===tab?"active":"")+'">'+t+(t==="规则调用"&&draft.rules.length?" ("+draft.rules.length+")":"")+'</button>').join("");body.innerHTML=tab==="基础设置"?basic():tab==="字段权限"?permissions():tab==="流程属性"?props():tab==="服务配置"?service():tab==="决策配置"?decision():ruleUI();body.scrollTop=0}
+function renderDrawer(keepScroll=false){if(!draft)return;const scrollTop=keepScroll?body.scrollTop:0;$("ap-drawer-title").textContent=draft.name+" ✎";$("ap-tabs").innerHTML=tabs().map(t=>'<button type="button" data-tab="'+t+'" class="'+(t===tab?"active":"")+'">'+t+(t==="规则调用"&&draft.rules.length?" ("+draft.rules.length+")":"")+'</button>').join("");body.innerHTML=tab==="基础设置"?basic():tab==="字段权限"?permissions():tab==="流程属性"?props():tab==="服务配置"?service():tab==="决策配置"?decision():ruleUI();body.scrollTop=scrollTop}
+const rejectMethod="驳回到指定节点";
+
+/* The current canvas stores its sequence flows in node order. Only user tasks
+   and the root human submission start can be returned to; use stable node IDs. */
+function isParallelApproval(n){const s=n.settings||{};return n.type==="parallel"||n.type==="parallelGateway"||n.parallel===true||n.inParallel===true||s.parallel===true||s.inParallel===true||n.multiInstance==="parallel"||s.multiInstance==="parallel"}
+function rejectCandidates(n){
+ const i=model.nodes.findIndex(x=>x.id===n.id);
+ if(i<=0||n.type!=="user"||isParallelApproval(n))return [];
+ const prior=model.nodes.slice(0,i).filter(x=>(x.type==="start"&&(!x.eventKind||x.eventKind==="none")||x.type==="user")&&!isParallelApproval(x));
+ const counts=new Map();prior.forEach(x=>counts.set(x.name,(counts.get(x.name)||0)+1));
+ return prior.map(x=>({id:x.id,name:x.name,label:(counts.get(x.name)>1||model.nodes.some(y=>y.id!==x.id&&y.name===x.name))?x.name+"（"+(x.type==="user"?"审批节点 "+(model.nodes.filter(y=>y.type==="user").findIndex(y=>y.id===x.id)+1):"开始节点")+"）":x.name}));
+}
+function selectedRejectIds(n,candidates=rejectCandidates(n)){
+ const stored=n.settings.rejectTargetIds;
+ return candidates.filter(x=>!Array.isArray(stored)||stored.includes(x.id)).map(x=>x.id);
+}
+function rejectTargetMarkup(n,expanded=false){
+ const candidates=rejectCandidates(n),ids=selectedRejectIds(n,candidates),all=candidates.length>0&&ids.length===candidates.length,partial=ids.length>0&&!all;
+ const names=candidates.filter(x=>ids.includes(x.id)).map(x=>x.label),summary=all?"全部节点（"+ids.length+"）":names.join("、")||"请选择指定节点";
+ return '<div class="ap-reject-label"><span class="ap-target-required">*</span>指定节点<span class="ap-hint" tabindex="0" title="默认选择全部符合条件的上游节点，仅支持流程发起节点和用户任务；并行分支内及其他类型的节点不可选。实际审批仅展示本次单据已实际经过且符合条件的节点。">i</span></div>'+
+ '<button type="button" class="ap-reject-toggle" data-reject-toggle aria-label="选择指定节点" aria-expanded="'+expanded+'" aria-invalid="'+(!ids.length)+'" title="'+esc(names.join("、"))+'"><span class="ap-reject-summary">'+esc(summary)+'</span><span aria-hidden="true">'+(expanded?"⌃":"⌄")+'</span></button>'+
+ '<div class="ap-reject-options" '+(expanded?"":"hidden")+'>'+
+ (candidates.length?'<label class="ap-reject-all"><input type="checkbox" data-reject-all '+(all?"checked":"")+' '+(partial?'data-partial="true"':"")+'>全部节点</label>'+candidates.map(x=>'<label title="'+esc(x.label)+'"><input type="checkbox" data-reject-target="'+esc(x.id)+'" '+(ids.includes(x.id)?"checked":"")+'>'+esc(x.label)+'</label>').join(""):'<div class="ap-reject-empty">暂无符合条件的节点</div>')+
+ '</div>'+(!ids.length?'<div class="ap-reject-invalid">请选择至少一个指定节点</div>':"");
+}
+function rejectMethods(){
+ const choices=["驳回给上一节点审批人","驳回到发起人",rejectMethod,"驳回并结束"];
+ const s=draft.settings;
+ return '<div class="ap-choice-stack">'+choices.map(o=>'<label><input type="checkbox" data-array="settings.reject" value="'+esc(o)+'" '+((s.reject||[]).includes(o)?"checked":"")+'>'+esc(o)+'</label>'+(o===rejectMethod&&(s.reject||[]).includes(o)?'<div class="ap-reject-targets" data-reject-picker>'+rejectTargetMarkup(draft)+'</div>':"")).join("")+'</div>';
+}
+function refreshRejectPicker(expanded){
+ const box=body.querySelector("[data-reject-picker]");if(!box||!draft)return;
+ box.innerHTML=rejectTargetMarkup(draft,expanded);
+ const all=box.querySelector("[data-reject-all]");if(all)all.indeterminate=all.dataset.partial==="true";
+}
+function showRejectPicker(expanded){
+ const box=body.querySelector("[data-reject-picker]");if(!box)return;
+ refreshRejectPicker(expanded);
+ if(expanded)box.querySelector(".ap-reject-options").scrollIntoView({block:"nearest"});
+}
+function setRejectTargets(el){
+ if(!draft||draft.type!=="user")return;
+ const candidates=rejectCandidates(draft),ids=selectedRejectIds(draft,candidates);
+ let next=el.hasAttribute("data-reject-all")?(el.checked?candidates.map(x=>x.id):[]):el.checked?[...new Set([...ids,el.dataset.rejectTarget])]:ids.filter(id=>id!==el.dataset.rejectTarget);
+ next=next.filter(id=>candidates.some(x=>x.id===id));
+ // null = default all; a manual subset, including an empty draft, is explicit.
+ touchPanelEdit();draft.settings.rejectTargetIds=next.length===candidates.length&&candidates.length>0?null:next;
+ refreshRejectPicker(true);
+}
 function basic(){const s=draft.settings;let out=draft.type==="user"?"":section("节点名称",input("name",draft.name),"",true);
  if(draft.type==="start"){let kind=draft.eventKind||"none";if(kind!=="none"){const labels={message:["消息事件","请输入消息事件名称"],timer:["定时配置","请输入定时时间或表达式"],conditional:["触发条件","请输入条件表达式"],signal:["信号事件","请输入信号名称"]};let v=labels[kind];if(v)out+=section(v[0],input("settings.eventDefinition",s.eventDefinition||"",v[1]),"原型仅记录事件配置，尚未连接真实流程引擎。",true)}out+=section("选择抄送人",radio("settings.ccType",["指定人员","人员矩阵"],s.ccType)+input("settings.cc",s.cc,"请选择抄送人或人员矩阵"));}
  if(draft.type==="user"){out+=section("分支条件",radio("settings.branch",["任意条件均可流入该节点","满足指定条件才可流入该节点"],s.branch)+(s.branch==="满足指定条件才可流入该节点"?input("settings.branchExpr",s.branchExpr,"请输入条件表达式（原型记录）"):""),"",true);
  out+=section("审批人类型",radio("settings.approver",["单人审批","多人审批","部门负责人-单级","部门负责人-多级","指定角色","发起人自己","免审-系统自动审批通过","人员矩阵"],s.approver)+(!["发起人自己","免审-系统自动审批通过"].includes(s.approver)?input("settings.assignee",s.assignee,"请输入人员、角色或矩阵名称（示例）"):""),"",true);
  out+=section("审批设置",radio("settings.signature",["","审批通过时必须手写签名","审批通过时可手写签名"],s.signature).replace('value="" '+(s.signature===""?"checked":"")+'>','value="" '+(s.signature===""?"checked":"")+'>不要求签名')+'<div style="margin-top:12px">节点限时 <span class="ap-hint" title="启用后设置处理时限">i</span></div>'+check("settings.timeout","节点超时触发超时处理方式",s.timeout)+(s.timeout?input("settings.timeoutHours",s.timeoutHours,"小时","number"):""));
  out+=section("审批人为 空".replace("为 ","为"),radio("settings.empty",["流程停止并异常","自动通过","指定人员审批"],s.empty,true),"",true);
- out+=section("驳回方式",multi("settings.reject",["驳回给上一节点审批人","驳回到发起人","驳回到指定节点","驳回并结束"],s.reject),"",true)}
+ out+=section("驳回方式",rejectMethods(),"",true)}
  if(taskDescriptions[draft.type])out+=section("节点类型说明",'<span class="ap-muted">'+taskDescriptions[draft.type]+'</span>');
  if(draft.type==="end")out+=section("结束事件",'<span class="ap-muted">流程到达该结束事件时结束当前路径。本期不配置规则调用。</span>');
  return out}
@@ -1152,8 +1215,10 @@ function put(path,value){touchPanelEdit();let obj=path.startsWith("props.")?prop
 function get(path){return path.replace(/^props\./,"").split(".").reduce((o,k)=>o[k],path.startsWith("props.")?propDraft:draft)}
 body.addEventListener("focusin",e=>{const el=e.target;if(el.dataset.ruleSearch!==undefined)renderRuleOptions(+el.dataset.ruleSearch,"",true)});
 body.addEventListener("input",e=>{const el=e.target;if(el.dataset.ruleSearch!==undefined){const index=+el.dataset.ruleSearch,current=catalog.find(x=>x.id===draft.rules[index].id);if(current&&current.name!==el.value){touchPanelEdit();draft.rules[index].id=""}renderRuleOptions(index,el.value,true);return}if(el.dataset.bind&&el.matches('input:not([type=radio]):not([type=checkbox])'))put(el.dataset.bind,el.type==="number"?Number(el.value):el.value)});
-body.addEventListener("change",e=>{const el=e.target;if(el.dataset.bind){put(el.dataset.bind,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);if(el.type==="radio"||el.type==="checkbox"||el.tagName==="SELECT")renderDrawer()}else if(el.dataset.array){let a=get(el.dataset.array);put(el.dataset.array,el.checked?[...a,el.value]:a.filter(x=>x!==el.value));renderDrawer()}else if(el.dataset.rule!==undefined){touchPanelEdit();draft.rules[+el.dataset.rule].id=el.value;renderDrawer()}else if(el.dataset.perm){touchPanelEdit();let p=clone(perm(el.dataset.perm));p[el.dataset.kind]=el.checked;if(!p.view)p.edit=false;draft.permissions[el.dataset.perm]=p;renderDrawer()}else if(el.dataset.all){touchPanelEdit();fieldList().forEach(f=>{let p=clone(perm(f.id));p[el.dataset.all]=el.checked;if(el.dataset.all==="edit"&&el.checked)p.view=true;if(!p.view)p.edit=false;draft.permissions[f.id]=p});renderDrawer()}});
+body.addEventListener("change",e=>{const el=e.target;if(el.hasAttribute("data-reject-all")||el.hasAttribute("data-reject-target")){setRejectTargets(el);return}if(el.dataset.bind){put(el.dataset.bind,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);if(el.type==="radio"||el.type==="checkbox"||el.tagName==="SELECT")renderDrawer()}else if(el.dataset.array){let a=get(el.dataset.array);put(el.dataset.array,el.checked?[...a,el.value]:a.filter(x=>x!==el.value));renderDrawer(el.dataset.array==="settings.reject")}else if(el.dataset.rule!==undefined){touchPanelEdit();draft.rules[+el.dataset.rule].id=el.value;renderDrawer()}else if(el.dataset.perm){touchPanelEdit();let p=clone(perm(el.dataset.perm));p[el.dataset.kind]=el.checked;if(!p.view)p.edit=false;draft.permissions[el.dataset.perm]=p;renderDrawer()}else if(el.dataset.all){touchPanelEdit();fieldList().forEach(f=>{let p=clone(perm(f.id));p[el.dataset.all]=el.checked;if(el.dataset.all==="edit"&&el.checked)p.view=true;if(!p.view)p.edit=false;draft.permissions[f.id]=p});renderDrawer()}});
 body.addEventListener("click",e=>{
+ const rejectToggle=e.target.closest("[data-reject-toggle]");if(rejectToggle){showRejectPicker(rejectToggle.getAttribute("aria-expanded")!=="true");return}
+ if(!e.target.closest("[data-reject-picker]")&&body.querySelector("[data-reject-toggle][aria-expanded=true]"))showRejectPicker(false);
  const option=e.target.closest("[data-rule-option]");
  if(option){const parts=option.dataset.ruleOption.split(":");touchPanelEdit();draft.rules[+parts[0]].id=parts[1];renderDrawer();return}
  if(!e.target.closest(".ap-rule-picker"))body.querySelectorAll(".ap-rule-options").forEach(x=>x.hidden=true);
@@ -1175,7 +1240,7 @@ $("ap-rule-viewer").addEventListener("click",e=>{
  renderRuleViewer();
 });
 
-function validate(n){if(n.type==="user"&&!n.name.trim())n.name=types.user;if(n.type!=="user"&&!n.name.trim())return"节点名称不能为空";if(n.type==="start"&&n.eventKind&&n.eventKind!=="none"&&!String(n.settings.eventDefinition||"").trim())return"请配置"+eventNames[n.eventKind]+"的触发条件";if(n.type==="user"&&n.settings.branch==="满足指定条件才可流入该节点"&&!n.settings.branchExpr.trim())return"请填写分支条件";if(n.type==="user"&&n.settings.timeout&&!(Number(n.settings.timeoutHours)>0))return"节点限时必须大于0";if(n.rules.some(x=>!x.id))return"请选择调用规则";if(new Set(n.rules.map(x=>x.id)).size!==n.rules.length)return"同一节点不能重复引用规则";let before=draft;draft=n;const invalid=n.rules.find(x=>!catalog.some(r=>r.id===x.id&&allowed(r)));draft=before;if(invalid)return"引用规则与节点执行时机不匹配，请调整配置";if(n.type==="service"&&!n.rules.length)return"服务任务至少需要引用一条规则";if(n.type==="decision"&&!n.rules.length)return"业务规则任务至少需要引用一条决策";return""}
+function validate(n){if(n.type==="user"&&!n.name.trim())n.name=types.user;if(n.type!=="user"&&!n.name.trim())return"节点名称不能为空";if(n.type==="start"&&n.eventKind&&n.eventKind!=="none"&&!String(n.settings.eventDefinition||"").trim())return"请配置"+eventNames[n.eventKind]+"的触发条件";if(n.type==="user"&&n.settings.branch==="满足指定条件才可流入该节点"&&!n.settings.branchExpr.trim())return"请填写分支条件";if(n.type==="user"&&n.settings.timeout&&!(Number(n.settings.timeoutHours)>0))return"节点限时必须大于0";if(n.type==="user"&&(n.settings.reject||[]).includes(rejectMethod)&&!selectedRejectIds(n).length)return"请选择至少一个指定驳回节点";if(n.rules.some(x=>!x.id))return"请选择调用规则";if(new Set(n.rules.map(x=>x.id)).size!==n.rules.length)return"同一节点不能重复引用规则";let before=draft;draft=n;const invalid=n.rules.find(x=>!catalog.some(r=>r.id===x.id&&allowed(r)));draft=before;if(invalid)return"引用规则与节点执行时机不匹配，请调整配置";if(n.type==="service"&&!n.rules.length)return"服务任务至少需要引用一条规则";if(n.type==="decision"&&!n.rules.length)return"业务规则任务至少需要引用一条决策";return""}
 $("ap-close").onclick=close;mask.onclick=e=>{if(e.target===mask)close()};
 const menuTypes=[["task","任务"],["user","用户任务"],["service","服务任务"],["send","发送任务"],["receive","接收任务"],["manual","手动任务"],["decision","业务规则任务"],["script","脚本任务"],["call","调用活动"],["sub","子流程（折叠）"]];
 let taskMenuLayout="list";
@@ -1192,7 +1257,7 @@ let pan=null;canvas.addEventListener("pointerdown",e=>{if(canvas.dataset.pan==="
 page.querySelector('[draggable="true"]').addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain","ap-task"));canvas.addEventListener("dragover",e=>e.preventDefault());canvas.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.getData("text/plain")==="ap-task"){const b=page.querySelector('[draggable="true"]');showMenu(b,"add")}});
 $("ap-show-conditions").onchange=drawEdges;
 document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest("button"))menu.hidden=true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("ap-rule-viewer").hidden){closeRuleViewer();return}if(!menu.hidden)menu.hidden=true;else if(!mask.hidden)close()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("ap-rule-viewer").hidden){closeRuleViewer();return}if(!menu.hidden)menu.hidden=true;else if(!mask.hidden){if(body.querySelector("[data-reject-toggle][aria-expanded=true]"))showRejectPicker(false);else close()}}});
 const steps=document.querySelectorAll(".stepper .step");function switchStep(flow){document.body.classList.toggle("ap-mode",flow);page.hidden=!flow;steps[0].classList.toggle("active",!flow);steps[1].classList.toggle("active",flow);if(flow){render();location.hash="approval-flow"}else{close();location.hash="form-design"}}
 [0,1].forEach(i=>{steps[i].tabIndex=0;steps[i].setAttribute("role","button");steps[i].onclick=()=>switchStep(i===1);steps[i].onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();switchStep(i===1)}}});
 document.addEventListener("click",e=>{if(!page.hidden&&e.target.closest("#preview-btn")){e.preventDefault();e.stopImmediatePropagation();toast("当前为流程配置原型，真实审批及规则执行尚未接入")}},true);
