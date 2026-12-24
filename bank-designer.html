@@ -268,6 +268,14 @@
     .ap-reject-invalid{font-size:12px;color:#df5959;margin-top:4px}
     .ap-full{width:100%}.ap-hint{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #9da4ab;border-radius:50%;font-size:10px;color:#8e959d;cursor:help;margin-left:5px;vertical-align:middle}
     .ap-muted{font-size:12px;color:#9299a0}
+    .ap-initiator-auto{margin-top:12px}
+    .ap-initiator-auto label{display:inline-flex;align-items:center;gap:10px;color:#555!important}
+    .ap-drawer input.ap-initiator-switch{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;flex:0 0 auto;width:34px;height:18px;border:0;border-radius:10px;background:#c0c4cc;cursor:pointer;margin:0;transition:background .15s}
+    .ap-drawer input.ap-initiator-switch:checked{background:#4199ed}
+    .ap-drawer input.ap-initiator-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:transform .15s}
+    .ap-drawer input.ap-initiator-switch:checked::after{transform:translateX(16px)}
+    .ap-drawer input.ap-initiator-switch:focus-visible{outline:2px solid #4199ed;outline-offset:3px}
+    .ap-initiator-auto .ap-muted{margin-top:5px;line-height:1.6}
     .ap-perms{width:100%;border-collapse:collapse;table-layout:fixed}.ap-perms th,.ap-perms td{border:1px solid #eef0f3;padding:9px 10px;text-align:center}.ap-perms th{background:#eef3fd;font-weight:600}.ap-perms td:first-child,.ap-perms th:first-child{width:56%;text-align:left}
     .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-ops{width:142px;text-align:right;white-space:nowrap}
 
@@ -1029,7 +1037,7 @@ const ruleDesigns={
 
 const contextModelId=new URLSearchParams(location.search).get("modelId");const key="vfs-approval-designer-v1"+(contextModelId?"-"+contextModelId:""),tempKey=key+"-draft";
 const defaultProps={subject:"申请人，类型",flow:"固定流程",visibility:"发起人可见",remind:false,ops:["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批"],back:"跳过历史节点",dedup:"不启用自动去重",checkFields:[]};
-function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],rejectTargetIds:null,serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
+function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",initiatorAutoPass:false,assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],rejectTargetIds:null,serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
 function initial(){let n=[make("start","StartEvent_1"),make("user","Activity_1"),make("end","EndEvent_1")];n[0].y=95;n[1].y=220;n[2].y=385;return{nodes:n,props:clone(defaultProps)}}
 function load(){try{const v=JSON.parse(localStorage.getItem(tempKey)||localStorage.getItem(key)||"null");if(v&&Array.isArray(v.nodes)&&v.nodes.length>=2)return v}catch(e){}return initial()}
 let model=load(),history=[],selected=null,draft=null,propDraft=null,tab="基础设置",zoom=1,menuAction=null,dirty=false,panelDirty=false;
@@ -1109,10 +1117,14 @@ function setRejectTargets(el){
  touchPanelEdit();draft.settings.rejectTargetIds=next.length===candidates.length&&candidates.length>0?null:next;
  refreshRejectPicker(true);
 }
+function initiatorAutoPassMarkup(s){
+ const enabled=s.initiatorAutoPass===true;
+ return '<div class="ap-initiator-auto"><label>正常流转时自动通过<input class="ap-initiator-switch" type="checkbox" role="switch" aria-describedby="ap-initiator-auto-hint" data-bind="settings.initiatorAutoPass" '+(enabled?"checked":"")+'></label><div id="ap-initiator-auto-hint" class="ap-muted">'+(enabled?"正常流转至此节点时系统自动通过；被直接驳回至此节点时，由发起人手动审批。":"开启后，正常流转时自动通过；被直接驳回至此节点时仍需发起人手动审批。")+'</div></div>';
+}
 function basic(){const s=draft.settings;let out=draft.type==="user"?"":section("节点名称",input("name",draft.name),"",true);
  if(draft.type==="start"){let kind=draft.eventKind||"none";if(kind!=="none"){const labels={message:["消息事件","请输入消息事件名称"],timer:["定时配置","请输入定时时间或表达式"],conditional:["触发条件","请输入条件表达式"],signal:["信号事件","请输入信号名称"]};let v=labels[kind];if(v)out+=section(v[0],input("settings.eventDefinition",s.eventDefinition||"",v[1]),"原型仅记录事件配置，尚未连接真实流程引擎。",true)}out+=section("选择抄送人",radio("settings.ccType",["指定人员","人员矩阵"],s.ccType)+input("settings.cc",s.cc,"请选择抄送人或人员矩阵"));}
  if(draft.type==="user"){out+=section("分支条件",radio("settings.branch",["任意条件均可流入该节点","满足指定条件才可流入该节点"],s.branch)+(s.branch==="满足指定条件才可流入该节点"?input("settings.branchExpr",s.branchExpr,"请输入条件表达式（原型记录）"):""),"",true);
- out+=section("审批人类型",radio("settings.approver",["单人审批","多人审批","部门负责人-单级","部门负责人-多级","指定角色","发起人自己","免审-系统自动审批通过","人员矩阵"],s.approver)+(!["发起人自己","免审-系统自动审批通过"].includes(s.approver)?input("settings.assignee",s.assignee,"请输入人员、角色或矩阵名称（示例）"):""),"",true);
+ out+=section("审批人类型",radio("settings.approver",["单人审批","多人审批","部门负责人-单级","部门负责人-多级","指定角色","发起人自己","免审-系统自动审批通过","人员矩阵"],s.approver)+(!["发起人自己","免审-系统自动审批通过"].includes(s.approver)?input("settings.assignee",s.assignee,"请输入人员、角色或矩阵名称（示例）"):"")+(s.approver==="发起人自己"?initiatorAutoPassMarkup(s):""),"",true);
  out+=section("审批设置",radio("settings.signature",["","审批通过时必须手写签名","审批通过时可手写签名"],s.signature).replace('value="" '+(s.signature===""?"checked":"")+'>','value="" '+(s.signature===""?"checked":"")+'>不要求签名')+'<div style="margin-top:12px">节点限时 <span class="ap-hint" title="启用后设置处理时限">i</span></div>'+check("settings.timeout","节点超时触发超时处理方式",s.timeout)+(s.timeout?input("settings.timeoutHours",s.timeoutHours,"小时","number"):""));
  out+=section("审批人为 空".replace("为 ","为"),radio("settings.empty",["流程停止并异常","自动通过","指定人员审批"],s.empty,true),"",true);
  out+=section("驳回方式",rejectMethods(),"",true)}
