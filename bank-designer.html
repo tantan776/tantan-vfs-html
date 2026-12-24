@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>银行管理 - 表单设计与字段联动</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .designer-body{--link-green:#167C63}
+    .designer-body .designer-tab.active,.designer-body .component-tab.active{color:var(--link-green);border-color:var(--link-green)}
+    .designer-body .primary-btn{background:var(--link-green);border-radius:7px}
+    .designer-body .primary-btn:hover{background:#126852}
+    .designer-body .component-item:hover{border-color:#9BBFB3;background:#F1F8F5;color:var(--link-green)}
+    .designer-body .canvas-meta{color:var(--link-green)}
+    .designer-body .form-field{position:relative;padding:8px 10px;margin:-8px -10px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+    .designer-body .form-field:hover{background:#F8FBFA;border-color:#C8DDD6}
+    .designer-body .form-field.selected{background:#F1F8F5;border-color:var(--link-green);box-shadow:0 0 0 2px rgba(22,124,99,.08)}
+    .designer-body .form-field .field-type-note{grid-column:2;font-size:11px;color:#98A1A8;margin-top:3px}
+    .designer-body .field-required-mark{color:#D84A4A;font-style:normal;margin-right:3px}
+    .designer-body .field-settings-content{height:calc(100% - 48px);overflow:auto}
+    .designer-body .settings-section .section-caption{font-size:12px;color:#87918D;line-height:1.65;margin:4px 0 10px}
+    .designer-body .settings-section .property-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:12px;color:#59636B}
+    .designer-body .property-line input[type=text]{width:145px;height:30px;border:1px solid #DCE3E5;border-radius:6px;padding:0 8px}
+    .designer-body .property-line input[type=checkbox]{accent-color:var(--link-green)}
+    .designer-body .linkage-summary{padding:11px 12px;background:#F5F8F7;border:1px solid #E0E9E5;border-radius:7px;margin:8px 0 10px}
+    .designer-body .linkage-summary strong{display:block;font-size:13px;color:#34443F;margin-bottom:4px}
+    .designer-body .linkage-summary span{font-size:12px;color:#77847F;line-height:1.6}
+    .designer-body .linkage-entry{width:100%;height:34px;border:1px solid #9CBFB3;border-radius:7px;background:#fff;color:var(--link-green);font-weight:600}
+    .designer-body .linkage-entry:hover{background:#E8F3EF}
+    .designer-body .linkage-backdrop{position:fixed;inset:0;z-index:40;background:rgba(19,34,38,.48);display:grid;place-items:center;padding:20px}
+    .designer-body .linkage-backdrop[hidden],.designer-body .preview-overlay[hidden],.designer-body [hidden]{display:none!important}
+    .designer-body .linkage-dialog{width:min(1080px,96vw);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:#fff;border:1px solid #DCE3E5;border-radius:12px;box-shadow:0 24px 70px rgba(13,39,35,.24);overflow:hidden}
+    .designer-body .linkage-head{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 16px;border-bottom:1px solid #E8EDEE}
+    .designer-body .linkage-head h2{margin:0 0 6px;font-size:19px;color:#263B36}
+    .designer-body .linkage-head p{margin:0;color:#7C8984;font-size:12px}
+    .designer-body .linkage-close{border:0;background:transparent;color:#7E8985;font-size:25px;line-height:1}
+    .designer-body .linkage-body{padding:18px 24px;overflow:auto}
+    .designer-body .master-summary{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;padding:13px 16px;background:#F5F8F7;border:1px solid #E0E9E5;border-radius:8px}
+    .designer-body .master-summary div{display:grid;gap:5px}
+    .designer-body .master-summary small{font-size:11px;color:#87938E}
+    .designer-body .master-summary strong{font-size:13px;color:#34443F}
+    .designer-body .matrix-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 0 12px}
+    .designer-body .matrix-toolbar strong{font-size:15px;color:#2F403B}
+    .designer-body .matrix-toolbar p{font-size:12px;color:#87918D;margin:5px 0 0}
+    .designer-body .count-pill{display:inline-flex;margin-left:8px;padding:3px 8px;border-radius:20px;background:#EEF4F1;color:#5B746A;font-size:11px}
+    .designer-body .outline-btn{height:34px;padding:0 12px;border:1px solid #C9D8D2;border-radius:7px;background:#fff;color:#42685B;font-size:12px}
+    .designer-body .outline-btn:hover{background:#F4F8F6;border-color:#9BB9AD}
+    .designer-body .add-target-controls{display:flex;gap:6px;align-items:center;margin-top:7px}
+    .designer-body .add-target-controls select{height:34px;min-width:190px;border:1px solid #DCE3E5;border-radius:7px;padding:0 9px;background:#fff;color:#3E4B46;font-size:12px}
+    .designer-body .small-btn{height:34px;padding:0 12px;font-size:12px}
+    .designer-body .matrix-wrap{border:1px solid #E0E7E4;border-radius:8px;overflow:auto;max-height:330px}
+    .designer-body .linkage-matrix{width:100%;min-width:690px;border-collapse:separate;border-spacing:0;font-size:12px}
+    .designer-body .linkage-matrix th{position:sticky;top:0;z-index:1;background:#F3F7F5;color:#53645D;font-weight:600;height:43px;text-align:left;border-bottom:1px solid #DDE7E2;padding:0 12px;white-space:nowrap}
+    .designer-body .linkage-matrix td{height:58px;padding:8px 12px;border-bottom:1px solid #EDF1EF;color:#4B5852;white-space:nowrap}
+    .designer-body .linkage-matrix tr:last-child td{border-bottom:0}
+    .designer-body .linkage-matrix th:first-child,.designer-body .linkage-matrix td:first-child{min-width:210px}
+    .designer-body .linkage-matrix th:last-child,.designer-body .linkage-matrix td:last-child{width:54px;text-align:center}
+    .designer-body .target-name{font-weight:600;color:#35443E}
+    .designer-body .target-type{display:block;margin-top:3px;font-size:10px;color:#929C97}
+    .designer-body .action-select{width:100%;min-width:104px;height:32px;border:1px solid #DCE5E1;border-radius:6px;padding:0 8px;background:#fff;color:#46554E;font-size:12px}
+    .designer-body .action-select[data-action=required]{border-color:#A7CFC0;background:#F5FAF7;color:#176C56}
+    .designer-body .action-select[data-action=readonly]{border-color:#E9D1B6;background:#FFFAF4;color:#99601F}
+    .designer-body .remove-target{border:0;background:transparent;color:#A1AAA5;font-size:18px;padding:4px 7px}
+    .designer-body .remove-target:hover{color:#C34E4E}
+    .designer-body .matrix-empty{text-align:center!important;padding:34px 12px!important;color:#9AA49F!important}
+    .designer-body .linkage-legend{display:flex;flex-wrap:wrap;gap:18px;margin:15px 0 10px}
+    .designer-body .linkage-legend div{display:flex;align-items:center;gap:6px;font-size:11px;color:#87918C}
+    .designer-body .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .designer-body .legend-required{background:#167C63}.designer-body .legend-readonly{background:#D18A3B}.designer-body .legend-none{background:#AAB3AE}
+    .designer-body .linkage-tip{padding:10px 12px;border-radius:7px;background:#F7F9F8;color:#7A8680;font-size:11px;line-height:1.65}
+    .designer-body .linkage-foot{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-top:1px solid #E8EDEE;background:#FCFDFC}
+    .designer-body .linkage-foot>div{display:flex;gap:8px}
+    .designer-body .dirty-state{font-size:11px;color:#A17A40}
+    .designer-body .dirty-state.saved{color:#167C63}
+    .designer-body .preview-card{width:min(900px,94vw)}
+    .designer-body .preview-intro{font-size:12px;color:#77827D;margin:14px 0}
+    .designer-body .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .designer-body .preview-field{padding:12px;border:1px solid #E1E8E4;border-radius:7px;margin:0;min-width:0}
+    .designer-body .preview-field label{display:block;font-size:12px;color:#46564F;margin-bottom:8px}
+    .designer-body .preview-field .required-mark{color:#D84A4A;margin-left:3px}
+    .designer-body .preview-field input,.designer-body .preview-field select{width:100%;height:34px;border:1px solid #DCE3E5;border-radius:6px;padding:0 9px;background:#fff;color:#435149;font-size:12px}
+    .designer-body .preview-field input:disabled,.designer-body .preview-field select:disabled{background:#F0F2F1;color:#929B96;cursor:not-allowed}
+    .designer-body .preview-state{display:block;margin-top:7px;font-size:10px;color:#8A9690}
+    .designer-body .preview-state.required{color:#167C63}.designer-body .preview-state.readonly{color:#A96720}
+    .designer-body .preview-master{border-color:#A6C8BA;background:#FAFCFB}
+    @media(max-width:760px){.designer-body .linkage-backdrop{padding:6px}.designer-body .linkage-dialog{width:100%;max-height:calc(100vh - 12px);border-radius:8px}.designer-body .linkage-head,.designer-body .linkage-foot{padding-left:14px;padding-right:14px}.designer-body .linkage-body{padding:14px}.designer-body .master-summary{grid-template-columns:1fr 1fr}.designer-body .master-summary div:first-child{grid-column:1/-1}.designer-body .matrix-toolbar{align-items:flex-start;flex-direction:column}.designer-body .preview-grid{grid-template-columns:1fr}}
+  
+    .designer-body .rule-groups{display:flex;flex-direction:column;gap:14px}
+    .designer-body .rule-group-card{border:1px solid #DCE6E1;border-radius:9px;background:#fff;padding:15px}
+    .designer-body .rule-group-head,.designer-body .rule-toolbar,.designer-body .rule-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .designer-body .rule-group-head{margin-bottom:14px}
+    .designer-body .rule-group-head strong,.designer-body .rule-toolbar strong{font-size:14px;color:#34443F}
+    .designer-body .rule-group-delete,.designer-body .rule-action-delete{border:0;background:transparent;color:#9AA49F;padding:5px;cursor:pointer}
+    .designer-body .rule-group-delete:hover,.designer-body .rule-action-delete:hover{color:#C34E4E}
+    .designer-body .rule-row{align-items:flex-start;margin:12px 0}
+    .designer-body .rule-label{width:76px;flex:0 0 76px;padding-top:9px;font-size:12px;color:#66736D}
+    .designer-body .rule-control{flex:1;min-width:0}
+    .designer-body .rule-picker-wrap{position:relative;width:100%}
+    .designer-body .rule-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:1px solid #DCE4E0;border-radius:7px;background:#fff;text-align:left;color:#46544E;cursor:pointer}
+    .designer-body .rule-picker-trigger:hover{border-color:#9CBFB3}
+    .designer-body .rule-chip-list{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+    .designer-body .rule-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:5px;background:#EEF4F1;color:#426357;font-size:12px}
+    .designer-body .rule-chip button{border:0;background:transparent;color:#87938D;padding:0;line-height:1;cursor:pointer}
+    .designer-body .rule-picker-placeholder{font-size:12px;color:#A0AAA4}
+    .designer-body .rule-picker-panel{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:12;max-height:230px;overflow:auto;padding:9px;border:1px solid #DCE4E0;border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(20,45,36,.14)}
+    .designer-body .rule-picker-search{width:100%;height:32px;margin-bottom:7px;padding:0 9px;border:1px solid #DCE4E0;border-radius:6px;font-size:12px}
+    .designer-body .rule-picker-options{display:flex;flex-direction:column;gap:2px}
+    .designer-body .rule-option-row{display:flex;align-items:center;gap:8px;min-height:31px;padding:5px 7px;border-radius:5px;font-size:12px;color:#4B5952;cursor:pointer}
+    .designer-body .rule-option-row:hover{background:#F4F8F6}
+    .designer-body .rule-option-row.disabled{color:#A6AEA9;background:#FAFBFA;cursor:not-allowed}
+    .designer-body .rule-option-row input{accent-color:var(--link-green)}
+    .designer-body .rule-option-hint{margin-left:auto;font-size:10px;color:#A0AAA4}
+    .designer-body .rule-action-list{display:flex;flex-direction:column;gap:9px}
+    .designer-body .rule-action-card{padding:11px;border:1px solid #E2E9E5;border-radius:7px;background:#F9FBFA}
+    .designer-body .rule-action-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .designer-body .rule-action-top label{font-size:12px;color:#66736D;white-space:nowrap}
+    .designer-body .rule-action-mode{height:33px;flex:1;min-width:0;padding:0 8px;border:1px solid #DCE4E0;border-radius:6px;background:#fff;color:#46544E;font-size:12px}
+    .designer-body .rule-action-fields-label{display:block;margin:4px 0 6px;font-size:12px;color:#66736D}
+    .designer-body .rule-add-action{height:34px;width:100%;margin-top:9px;border:1px dashed #B7CBC1;border-radius:7px;background:#fff;color:#4D7969;font-size:12px;cursor:pointer}
+    .designer-body .rule-add-action:hover{background:#F2F8F5}
+    .designer-body .rule-toolbar{margin:20px 0 12px}
+    .designer-body .rule-toolbar p{margin:5px 0 0;color:#87918D;font-size:11px;line-height:1.6}
+    .designer-body .rule-count{display:inline-flex;margin-left:8px;padding:3px 8px;border-radius:20px;background:#EEF4F1;color:#5B746A;font-size:11px}
+    .designer-body .base-control-select{height:32px;min-width:135px;padding:0 8px;border:1px solid #DCE3E5;border-radius:6px;background:#fff;color:#46544E;font-size:12px}
+    .designer-body .eligibility-status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;font-size:11px}
+    .designer-body .eligibility-status.eligible{background:#EDF7F1;color:#28775C}
+    .designer-body .eligibility-status.ineligible{background:#FFF5EC;color:#A36A2C}
+    .designer-body .linkage-tip{margin-top:14px}
+    .designer-body .rule-empty{padding:30px 12px;border:1px dashed #D5E0DA;border-radius:8px;text-align:center;color:#929D97;font-size:12px}
+    @media(max-width:760px){.designer-body .rule-row{display:block}.designer-body .rule-label{display:block;width:auto;padding:0 0 6px}.designer-body .rule-action-top{flex-wrap:wrap}.designer-body .rule-action-mode{min-width:100%}}
+
+   
+    /* Compact inline field settings; no linkage modal. */
+    .designer-body .designer-workspace{grid-template-columns:280px minmax(360px,1fr) 340px;gap:10px}
+    .designer-body .settings-panel{overflow:hidden}
+    .designer-body .settings-section{padding:12px 14px}
+    .designer-body .settings-section h3{display:flex;align-items:center;gap:5px;margin:0 0 9px;font-size:13px}
+    .designer-body .field-option-item{padding:5px 14px;font-size:12px;color:#535e59}
+    .designer-body .hint-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1px solid #a6b1ab;border-radius:50%;font-size:10px;font-weight:600;color:#7f8d85;cursor:help;flex-shrink:0}
+    .designer-body .hint-icon:focus{outline:2px solid #167C63}
+    .designer-body .base-radio{display:flex;flex-direction:column;gap:7px;padding-left:13px;font-size:12px;color:#505a55}
+    .designer-body .base-radio label{display:flex;gap:6px;align-items:center;cursor:pointer}
+    .designer-body .base-radio input{margin:0;accent-color:#167C63}
+    .designer-body .inline-linkage{margin-top:14px;border-top:1px solid #e7ece9;padding-top:12px}
+    .designer-body .inline-linkage-heading{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#35443e;font-size:12px}
+    .designer-body .inline-count{margin-left:auto;color:#89958e;font-size:11px}
+    .designer-body .rule-groups{gap:8px}
+    .designer-body .rule-group-card{padding:10px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
+    .designer-body .rule-group-head{margin-bottom:8px}
+    .designer-body .rule-group-head strong{font-size:12px}
+    .designer-body .rule-group-delete,.designer-body .rule-action-delete{font-size:16px;padding:0 4px;line-height:1.2}
+    .designer-body .rule-row{display:block;margin:8px 0}
+    .designer-body .rule-label{display:block;width:auto;padding:0 0 5px;font-size:12px}
+    .designer-body .rule-action-list{gap:7px}
+    .designer-body .rule-action-card{padding:8px;background:#fff;border-radius:5px}
+    .designer-body .rule-action-top{gap:6px;margin-bottom:6px}
+    .designer-body .rule-action-top label{font-size:11px}
+    .designer-body .rule-action-mode{height:29px;font-size:12px;min-width:0}
+    .designer-body .rule-action-fields-label{display:flex;align-items:center;gap:5px;font-size:11px;margin:3px 0 5px}
+    .designer-body .rule-picker-trigger{min-height:31px;padding:4px 7px;border-radius:4px;gap:5px}
+    .designer-body .rule-chip{font-size:11px;padding:3px 5px;max-width:100%;overflow-wrap:anywhere}
+    .designer-body .rule-chip-list{gap:4px}
+    .designer-body .rule-picker-panel{position:static;max-height:180px;margin-top:4px;box-shadow:none;padding:6px;border-radius:4px}
+    .designer-body .rule-picker-search{height:28px;font-size:12px}
+    .designer-body .rule-option-row{padding:4px;font-size:11px;gap:4px;min-height:26px;overflow-wrap:anywhere}
+    .designer-body .rule-option-hint{font-size:10px;white-space:nowrap}
+    .designer-body .rule-add-action,.designer-body .inline-add{height:28px;border:0;background:transparent;color:#167c63;text-align:left;padding:0 3px;font-size:12px;cursor:pointer}
+    .designer-body .rule-add-action{margin-top:4px}
+    .designer-body .inline-add{margin-top:8px;width:100%}
+    .designer-body .inline-add:disabled{color:#a3ada7;cursor:not-allowed}
+    .designer-body .rule-empty{display:none}
+    .designer-body .rule-inline-warning{margin-top:6px;padding:6px 8px;border-radius:4px;background:#fff5e8;color:#9b5b12;font-size:11px;line-height:1.5}
+    @media(max-width:1100px){.designer-body .designer-workspace{grid-template-columns:minmax(330px,1fr) 320px}.designer-body .component-panel{display:none}.designer-body .settings-panel{display:block}}
+    @media(max-width:700px){.designer-body{height:auto;overflow:auto}.designer-body .designer-workspace{height:auto;grid-template-columns:1fr}.designer-body .settings-panel{display:block;overflow:visible}.designer-body .field-settings-content{height:auto;overflow:visible}.designer-body .form-canvas-area{min-height:340px}.designer-body .rule-action-top{flex-wrap:nowrap}.designer-body .rule-action-mode{min-width:0}}
+  
+    .designer-body .toast{position:fixed;top:68px;bottom:auto;left:50%;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 28px);padding:10px 14px;background:#fff;color:#4C5660;border:1px solid #E6E9EC;border-radius:6px;box-shadow:0 5px 18px rgba(31,45,56,.14);font-size:13px;line-height:1.55;white-space:normal;pointer-events:none}
+    .designer-body .toast-icon{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 16px;border-radius:50%;background:#F0B43C;color:#fff;font-size:11px;font-weight:700;line-height:1}
+    .designer-body .toast-success .toast-icon{background:#2FA66F}
+    .designer-body .toast-success{border-color:#DCEDE4}
+  
+    /* Approval designer: scoped to this step only. */
+    #approval-page[hidden],#ap-mask[hidden],#ap-menu[hidden]{display:none!important}
+    .designer-body.ap-mode{background:#cde5f6}
+    .designer-body.ap-mode>.designer-tabs,.designer-body.ap-mode>.designer-workspace{display:none}
+    .stepper .step:nth-child(-n+2){cursor:pointer}
+    #approval-page{height:calc(100vh - 58px);padding:20px 28px 18px;display:flex;flex-direction:column;color:#40464d;font-size:13px;--ap-blue:#4389ed;--ap-border:#e4e7eb}
+    #approval-page button,#ap-mask button,#ap-menu button{font:inherit}
+    .ap-head,.ap-toolbar{display:flex;align-items:center;background:white;padding:10px 18px;gap:12px;border-bottom:1px solid #eee;flex-shrink:0}
+    .ap-head{height:48px;justify-content:space-between}.ap-title{border-left:3px solid #4389ed;padding-left:9px;font-weight:600}
+    .ap-btn{background:#fff;color:#555;border:1px solid #e1e4e9;border-radius:3px;padding:6px 12px;cursor:pointer}
+    .ap-btn.primary{background:#4199ed;color:#fff;border-color:#4199ed}.ap-btn:disabled{opacity:.45;cursor:not-allowed}
+    .ap-toolbar{height:45px;gap:10px;flex-wrap:wrap}.ap-tool{border:0;background:transparent;padding:4px;color:#555;cursor:pointer;white-space:nowrap}.ap-tool:hover,.ap-tool.active{color:#4288e8;background:#edf5ff}
+    .ap-spacer{flex:1}.ap-zoom{min-width:40px;text-align:center}.ap-switch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .ap-canvas{position:relative;flex:1;min-height:0;overflow:auto;background:#f4f4f8;border:1px solid #eef0f3}
+    .ap-palette{position:sticky;top:20px;left:18px;margin:20px 0 0 18px;z-index:3;display:grid;grid-template-columns:repeat(2,40px);gap:2px;width:max-content;background:#fff;border:1px solid #e0e1e6;padding:5px}
+    .ap-palette button{width:40px;height:40px;border:0;background:white;display:grid;place-items:center;font-size:22px;color:#343638}.ap-palette button:hover{background:#eef5fd}.ap-palette button:disabled{opacity:.4;cursor:not-allowed}
+    .ap-palette hr{grid-column:span 2;width:100%;border:0;border-top:1px solid #d9dadd;margin:3px 0}
+    .ap-stage{position:absolute;left:120px;top:0;transform-origin:0 0;min-width:740px;min-height:650px}
+    .ap-lines{position:absolute;inset:0;overflow:visible;pointer-events:none}.ap-line-hit{pointer-events:stroke;cursor:pointer}
+    .ap-node{position:absolute;display:flex;align-items:center;justify-content:center;color:#4389ed;cursor:pointer;user-select:none;touch-action:none}
+    .ap-node .ap-shape{width:100%;height:100%;border:2px solid #4b90f0;background:#fff;display:flex;align-items:center;justify-content:center;border-radius:10px;text-align:center;padding:8px;white-space:normal;overflow-wrap:anywhere}
+    .ap-node.start .ap-shape,.ap-node.end .ap-shape{border-radius:50%;padding:0}.ap-node.end .ap-shape{border-width:4px}
+    .ap-node.selected .ap-shape{outline:2px solid #40a0ed;outline-offset:3px}
+    .ap-node-label{position:absolute;left:calc(100% + 6px);white-space:nowrap;font-size:13px}
+    .ap-node-icon{position:absolute;left:7px;top:5px;font-size:17px;line-height:1}
+    .ap-node .ap-node-count{position:absolute;right:5px;top:5px;color:#3388e7;background:#eaf3ff;border-radius:9px;min-width:18px;height:18px;text-align:center;line-height:18px;font-size:11px}
+    .ap-node-actions{position:absolute;left:calc(100% + 7px);top:0;display:grid;grid-template-columns:repeat(2,27px);gap:4px;z-index:4}
+    .ap-node-actions button{height:27px;border:0;background:#fff;color:#3b4148;border-radius:4px;font-size:16px;box-shadow:0 1px 4px #0001}
+    .ap-node.start .ap-node-actions{grid-template-columns:repeat(3,27px);gap:3px;left:calc(100% + 9px)}
+    #ap-menu.ap-task-menu{width:330px;padding:10px 12px;max-height:70vh}
+    #ap-menu.ap-task-menu .ap-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+    #ap-menu.ap-task-menu .ap-menu-head strong{padding:5px 6px;font-size:15px}
+    #ap-menu.ap-task-menu .ap-menu-tools{display:flex;gap:3px;align-items:center}
+    #ap-menu.ap-task-menu .ap-menu-tools button{width:28px;height:28px;padding:2px;text-align:center;font-size:19px;line-height:22px}
+    #ap-menu.ap-task-menu .ap-menu-tools button.active{color:#2589e8;background:#edf6ff}
+    #ap-menu.ap-task-menu #ap-menu-search{height:34px;background:#e8f4ff;border-color:#369be9;margin:4px 0 7px}
+    #ap-menu.ap-task-menu #ap-menu-options button{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 10px;font-size:16px;color:#25282b;border-radius:3px}
+    #ap-menu.ap-task-menu #ap-menu-options button:hover:not(:disabled),#ap-menu.ap-task-menu #ap-menu-options button.current{background:#f0f1f3}
+    #ap-menu.ap-task-menu #ap-menu-options button:disabled{color:#a0a4a8}
+    .ap-task-symbol{width:25px;height:25px;flex:none;display:inline-block;vertical-align:middle}
+    #ap-menu.ap-task-menu #ap-menu-options.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+    #ap-menu.ap-task-menu #ap-menu-options.menu-grid button{font-size:13px;gap:6px;min-height:40px;padding:6px}
+    #ap-menu.ap-task-menu #ap-menu-options.menu-grid .ap-task-symbol{width:20px;height:20px}
+    #ap-menu.ap-event-menu .ap-menu-tools{display:none}
+    .ap-node.start .ap-node-actions button{display:grid;place-items:center;padding:3px;box-shadow:none;background:#ffffffa8;color:#40454a}
+    .ap-node.start .ap-node-actions button:hover:not(:disabled){background:#e5f2ff;color:#2389ed}
+    .ap-node.start .ap-node-actions button:disabled{opacity:.45;cursor:not-allowed}
+    .ap-event-symbol{width:22px;height:22px;display:inline-block;vertical-align:middle;flex:none}
+    .ap-node.start .ap-shape .ap-event-symbol{width:21px;height:21px;color:#4389ed}
+    #ap-menu.ap-event-menu{width:285px;padding:10px 11px 12px;border-radius:2px}
+    #ap-menu.ap-event-menu strong{font-size:14px;color:#454545;padding:4px 4px 10px}
+    #ap-menu.ap-event-menu #ap-menu-search{background:#e8f4ff;border-color:#369be9;border-radius:2px;outline:none;height:32px;font-size:13px;padding:5px 8px}
+    #ap-menu.ap-event-menu button{display:flex;align-items:center;gap:10px;padding:8px 7px;border-radius:3px;font-size:13px;min-height:35px}
+    #ap-menu.ap-event-menu button:hover:not(:disabled),#ap-menu.ap-event-menu button.current{background:#f0f1f3}
+    #ap-menu.ap-event-menu button:disabled{color:#a0a4a8}
+    .ap-start-settings-btn{grid-column:3;grid-row:3}
+    .ap-start-link-btn{grid-column:1;grid-row:4}
+    .ap-node.start.selected .ap-node-label,.ap-node.end.selected .ap-node-label{top:48px;left:-20px}
+    .ap-watermark{position:sticky;bottom:12px;margin-left:auto;width:max-content;padding-right:14px;color:#666;font-size:11px;pointer-events:none}
+    #ap-mask{position:fixed;inset:0;z-index:60;background:transparent;display:flex;justify-content:flex-end}
+    .ap-drawer{height:100%;width:min(700px,95vw);display:flex;flex-direction:column;background:#fff;box-shadow:-4px 0 18px #0002;font-size:13px}
+    .ap-drawer-header{height:48px;background:#4b87ed;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+    .ap-drawer-header button{background:none;border:0;color:white;font-size:20px}.ap-drawer-title{font-weight:600;font-size:15px}
+    .ap-tabs{height:47px;display:flex;gap:28px;padding:0 28px;border-bottom:1px solid #eee;flex-shrink:0}
+    .ap-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#555;padding:0 2px;white-space:nowrap}
+    .ap-tabs button.active{color:#4199ee;border-color:#4199ee}
+    .ap-drawer-body{overflow:auto;flex:1;padding:18px 30px 24px;color:#555;line-height:1.6}
+    .ap-section{padding:0 0 15px;margin:0 0 17px;border-bottom:1px dotted #e5e5e5}
+    .ap-section-title{font-size:13px;color:#4b5158;font-weight:500;margin:0 0 8px}
+    .ap-req:before{content:"*";color:#e06767;margin-right:3px}
+    .ap-inline{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+    .ap-drawer input:not([type=checkbox]):not([type=radio]),.ap-drawer select,.ap-drawer textarea{height:32px;border:1px solid #e0e3e8;border-radius:3px;padding:4px 8px;font:inherit;color:#555;background:#fff;min-width:0}
+    .ap-drawer input[type=radio],.ap-drawer input[type=checkbox],#approval-page input{accent-color:#4199ed;vertical-align:middle;margin:0 5px 0 0}
+    .ap-drawer label{cursor:pointer}.ap-drawer label:has(input:checked){color:#398fe7}.ap-choice{display:flex;align-items:center;gap:3px}.ap-choice-stack{display:grid;gap:5px}
+    .ap-reject-targets{margin:7px 0 7px 21px;max-width:510px}
+    .ap-reject-label{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;color:#555}
+    .ap-reject-label .ap-target-required{color:#e35e59}
+    .ap-reject-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:34px;padding:6px 9px;border:1px solid #dce1e7;border-radius:3px;background:#fff;color:#555;text-align:left;cursor:pointer}
+    .ap-reject-toggle:hover,.ap-reject-toggle[aria-expanded="true"]{border-color:#4199ed}
+    .ap-reject-toggle[aria-invalid="true"]{border-color:#e35e59}
+    .ap-reject-summary{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+    .ap-reject-options{margin-top:4px;border:1px solid #dce1e7;border-radius:4px;background:#fff;box-shadow:0 3px 9px #0000000b;max-height:248px;overflow:auto;padding:4px 0}
+    .ap-reject-options[hidden]{display:none!important}
+    .ap-reject-options label{display:flex;align-items:center;gap:5px;padding:7px 11px;min-height:32px;color:#555;cursor:pointer;overflow-wrap:anywhere}
+    .ap-reject-options label:hover{background:#f5f8fc}
+    .ap-reject-options .ap-reject-all{border-bottom:1px solid #edf0f3;font-weight:500}
+    .ap-reject-empty{padding:10px 12px;color:#999}
+    .ap-reject-invalid{font-size:12px;color:#df5959;margin-top:4px}
+    .ap-full{width:100%}.ap-hint{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #9da4ab;border-radius:50%;font-size:10px;color:#8e959d;cursor:help;margin-left:5px;vertical-align:middle}
+    .ap-muted{font-size:12px;color:#9299a0}
+    .ap-perms{width:100%;border-collapse:collapse;table-layout:fixed}.ap-perms th,.ap-perms td{border:1px solid #eef0f3;padding:9px 10px;text-align:center}.ap-perms th{background:#eef3fd;font-weight:600}.ap-perms td:first-child,.ap-perms th:first-child{width:56%;text-align:left}
+    .ap-rules{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.ap-rules th,.ap-rules td{padding:8px 5px;text-align:left;border-bottom:1px solid #edf0f2;vertical-align:middle;font-size:12px}.ap-rules th{background:#f3f6fa;color:#666;font-weight:500}.ap-rules .ap-order{width:42px;text-align:center}.ap-rules .ap-ops{width:142px;text-align:right;white-space:nowrap}
+
+    .ap-rule-picker{position:relative;min-width:0}
+    .ap-rule-picker input{width:100%;height:32px;padding:4px 28px 4px 8px!important;border:1px solid #dfe4ea;border-radius:3px;background:#fff}
+    .ap-rule-picker input:focus{outline:0;border-color:#4199ed;box-shadow:0 0 0 2px #4199ed1c}
+    .ap-rule-picker-arrow{position:absolute;right:9px;top:4px;color:#7c858e;pointer-events:none}
+    .ap-rule-options{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:35;max-height:220px;overflow:auto;background:#fff;border:1px solid #dfe4ea;border-radius:4px;box-shadow:0 5px 16px #0002}
+    .ap-rule-options[hidden]{display:none!important}
+    .ap-rule-options button{display:block;width:100%;padding:8px 10px;border:0;background:#fff;text-align:left;color:#4a5158;cursor:pointer}
+    .ap-rule-options button:hover{background:#edf5ff;color:#2d7fd2}
+    .ap-rule-options-empty{padding:10px;color:#9299a0;font-size:12px}
+
+    .ap-text-btn{border:0;background:transparent;color:#408fe4;padding:3px 5px;cursor:pointer}.ap-text-btn:disabled{color:#b9c0c7;cursor:not-allowed}.ap-text-btn.danger{color:#b65d5d}
+    .ap-add{border:0;background:transparent;color:#4199ed;padding:6px 0;cursor:pointer}.ap-empty{padding:12px 0;color:#999;font-size:12px}
+    #ap-menu{position:fixed;z-index:80;background:white;border:1px solid #e1e4e7;box-shadow:0 4px 16px #0002;padding:10px;width:245px;max-height:65vh;overflow:auto}
+    #ap-menu strong{display:block;padding:5px 6px 8px}#ap-menu input{width:100%;padding:7px;border:1px solid #9fc6ee;margin-bottom:6px}#ap-menu button{display:block;width:100%;border:0;background:white;text-align:left;padding:9px;color:#555}#ap-menu button:hover:not(:disabled){background:#eff5fb}#ap-menu button:disabled{color:#aaa}
+    .ap-toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:120;max-width:90vw;background:white;border:1px solid #e6e9ec;border-radius:6px;box-shadow:0 5px 18px #0002;padding:10px 14px;color:#555;display:flex;align-items:center;gap:8px;font-size:13px}.ap-toast b{background:#efb23a;color:white;border-radius:50%;width:16px;height:16px;text-align:center;line-height:16px}.ap-toast.ok b{background:#29a66e}
+
+    #ap-rule-viewer[hidden]{display:none!important}
+    #ap-rule-viewer{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:#fff;color:#3f454c;font-size:13px}
+    .ap-rule-viewer-header{height:58px;min-height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#4389ed;color:#fff}
+    .ap-rule-viewer-heading{display:flex;align-items:center;gap:14px}.ap-rule-viewer-heading strong{font-size:16px;font-weight:600}.ap-rule-viewer-heading span{font-size:12px;opacity:.9}
+    .ap-rule-viewer-header button{border:0;background:transparent;color:#fff;font-size:25px;line-height:1;cursor:pointer;width:34px;height:34px}
+    .ap-rule-viewer-main{display:grid;grid-template-columns:minmax(0,1fr) 420px;flex:1;min-height:0}
+    .ap-rule-viewer-graph-panel{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #e7e9ed}
+    .ap-rule-viewer-toolbar{height:48px;min-height:48px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8ebef;background:#fff}
+    .ap-rule-viewer-zoom{display:flex;align-items:center;gap:6px}.ap-rule-viewer-zoom button{height:28px;min-width:30px;padding:0 8px;border:1px solid #e1e5ea;background:#fff;border-radius:3px;color:#555;cursor:pointer}.ap-rule-viewer-zoom span{min-width:44px;text-align:center;color:#66717d;font-size:12px}
+    .ap-rule-viewer-canvas{flex:1;min-height:0;overflow:auto;padding:24px;background-color:#f7f8fb;background-image:radial-gradient(#dfe4eb 1px,transparent 1px);background-size:16px 16px}
+    .ap-rule-viewer-stage{position:relative;margin:0 auto}
+    .ap-rule-viewer-graph{position:relative;transform-origin:top left}
+    .ap-rule-viewer-lines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+    .ap-rule-flow-node{position:absolute;left:320px;display:flex;align-items:center;justify-content:center;gap:9px;transform:translateX(-50%);width:200px;height:64px;padding:8px 12px;border:2px solid #65a486;border-radius:11px;background:#f2faf5;color:#39795d;text-align:center;cursor:pointer;box-sizing:border-box;box-shadow:0 1px 2px #00000008}
+    .ap-rule-flow-node:hover{background:#eaf6ef}
+    .ap-rule-flow-node.active{outline:2px solid #4389ed;outline-offset:3px;border-color:#4389ed;background:#f5faff;color:#3479c8}
+    .ap-rule-flow-icon{font-size:18px;line-height:1;flex:0 0 auto}
+    .ap-rule-flow-name{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+    .ap-rule-flow-node.start,.ap-rule-flow-node.end{width:42px;height:42px;padding:0;border-radius:50%;background:#f2faf5}
+    .ap-rule-flow-node.start .ap-rule-flow-name,.ap-rule-flow-node.end .ap-rule-flow-name{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#4d916f}
+    .ap-rule-flow-node.start.active,.ap-rule-flow-node.end.active{background:#f5faff}
+    .ap-rule-flow-node.decision{width:150px;height:70px;border-radius:3px;transform:translateX(-50%) rotate(0deg);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#f2faf5;border:0;outline:2px solid #65a486}
+    .ap-rule-flow-node.decision .ap-rule-flow-name{max-width:90px}
+    .ap-rule-viewer-properties{display:flex;flex-direction:column;min-height:0;background:#fff}
+    .ap-rule-viewer-properties-head{height:58px;min-height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8ebef}
+    .ap-rule-viewer-properties-head strong{font-size:16px}.ap-rule-viewer-properties-head span{padding:3px 8px;border-radius:10px;background:#f0f5fb;color:#5682b5;font-size:11px}
+    .ap-rule-viewer-property-content{overflow:auto;padding:20px 22px 28px}
+    .ap-rule-property-summary{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid #edf0f3}
+    .ap-rule-property-label{display:block;margin:0 0 5px;color:#8a929b;font-size:12px}
+    .ap-rule-property-summary strong{font-size:15px;color:#3d4650}
+    .ap-rule-property-row{padding:0 0 15px;margin:0 0 14px;border-bottom:1px solid #f0f2f5}
+    .ap-rule-property-row label{display:block;margin-bottom:7px;color:#777f88;font-size:12px}
+    .ap-rule-property-value{color:#424a53;line-height:1.65;overflow-wrap:anywhere}
+    .ap-rule-property-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .ap-rule-property-chips span{padding:4px 8px;border-radius:4px;background:#f1f5fa;color:#536579;font-size:12px}
+    .ap-rule-property-condition{padding:10px 12px;background:#f5f7fa;border:1px solid #e8edf2;border-radius:5px;line-height:1.7}
+    .ap-rule-property-empty{padding:18px 0;color:#969da5;font-size:12px}
+    @media(max-width:900px){.ap-rule-viewer-main{grid-template-columns:1fr;grid-template-rows:minmax(320px,1fr) minmax(220px,38vh)}.ap-rule-viewer-graph-panel{border-right:0;border-bottom:1px solid #e7e9ed}.ap-rule-viewer-properties{min-height:220px}.ap-rule-viewer-heading{gap:8px}.ap-rule-viewer-heading strong{font-size:14px}}
+
+    @media(max-width:850px){#approval-page{padding:10px}.ap-toolbar{height:auto}.ap-drawer{width:95vw}.ap-drawer-body{padding:15px}.ap-tabs{gap:15px}.ap-stage{left:100px}}
+
+
+    .designer-body .field-setting-input,.designer-body .field-setting-select{width:100%;height:31px;border:1px solid #DCE3E5;border-radius:6px;padding:0 8px;background:#fff;color:#46544E;font-size:12px;min-width:0}
+    .designer-body .field-setting-input:focus,.designer-body .field-setting-select:focus{outline:0;border-color:#8EB7A8;box-shadow:0 0 0 2px rgba(22,124,99,.08)}
+    .designer-body .field-setting-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .designer-body .field-setting-item{display:flex;flex-direction:column;gap:6px;min-width:0;margin:8px 0;font-size:12px;color:#59636B}
+    .designer-body .field-setting-item input[type=color]{width:100%;height:31px;padding:3px;border:1px solid #DCE3E5;border-radius:6px;background:#fff}
+    .designer-body .field-setting-choices{display:flex;width:100%;border:1px solid #DCE3E5;border-radius:6px;overflow:hidden}
+    .designer-body .field-setting-choice{flex:1;height:30px;padding:0 5px;border:0;border-right:1px solid #E5EAE7;background:#fff;color:#59665F;font-size:11px;cursor:pointer}
+    .designer-body .field-setting-choice:last-child{border-right:0}
+    .designer-body .field-setting-choice.active{background:#167C63;color:#fff}
+    .designer-body .field-setting-choice:focus-visible{outline:2px solid #167C63;outline-offset:-2px}
+    .designer-body .inline-rule-call-heading{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#35443e;font-size:12px}
+    .designer-body .field-rule-cards{display:flex;flex-direction:column;gap:6px}
+    .designer-body .rule-call-card{padding:7px 8px;background:#f5f7f6;border:1px solid #e4e9e6;border-radius:5px}
+    .designer-body .rule-call-main{display:flex;align-items:center;gap:6px;min-width:0}
+    .designer-body .rule-call-main>strong{flex:0 0 42px;font-size:12px;color:#35443e}
+    .designer-body .rule-call-picker{position:relative;flex:1;min-width:0}
+    .designer-body .rule-call-picker input{box-sizing:border-box;width:100%;height:29px;padding:0 27px 0 8px;border:1px solid #DCE3E5;border-radius:5px;background:#fff;color:#46544E;font-size:12px}
+    .designer-body .rule-call-picker input:focus{outline:0;border-color:#8EB7A8}
+    .designer-body .rule-call-picker>span{position:absolute;right:9px;top:5px;color:#7C8984;pointer-events:none}
+    .designer-body .rule-call-remove{flex:0 0 20px;width:20px;height:24px;border:0;background:transparent;color:#9AA49F;font-size:17px;line-height:1;padding:2px;cursor:pointer}
+    .designer-body .rule-call-remove:hover{color:#C34E4E}
+    .designer-body .rule-call-options{position:fixed;z-index:1000;max-height:190px;overflow:auto;padding:4px;border:1px solid #DCE4E0;border-radius:5px;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+    .designer-body .rule-call-options[hidden]{display:none!important}
+    .designer-body .rule-call-options button{display:block;width:100%;padding:7px 8px;border:0;border-radius:4px;background:#fff;text-align:left;color:#46544E;font-size:12px;cursor:pointer}
+    .designer-body .rule-call-options button:hover{background:#F1F7F4;color:#167C63}
+    .designer-body .rule-call-options-empty{padding:8px;color:#929D97;font-size:11px}
+    .designer-body .rule-call-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;min-height:17px}
+    .designer-body .rule-call-toolbar button{border:0;background:transparent;color:#167C63;padding:1px 4px;font-size:11px;line-height:15px;cursor:pointer}
+    .designer-body .rule-call-toolbar button:disabled{color:#AAB3AE;cursor:not-allowed}
+    .designer-body .rule-call-toolbar .rule-call-order{display:flex;align-items:center;gap:3px}
+    .designer-body .rule-call-empty{padding:10px 2px;color:#929D97;font-size:11px}
+    .designer-body #field-add-rule{margin-top:7px}
+    .designer-body #field-add-rule:disabled{color:#AAB3AE;cursor:not-allowed}
+    @media(max-width:700px){.designer-body .field-setting-grid{grid-template-columns:1fr}.designer-body .rule-call-main{gap:5px}.designer-body .rule-call-main>label{flex-basis:44px}}
+
+  </style>
+</head>
+<body class="designer-body" data-page="designer">
+  <header class="designer-topbar">
+    <a class="designer-back" href="vfs.html">← 返回</a>
+    <div class="designer-app"><span class="app-icon blue">▣</span><strong>银行管理</strong></div>
+    <div class="stepper"><span class="step active"><b>1</b> 页面布局</span><span class="step"><b>2</b> 审批流程</span><span class="step"><b>3</b> 全局设置</span><span class="step"><b>4</b> 业务流程</span></div>
+    <button class="preview-btn" id="preview-btn" type="button">▣ 预览</button>
+  </header>
+  <div class="designer-tabs">
+    <a class="designer-tab active" href="#form-design">▤ 表单设计</a><a class="designer-tab" href="#list-settings">▤ 列表设置</a><a class="designer-tab" href="#detail-layout">▣ 详情布局</a><a class="designer-tab" href="#web-form">▱ web表单</a>
+    <button class="primary-btn save-btn" id="save-form" type="button">保存</button>
+  </div>
+  <div class="designer-workspace">
+    <aside class="component-panel">
+      <div class="component-tabs"><button class="component-tab active" type="button">字段组件</button><button class="component-tab" type="button">常用字段</button><button class="component-tab" type="button">未使用字段</button></div>
+      <div class="component-scroll">
+        <div class="component-heading">基础字段 <small>（点击添加字段）</small></div>
+        <div class="component-grid" id="component-palette">
+          <button class="component-item" data-field="单行文本" type="button">▣　单行文本</button><button class="component-item" data-field="多行文本" type="button">▤　多行文本</button>
+          <button class="component-item" data-field="富文本" type="button">T　富文本</button><button class="component-item" data-field="下拉选项" type="button">⌄　下拉选项</button>
+          <button class="component-item" data-field="电话" type="button">♧　电话</button><button class="component-item" data-field="电子邮箱" type="button">✉　电子邮箱</button>
+          <button class="component-item" data-field="数字" type="button">123　数字</button><button class="component-item" data-field="日期/时间" type="button">▦　日期/时间</button>
+          <button class="component-item" data-field="附件" type="button">♧　附件</button><button class="component-item" data-field="超链接" type="button">↗　超链接</button>
+          <button class="component-item" data-field="定位" type="button">⌖　定位</button><button class="component-item" data-field="图片" type="button">▧　图片</button>
+          <button class="component-item" data-field="复选框" type="button">☑　复选框</button><button class="component-item" data-field="人员" type="button">♙　人员</button>
+          <button class="component-item" data-field="部门" type="button">♧　部门</button><button class="component-item" data-field="多级下拉" type="button">⌄　多级下拉</button>
+          <button class="component-item" data-field="简单公式" type="button">▦　简单公式</button><button class="component-item" data-field="省市区" type="button">♧　省市区</button>
+        </div>
+        <div class="component-heading advanced-heading">高级类组件</div>
+        <div class="component-grid">
+          <button class="component-item" data-field="自动编号" type="button">☷　自动编号</button><button class="component-item" data-field="关联关系" type="button">▢　关联关系</button>
+          <button class="component-item" data-field="子表单" type="button">▦　子表单</button><button class="component-item" data-field="函数公式" type="button">ƒx　函数公式</button>
+          <button class="component-item" data-field="高级公式" type="button">∑　高级公式</button><button class="component-item" data-field="条码" type="button">▥　条码</button>
+          <button class="component-item" data-field="流水号" type="button">☷　流水号</button><button class="component-item" data-field="引用公式" type="button">↵　引用公式</button>
+          <button class="component-item" data-field="手写签名" type="button">✎　手写签名</button><button class="component-item" data-field="图文识别" type="button">▧　图文识别</button>
+        </div>
+      </div>
+    </aside>
+    <main class="form-canvas-area">
+      <div class="canvas-toolbar"><span class="canvas-tab active">标准页面</span><button class="add-page-btn" type="button">＋ 新增页面</button></div>
+      <div class="canvas-meta"><span>▤　数据库表名 · <strong>bank</strong></span><span>⚑ 外观设置</span><span>⚙ 模块设置</span></div>
+      <section class="form-canvas" id="form-canvas">
+        <div class="form-section">
+          <div class="form-section-head"><span class="drag-handle">⠿</span><strong>基本信息</strong><span class="section-controls">⚙　♜　⌃</span></div>
+          <div class="form-fields" id="form-fields">
+            <div class="form-field" data-field-id="owner" data-field-type="人员"><label><i class="field-required-mark">*</i>负责人</label><button class="fake-select" type="button">请选择 <span>＋</span></button><small class="field-type-note">人员</small></div>
+            <div class="form-field selected" data-field-id="trigger" data-field-type="下拉选项"><label>下拉选项</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项 · 主控字段</small></div>
+            <div class="form-field" data-field-id="controlled-1" data-field-type="下拉选项"><label>被控制选项1</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项</small></div>
+            <div class="form-field" data-field-id="controlled-2" data-field-type="下拉选项"><label>被控制选项2</label><button class="fake-select" type="button">请选择 <span>⌄</span></button><small class="field-type-note">下拉选项</small></div>
+            <div class="form-field" data-field-id="controlled-3" data-field-type="单行文本"><label>单行文本-业务模型调用</label><input type="text" placeholder="请输入" readonly><small class="field-type-note">单行文本</small></div>
+            <div class="form-field" data-field-id="controlled-4" data-field-type="数字"><label>数字-业务模型调用</label><input type="number" placeholder="请输入" readonly><small class="field-type-note">数字</small></div>
+          </div>
+        </div>
+        <button class="add-section-btn" id="add-section" type="button">⊕ 添加分栏</button>
+      </section>
+      <div class="preview-overlay" id="preview-overlay" hidden>
+        <div class="preview-card" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+          <div class="preview-head"><strong id="preview-title">银行管理 · 表单预览</strong><button id="close-preview" type="button" aria-label="关闭预览">✕</button></div>
+          <p class="preview-intro">切换「下拉选项」的值，查看被控制字段状态。</p><div id="preview-fields" class="preview-grid"></div>
+        </div>
+      </div>
+    </main>
+    <aside class="settings-panel">
+      <div class="settings-title">字段设置</div>
+      <div id="field-settings" class="field-settings-content">
+        <section class="settings-section" id="field-basic-section"><h3>▾　基本信息</h3><div class="property-line"><span>字段名称</span><strong id="selected-field-name">下拉选项</strong></div><div class="property-line"><span>字段类型</span><strong id="selected-field-type">下拉选项</strong></div></section>
+        <section class="settings-section" id="component-properties-section"></section>
+        <section class="settings-section" id="master-options-section"><h3>▾　选项内容</h3><div id="master-option-list"><div class="field-option-item">新合作</div><div class="field-option-item">新增银行</div><div class="field-option-item">增续</div></div></section>
+        <section class="settings-section" id="field-width-section"></section>
+        <section class="settings-section" id="field-structure-section"></section>
+        <section class="settings-section" id="base-control-section"><h3>▾　字段控制 <span class="hint-icon" tabindex="0" aria-label="字段控制说明" title="字段未命中任何联动规则时使用的状态。不控制表示字段可编辑且非必填；命中联动规则后，以对应的命中后状态为准。">i</span></h3>
+          <div id="base-control-select" class="base-radio"><label><input type="radio" name="base-control" value="readonly"> 只读</label><label><input type="radio" name="base-control" value="required"> 必填</label><label title="可编辑且非必填"><input type="radio" name="base-control" value="none"> 不控制 <span class="hint-icon" aria-hidden="true">i</span></label></div>
+          <div id="linkage-settings-section" class="inline-linkage">
+            <div class="inline-linkage-heading"><strong>配置联动规则</strong><span class="hint-icon" tabindex="0" aria-label="联动规则说明" title="命中任一选项值时执行该组动作。不同规则组的选项值不能重复；同一规则组内，一个字段只能配置一个命中后状态，不同规则组可以配置同一字段。未命中任何规则时，字段继续执行原有控制状态；命中规则时按规则动作覆盖。">i</span><span id="rule-count" class="inline-count"></span></div>
+            <div id="rule-groups" class="rule-groups"></div>
+            <button class="inline-add" id="add-rule" type="button">＋ 添加联动规则</button>
+          </div>
+        </section>
+        <section class="settings-section" id="field-permissions-section"><h3>▾　字段权限</h3><label class="check-line"><input type="checkbox" data-field-prop="permissions.create" checked> 新增时显示</label><label class="check-line"><input type="checkbox" data-field-prop="permissions.edit" checked> 编辑时显示</label><label class="check-line"><input type="checkbox" data-field-prop="permissions.detail" checked> 详情时显示</label></section>
+        <section class="settings-section" id="terminal-section"><h3>▾　终端</h3><label class="check-line"><input type="checkbox" data-field-prop="terminals.pc" checked> PC</label><label class="check-line"><input type="checkbox" data-field-prop="terminals.app" checked> APP</label></section>
+        <section class="settings-section" id="field-index-section"><h3>▾　字段索引</h3><p class="section-caption">勾选后该字段在数据库中建立字段索引功能，优化数据库查询速度。</p><label class="check-line"><input type="checkbox" data-field-prop="index"> 字段索引</label></section>
+        <section class="settings-section" id="field-rule-call-section">
+          <div class="inline-rule-call-heading"><strong>规则调用</strong><span class="hint-icon" tabindex="0" aria-label="规则调用说明" title="按顺序引用已有业务规则；可搜索、查看规则配置图、调整顺序或移除。">i</span><span id="field-rule-count" class="inline-count"></span></div>
+          <div id="field-rule-cards" class="field-rule-cards"></div>
+          <button class="inline-add" id="field-add-rule" type="button">＋ 添加规则</button>
+        </section>
+      </div>
+    </aside>
+  </div>
+  
+  <section id="approval-page" hidden>
+    <div class="ap-head"><span class="ap-title">银行管理</span><div class="ap-inline"><button class="ap-btn" id="ap-draft">暂存</button><button class="ap-btn primary" id="ap-save">保存</button></div></div>
+    <div class="ap-toolbar"><button class="ap-tool" data-ap="reset">↺ 重置</button><button class="ap-tool" data-ap="undo">↶ 撤销</button><button class="ap-tool" data-ap="delete">♜ 删除</button><button class="ap-tool" data-ap="layout">☷ 自动排布</button><button class="ap-tool" data-ap="add">⊞ 拖拽添加新节点</button><label class="ap-switch">分支条件 <input type="checkbox" id="ap-show-conditions"></label><span class="ap-spacer"></span><button class="ap-tool" data-ap="zoom-in">⊕</button><span class="ap-zoom" id="ap-zoom">100%</span><button class="ap-tool" data-ap="zoom-out">⊖</button><button class="ap-tool" data-ap="fit" title="重置缩放">◎</button></div>
+    <div class="ap-canvas" id="ap-canvas">
+      <div class="ap-palette" aria-label="BPMN 节点工具栏">
+        <button data-ap="pan" title="移动画布">✋</button><button disabled title="框选（本原型暂不支持）">⛶</button><button disabled title="空间工具（本原型暂不支持）">↔</button><button data-ap="add" title="添加任务">↗</button><hr>
+        <button disabled title="开始事件（当前已有）">○</button><button disabled title="中间事件（暂未开放）">◎</button><button disabled title="结束事件（当前已有）">◉</button><button disabled title="网关（暂未开放）">◇</button>
+        <button data-ap="add" draggable="true" title="添加任务节点">▢</button><button disabled title="子流程（暂未开放）">▣</button><button disabled title="数据对象（暂未开放）">♧</button><button disabled title="数据存储（暂未开放）">▤</button><button disabled title="泳道（暂未开放）">▯</button><button disabled title="分组（暂未开放）">⬚</button>
+      </div>
+      <div class="ap-stage" id="ap-stage"><svg class="ap-lines" id="ap-lines" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ap-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0 L0 6 L8 3z" fill="#444"/></marker></defs><g id="ap-edges"></g></svg><div id="ap-nodes"></div></div>
+      <span class="ap-watermark">BPMN 流程原型</span>
+    </div>
+  </section>
+  <div id="ap-mask" hidden><aside class="ap-drawer" role="dialog" aria-modal="true" aria-label="节点配置">
+    <div class="ap-drawer-header"><span class="ap-drawer-title" id="ap-drawer-title">流程开始节点</span><button id="ap-close" aria-label="关闭">×</button></div>
+    <nav class="ap-tabs" id="ap-tabs"></nav><div class="ap-drawer-body" id="ap-body"></div>
+  </aside></div>
+  <div id="ap-rule-viewer" hidden role="dialog" aria-modal="true" aria-label="规则配置详情">
+    <header class="ap-rule-viewer-header">
+      <div class="ap-rule-viewer-heading"><strong id="ap-rule-viewer-title">规则配置详情</strong><span>规则配置图 · 只读查看</span></div>
+      <button id="ap-rule-viewer-close" type="button" aria-label="关闭规则详情">×</button>
+    </header>
+    <div class="ap-rule-viewer-main">
+      <section class="ap-rule-viewer-graph-panel">
+        <div class="ap-rule-viewer-toolbar">
+          <strong>规则流程图</strong>
+          <div class="ap-rule-viewer-zoom">
+            <button type="button" data-rule-viewer-action="zoom-out" aria-label="缩小">−</button>
+            <span id="ap-rule-viewer-zoom-label">100%</span>
+            <button type="button" data-rule-viewer-action="zoom-in" aria-label="放大">＋</button>
+            <button type="button" data-rule-viewer-action="fit">适配</button>
+          </div>
+        </div>
+        <div id="ap-rule-viewer-canvas" class="ap-rule-viewer-canvas">
+          <div id="ap-rule-viewer-stage" class="ap-rule-viewer-stage">
+            <div id="ap-rule-viewer-graph" class="ap-rule-viewer-graph">
+              <svg id="ap-rule-viewer-lines" class="ap-rule-viewer-lines" aria-hidden="true"></svg>
+              <div id="ap-rule-viewer-nodes"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside class="ap-rule-viewer-properties">
+        <div class="ap-rule-viewer-properties-head"><strong>属性配置</strong><span>只读</span></div>
+        <div id="ap-rule-viewer-property-content" class="ap-rule-viewer-property-content"></div>
+      </aside>
+    </div>
+  </div>
+  <div id="ap-menu" hidden><div class="ap-menu-head"><strong>更改节点类型</strong><div class="ap-menu-tools"><button type="button" data-menu-layout="grid" title="分栏视图">Ⅲ</button><button type="button" data-menu-layout="list" title="列表视图">☰</button><button type="button" data-menu-reset title="恢复默认">↶</button></div></div><input id="ap-menu-search" placeholder="搜索节点类型"><div id="ap-menu-options"></div></div>
+
+<script src="assets/js/app.js"></script>
+  <script>
+  (function(){
+    var STORE="tantan-vfs-field-linkage-rule-groups-v2";
+    var options=["新合作","新增银行","增续"];
+    var mainId="trigger";
+    var initialRules=[
+      {id:1,values:["新合作","新增银行"],actions:[{id:1,mode:"required",fields:["controlled-1"]}]},
+      {id:2,values:["增续"],actions:[{id:2,mode:"readonly",fields:["controlled-1"]}]}
+    ];
+    var rules=clone(initialRules),draft=null,dirty=false,selectedId=mainId,serial=0,nextRuleId=3,nextActionId=3;
+    var pickerState=null,pickerSearch="";
+    var form=document.getElementById("form-fields");
+    var previewValues={};
+    var ruleGroups=document.getElementById("rule-groups");
+    var previewOverlay=document.getElementById("preview-overlay");
+    var baseControlSelect=document.getElementById("base-control-select");
+    var fieldSettingsContent=document.getElementById("field-settings");
+    var fieldSettings={},fieldRuleCalls={};
+    function clone(value){return JSON.parse(JSON.stringify(value));}
+    function element(tag,className,text){var node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
+    function button(text,className,handler){var b=element("button",className,text);b.type="button";b.addEventListener("click",handler);return b;}
+    function fields(){return Array.prototype.slice.call(form.querySelectorAll(".form-field"));}
+    function ensureIds(){
+      fields().forEach(function(f){
+        if(!f.dataset.fieldId){serial++;f.dataset.fieldId="added-"+serial;}
+        if(!f.dataset.fieldType)f.dataset.fieldType=(f.querySelector("label")||{}).textContent||"单行文本";
+        if(!f.dataset.baseControl)f.dataset.baseControl=f.dataset.fieldId==="owner"?"required":"none";
+      });
+    }
+    function baseControl(f){return f&&f.dataset.baseControl||"none";}
+    function stateLabel(state){return state==="readonly"?"只读":state==="required"?"必填":"不控制";}
+    function htmlEscape(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+    function fieldConfig(id){
+      if(!fieldSettings[id])fieldSettings[id]={defaultValue:"",placeholder:"请输入",textColor:"#ffffff",separator:"none",min:"",max:"",width:"50%",structure:"horizontal",permissions:{create:true,edit:true,detail:true},terminals:{pc:true,app:true},index:false};
+      var cfg=fieldSettings[id];
+      cfg.permissions=Object.assign({create:true,edit:true,detail:true},cfg.permissions||{});
+      cfg.terminals=Object.assign({pc:true,app:true},cfg.terminals||{});
+      return cfg;
+    }
+    function setFieldProp(path,value){
+      var target=fieldConfig(selectedId),keys=path.split(".");
+      for(var i=0;i<keys.length-1;i++){if(!target[keys[i]])target[keys[i]]={};target=target[keys[i]];}
+      target[keys[keys.length-1]]=value;markDirty();
+    }
+    function isRuleCallType(type){return type==="数字"||String(type||"").indexOf("单行文本")>=0||String(type||"").indexOf("下拉选项")>=0;}
+    function ruleCatalog(){return window.VFSRuleCall&&Array.isArray(window.VFSRuleCall.catalog)?window.VFSRuleCall.catalog:[];}
+    function renderFieldSettings(meta){
+      var type=meta.type||"单行文本",isText=type.indexOf("单行文本")>=0,isSelect=type.indexOf("下拉选项")>=0,isNumber=type.indexOf("数字")>=0,supported=isText||isSelect||isNumber,cfg=fieldConfig(meta.id);
+      var component=document.getElementById("component-properties-section"),width=document.getElementById("field-width-section"),structure=document.getElementById("field-structure-section");
+      component.hidden=!supported;width.hidden=!supported;structure.hidden=!supported;
+      var componentHtml="";
+      if(isText){
+        componentHtml='<h3>▾　默认值</h3><label class="field-setting-item">默认值<input class="field-setting-input" type="text" data-field-prop="defaultValue" value="'+htmlEscape(cfg.defaultValue)+'" placeholder="请输入默认值"></label><label class="field-setting-item">提示文字<input class="field-setting-input" type="text" data-field-prop="placeholder" value="'+htmlEscape(cfg.placeholder)+'" placeholder="请输入提示文字"></label><label class="field-setting-item">文本颜色设置<input type="color" data-field-prop="textColor" value="'+htmlEscape(cfg.textColor)+'"></label>';
+      }else if(isSelect){
+        componentHtml='<h3>▾　默认值</h3><label class="field-setting-item">默认值<select class="field-setting-select" data-field-prop="defaultValue"><option value="">无</option>'+options.map(function(v){return'<option value="'+htmlEscape(v)+'" '+(cfg.defaultValue===v?"selected":"")+'>'+htmlEscape(v)+'</option>';}).join("")+'</select></label>';
+      }else if(isNumber){
+        componentHtml='<h3>▾　默认值</h3><label class="field-setting-item">默认值<input class="field-setting-input" type="number" data-field-prop="defaultValue" value="'+htmlEscape(cfg.defaultValue)+'" placeholder="请输入默认值"></label><label class="field-setting-item">分隔符<select class="field-setting-select" data-field-prop="separator"><option value="none" '+(cfg.separator==="none"?"selected":"")+'>无分隔符</option><option value="thousands" '+(cfg.separator==="thousands"?"selected":"")+'>千分位分隔符</option></select></label><div class="field-setting-item"><span>输入范围</span><div class="field-setting-grid"><input class="field-setting-input" type="number" data-field-prop="min" value="'+htmlEscape(cfg.min)+'" placeholder="不填代表无限制"><input class="field-setting-input" type="number" data-field-prop="max" value="'+htmlEscape(cfg.max)+'" placeholder="不填代表无限制"></div></div>';
+      }
+      component.innerHTML=componentHtml;
+      var widths=["100%","50%","33%","25%"];
+      width.innerHTML='<h3>▾　字段宽度</h3><div class="field-setting-choices">'+widths.map(function(v){return'<button type="button" class="field-setting-choice '+(cfg.width===v?"active":"")+'" data-field-setting-choice="width" data-value="'+v+'" aria-pressed="'+(cfg.width===v)+'">'+v+'</button>';}).join("")+'</div>';
+      structure.innerHTML='<h3>▾　字段结构</h3><div class="field-setting-choices"><button type="button" class="field-setting-choice '+(cfg.structure==="horizontal"?"active":"")+'" data-field-setting-choice="structure" data-value="horizontal" aria-pressed="'+(cfg.structure==="horizontal")+'">左右布局</button><button type="button" class="field-setting-choice '+(cfg.structure==="vertical"?"active":"")+'" data-field-setting-choice="structure" data-value="vertical" aria-pressed="'+(cfg.structure==="vertical")+'">上下布局</button></div>';
+      fieldSettingsContent.querySelectorAll("[data-field-prop]").forEach(function(el){
+        var path=el.dataset.fieldProp,keys=path.split("."),value=keys.reduce(function(obj,key){return obj&&obj[key];},cfg);
+        if(el.type==="checkbox")el.checked=!!value;
+      });
+      document.getElementById("field-index-section").hidden=!(isText||isSelect);
+      document.getElementById("field-rule-call-section").hidden=!isRuleCallType(type);
+      renderRuleCalls();
+    }
+    function renderRuleCallOptions(index,query,show){
+      var rows=fieldRuleCalls[selectedId]||[],row=rows[index],list=document.querySelector('[data-field-rule-options="'+index+'"]'),catalog=ruleCatalog();
+      if(!row||!list)return;
+      var used=rows.filter(function(item,i){return i!==index&&item.id;}).map(function(item){return item.id;});
+      var q=String(query||"").trim().toLowerCase();
+      var available=catalog.filter(function(item){return item.id===row.id||!used.includes(item.id);}).filter(function(item){return!q||item.name.toLowerCase().includes(q)||item.id.toLowerCase().includes(q);});
+      list.innerHTML=available.length?available.map(function(item){return'<button type="button" data-field-rule-option="'+index+':'+htmlEscape(item.id)+'">'+htmlEscape(item.name)+' <span>('+htmlEscape(item.id)+')</span></button>';}).join(""):'<div class="rule-call-options-empty">暂无匹配规则</div>';
+      if(show){
+        var input=document.querySelector('[data-field-rule-search="'+index+'"]');
+        if(input){
+          var rect=input.getBoundingClientRect(),viewportHeight=window.innerHeight||document.documentElement.clientHeight||600;
+          var estimatedHeight=Math.min(190,Math.max(42,available.length*32+8)),top=rect.bottom+3;
+          if(top+estimatedHeight>viewportHeight-8)top=Math.max(8,rect.top-estimatedHeight-3);
+          list.style.position="fixed";list.style.left=rect.left+"px";list.style.top=top+"px";list.style.width=rect.width+"px";list.style.maxHeight=Math.min(190,viewportHeight-16)+"px";list.style.zIndex="1000";
+        }
+      }
+      list.hidden=!show;
+    }
+    function renderRuleCalls(){
+      var host=document.getElementById("field-rule-cards"),count=document.getElementById("field-rule-count"),add=document.getElementById("field-add-rule");
+      if(!host||!count||!add)return;
+      if(!host.dataset.ruleScrollBound){
+        host.addEventListener("scroll",function(){host.querySelectorAll(".rule-call-options").forEach(function(list){list.hidden=true;});});
+        host.dataset.ruleScrollBound="1";
+      }
+      var rows=fieldRuleCalls[selectedId]||(fieldRuleCalls[selectedId]=[]),catalog=ruleCatalog();
+      count.textContent=rows.length?rows.length+" 条":"";
+      host.innerHTML=rows.length?rows.map(function(row,index){
+        var current=catalog.find(function(item){return item.id===row.id;});
+        return'<section class="rule-call-card"><div class="rule-call-main"><strong>规则 '+(index+1)+'</strong><div class="rule-call-picker"><input type="search" data-field-rule-search="'+index+'" value="'+htmlEscape(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span>⌄</span><div class="rule-call-options" data-field-rule-options="'+index+'" hidden></div></div><button class="rule-call-remove" type="button" data-field-rule-remove="'+index+'" aria-label="删除规则 '+(index+1)+'" title="删除">×</button></div><div class="rule-call-toolbar">'+(current?'<button type="button" data-field-rule-view="'+htmlEscape(current.id)+'">查看规则</button>':'<span class="rule-call-options-empty">请选择规则</span>')+'<div class="rule-call-order"><button type="button" data-field-rule-move="'+index+':-1" '+(index===0?"disabled":"")+' title="上移">↑</button><button type="button" data-field-rule-move="'+index+':1" '+(index===rows.length-1?"disabled":"")+' title="下移">↓</button></div></div></section>';
+      }).join(""):'<div class="rule-call-empty">暂未引用规则</div>';
+      var incomplete=rows.some(function(row){return!row.id;});
+      var allUsed=catalog.length>0&&catalog.every(function(item){return rows.some(function(row){return row.id===item.id;});});
+      add.disabled=!catalog.length||incomplete||allUsed;
+      add.title=incomplete?"请先完成当前规则选择。":allUsed?"已引用全部可用规则。":"";
+    }
+    function validateFieldRuleCalls(){
+      var catalog=ruleCatalog();
+      for(var i=0;i<fields().length;i++){
+        var f=fields()[i],id=f.dataset.fieldId,type=f.dataset.fieldType||"";
+        if(!isRuleCallType(type))continue;
+        var rows=fieldRuleCalls[id]||[],seen={};
+        for(var j=0;j<rows.length;j++){
+          if(!rows[j].id)return"字段「"+info(id).name+"」的规则调用第"+(j+1)+"条：请选择引用规则。";
+          if(seen[rows[j].id])return"字段「"+info(id).name+"」不能重复引用同一规则。";
+          if(!catalog.some(function(item){return item.id===rows[j].id;}))return"字段「"+info(id).name+"」引用的规则不存在，请重新选择。";
+          seen[rows[j].id]=true;
+        }
+      }
+      return"";
+    }
+    function renderFieldProperties(meta){
+      var cfg=fieldConfig(meta.id);
+      renderFieldSettings(meta);
+      var permissions=cfg.permissions,terminals=cfg.terminals;
+      ["create","edit","detail","pc","app","index"].forEach(function(key){
+        var el=fieldSettingsContent.querySelector('[data-field-prop="'+(key==="pc"||key==="app"?"terminals.":key==="index"?"":"permissions.")+key+'"]');
+        if(el)el.checked=key==="pc"||key==="app"?!!terminals[key]:key==="index"?!!cfg.index:!!permissions[key];
+      });
+    }
+    function info(id){
+      var f=form.querySelector('[data-field-id="'+id+'"]');
+      if(!f)return null;
+      return{id:id,name:(f.querySelector("label")||{}).textContent.replace("*","").trim(),type:f.dataset.fieldType||"单行文本",base:baseControl(f),element:f};
+    }
+    function readSaved(){
+      try{
+        var saved=JSON.parse(localStorage.getItem(STORE)||"null");
+        if(saved&&Array.isArray(saved.rules))rules=saved.rules;
+        if(saved&&saved.fieldSettings&&typeof saved.fieldSettings==="object")fieldSettings=saved.fieldSettings;
+        if(saved&&saved.ruleCalls&&typeof saved.ruleCalls==="object")fieldRuleCalls=saved.ruleCalls;
+        if(saved&&saved.baseControls)Object.keys(saved.baseControls).forEach(function(id){
+          var f=form.querySelector('[data-field-id="'+id+'"]');if(f)f.dataset.baseControl=saved.baseControls[id];
+        });
+        rules.forEach(function(r){nextRuleId=Math.max(nextRuleId,Number(r.id)+1);(r.actions||[]).forEach(function(a){nextActionId=Math.max(nextActionId,Number(a.id)+1);});});
+      }catch(e){}
+    }
+    function persist(){
+      try{
+        var baseControls={};fields().forEach(function(f){baseControls[f.dataset.fieldId]=baseControl(f);});
+        localStorage.setItem(STORE,JSON.stringify({rules:rules,baseControls:baseControls,fieldSettings:fieldSettings,ruleCalls:fieldRuleCalls}));
+      }catch(e){toast("浏览器未能保存本地演示配置");}
+    }
+    function toast(message,type){
+      var old=document.querySelector(".toast");if(old)old.remove();
+      var kind=type==="success"?"success":"warning";
+      var node=document.createElement("div");node.className="toast toast-"+kind;
+      node.setAttribute("role","status");node.setAttribute("aria-live",kind==="warning"?"assertive":"polite");
+      var icon=document.createElement("span");icon.className="toast-icon";icon.setAttribute("aria-hidden","true");icon.textContent=kind==="success"?"✓":"!";
+      var text=document.createElement("span");text.className="toast-message";text.textContent=message;
+      node.appendChild(icon);node.appendChild(text);document.body.appendChild(node);
+      setTimeout(function(){if(node.parentNode)node.remove();},3000);
+    }
+    function markDirty(){dirty=true;document.getElementById("save-form").textContent="保存 *";}
+    function setSelected(id){
+      selectedId=id;pickerState=null;
+      fields().forEach(function(f){f.classList.toggle("selected",f.dataset.fieldId===id);});
+      var f=info(id);if(!f)return;
+      var master=id===mainId;
+      document.getElementById("selected-field-name").textContent=f.name;
+      document.getElementById("selected-field-type").textContent=f.type;
+      document.getElementById("linkage-settings-section").hidden=!master;
+      document.getElementById("master-options-section").hidden=!master;
+      baseControlSelect.querySelectorAll("input").forEach(function(r){r.checked=r.value===f.base;});
+      renderFieldProperties(f);
+      if(master)renderRuleGroups();
+    }
+    fieldSettingsContent.addEventListener("input",function(e){
+      var el=e.target;
+      if(el.dataset.fieldProp&&el.type!=="checkbox"&&el.tagName!=="SELECT")setFieldProp(el.dataset.fieldProp,el.value);
+      if(el.dataset.fieldRuleSearch!==undefined){
+        var rows=fieldRuleCalls[selectedId]||[],index=Number(el.dataset.fieldRuleSearch),row=rows[index],current=row&&ruleCatalog().find(function(item){return item.id===row.id;});
+        if(row&&current&&current.name!==el.value){row.id="";markDirty();}
+        renderRuleCallOptions(index,el.value,true);
+      }
+    });
+    fieldSettingsContent.addEventListener("change",function(e){
+      var el=e.target;
+      if(el.dataset.fieldProp&&(el.type==="checkbox"||el.tagName==="SELECT"))setFieldProp(el.dataset.fieldProp,el.type==="checkbox"?el.checked:el.value);
+    });
+    fieldSettingsContent.addEventListener("click",function(e){
+      var choice=e.target.closest("[data-field-setting-choice]");
+      if(choice){setFieldProp(choice.dataset.fieldSettingChoice,choice.dataset.value);renderFieldSettings(info(selectedId));return;}
+    });
+    fieldSettingsContent.addEventListener("focusin",function(e){
+      if(e.target.dataset.fieldRuleSearch!==undefined)renderRuleCallOptions(Number(e.target.dataset.fieldRuleSearch),e.target.value,true);
+    });
+    fieldSettingsContent.addEventListener("click",function(e){
+      var option=e.target.closest("[data-field-rule-option]");
+      if(option){
+        var parts=option.dataset.fieldRuleOption.split(":"),rows=fieldRuleCalls[selectedId]||[],row=rows[Number(parts[0])];
+        if(row){row.id=parts[1];markDirty();renderRuleCalls();}
+        return;
+      }
+      var view=e.target.closest("[data-field-rule-view]");
+      if(view){if(window.VFSRuleCall&&typeof window.VFSRuleCall.openViewer==="function")window.VFSRuleCall.openViewer(view.dataset.fieldRuleView);return;}
+      var remove=e.target.closest("[data-field-rule-remove]");
+      if(remove){var removeRows=fieldRuleCalls[selectedId]||[];removeRows.splice(Number(remove.dataset.fieldRuleRemove),1);markDirty();renderRuleCalls();return;}
+      var move=e.target.closest("[data-field-rule-move]");
+      if(move){var pair=move.dataset.fieldRuleMove.split(":").map(Number),moveRows=fieldRuleCalls[selectedId]||[],target=pair[0]+pair[1];if(target>=0&&target<moveRows.length){var temp=moveRows[pair[0]];moveRows[pair[0]]=moveRows[target];moveRows[target]=temp;markDirty();renderRuleCalls();}return;}
+      if(e.target.closest("#field-add-rule")){var addRows=fieldRuleCalls[selectedId]||(fieldRuleCalls[selectedId]=[]);addRows.push({id:""});markDirty();renderRuleCalls();return;}
+      if(!e.target.closest(".rule-call-picker"))fieldSettingsContent.querySelectorAll(".rule-call-options").forEach(function(list){list.hidden=true;});
+    });
+    window.addEventListener("vfs-rule-catalog-ready",function(){renderRuleCalls();});
+    form.addEventListener("click",function(e){
+      var field=e.target.closest(".form-field");if(field){ensureIds();setSelected(field.dataset.fieldId);}
+    });
+    document.querySelectorAll(".component-item").forEach(function(b){
+      b.addEventListener("click",function(){
+        setTimeout(function(){ensureIds();var list=fields();if(list.length)setSelected(list[list.length-1].dataset.fieldId);},0);
+      });
+    });
+    baseControlSelect.addEventListener("change",function(e){
+      var f=info(selectedId);if(!f)return;
+      var next=e.target.value;
+      var conflicts=[];
+      draft.forEach(function(rule,index){rule.actions.forEach(function(action){if(action.fields.includes(selectedId)&&action.mode===next)conflicts.push("规则 "+(index+1));});});
+      if(conflicts.length){toast("默认状态「"+stateLabel(next)+"」与"+conflicts.join("、")+"的命中后状态一致，无需配置。请先调整联动规则。");setSelected(selectedId);return;}
+      f.element.dataset.baseControl=next;markDirty();setSelected(selectedId);renderRuleGroups();
+    });
+    function isPickerOpen(type,ruleId,actionId){
+      return pickerState&&pickerState.type===type&&pickerState.ruleId===ruleId&&(pickerState.actionId||null)===(actionId||null);
+    }
+    function togglePicker(type,ruleId,actionId){
+      if(isPickerOpen(type,ruleId,actionId)){pickerState=null;}else{pickerState={type:type,ruleId:ruleId,actionId:actionId||null};pickerSearch="";}
+      renderRuleGroups();
+    }
+    function makeChips(values,onRemove,display){
+      var chips=element("span","rule-chip-list");
+      if(!values.length)chips.appendChild(element("span","rule-picker-placeholder","请选择（支持多选）"));
+      values.forEach(function(value){
+        var chip=element("span","rule-chip");
+        chip.appendChild(element("span","",display?display(value):value));
+        chip.appendChild(button("×","",function(e){onRemove(value);}));
+        chip.lastChild.addEventListener("click",function(e){e.stopPropagation();});
+        chips.appendChild(chip);
+      });
+      return chips;
+    }
+    function makeSearchPanel(items,selected,isDisabled,onChange,emptyText){
+      var panel=element("div","rule-picker-panel");
+      var search=element("input","rule-picker-search");search.type="search";search.placeholder="搜索";search.value=pickerSearch;
+      var list=element("div","rule-picker-options");
+      items.forEach(function(item){
+        var row=element("label","rule-option-row");row.dataset.search=item.label.toLowerCase();
+        var cb=document.createElement("input");cb.type="checkbox";cb.checked=selected(item.value);
+        var disabled=isDisabled(item.value);cb.disabled=disabled;if(disabled)row.classList.add("disabled");row.hidden=!item.label.toLowerCase().includes(pickerSearch.toLowerCase());
+        cb.addEventListener("change",function(){onChange(item.value,cb.checked);});
+        row.appendChild(cb);row.appendChild(element("span","",item.label));
+        if(disabled&&item.hint)row.appendChild(element("span","rule-option-hint",item.hint));
+        list.appendChild(row);
+      });
+      if(!items.length)list.appendChild(element("div","rule-picker-placeholder",emptyText||"暂无可选项"));
+      search.addEventListener("input",function(){
+        pickerSearch=search.value;
+        Array.prototype.forEach.call(list.children,function(row){row.hidden=!!row.dataset.search&&!row.dataset.search.includes(pickerSearch.toLowerCase());});
+      });
+      panel.appendChild(search);panel.appendChild(list);
+      return panel;
+    }
+    function makeValuePicker(rule){
+      var wrap=element("div","rule-picker-wrap");
+      var trigger=element("div","rule-picker-trigger");trigger.tabIndex=0;trigger.setAttribute("role","button");trigger.addEventListener("click",function(){togglePicker("values",rule.id,null);});trigger.addEventListener("keydown",function(e){if(e.target===trigger&&(e.key==="Enter"||e.key===" ")){e.preventDefault();togglePicker("values",rule.id,null);}});
+      trigger.appendChild(makeChips(rule.values,function(value){
+        rule.values=rule.values.filter(function(v){return v!==value;});
+        pickerState={type:"values",ruleId:rule.id,actionId:null};markDirty();renderRuleGroups();
+      }));
+      trigger.appendChild(element("span","","⌄"));wrap.appendChild(trigger);
+      if(isPickerOpen("values",rule.id,null)){
+        var items=options.map(function(v){return{value:v,label:v,hint:"已占用"};});
+        wrap.appendChild(makeSearchPanel(items,function(v){return rule.values.includes(v);},function(v){return draft.some(function(other){return other.id!==rule.id&&other.values.includes(v);});},function(v,checked){
+          rule.values=checked?rule.values.concat([v]):rule.values.filter(function(x){return x!==v;});
+          pickerState={type:"values",ruleId:rule.id,actionId:null};markDirty();renderRuleGroups();
+        },"没有可用选项值"));
+      }
+      return wrap;
+    }
+    function makeFieldPicker(rule,action){
+      var wrap=element("div","rule-picker-wrap");
+      var trigger=element("div","rule-picker-trigger");trigger.tabIndex=0;trigger.setAttribute("role","button");trigger.addEventListener("click",function(){togglePicker("fields",rule.id,action.id);});trigger.addEventListener("keydown",function(e){if(e.target===trigger&&(e.key==="Enter"||e.key===" ")){e.preventDefault();togglePicker("fields",rule.id,action.id);}});
+      trigger.appendChild(makeChips(action.fields,function(value){
+        action.fields=action.fields.filter(function(v){return v!==value;});
+        pickerState={type:"fields",ruleId:rule.id,actionId:action.id};markDirty();renderRuleGroups();
+      },function(id){var m=info(id);return m?m.name:"已失效字段";}));
+      trigger.appendChild(element("span","","⌄"));wrap.appendChild(trigger);
+      if(isPickerOpen("fields",rule.id,action.id)){
+        var candidates=fields().filter(function(f){
+          var id=f.dataset.fieldId;
+          if(id===mainId)return false;
+          var alreadySelected=action.fields.includes(id);
+          var usedBySibling=rule.actions.some(function(other){return other.id!==action.id&&other.fields.includes(id);});
+          return !usedBySibling&&(baseControl(f)!==action.mode||alreadySelected);
+        });
+        var items=candidates.map(function(f){var m=info(f.dataset.fieldId);return{value:f.dataset.fieldId,label:m.name+"（"+m.type+"）"};});
+        wrap.appendChild(makeSearchPanel(items,function(id){return action.fields.includes(id);},function(id){
+          return rule.actions.some(function(other){return other.id!==action.id&&other.fields.includes(id);});
+        },function(id,checked){
+          action.fields=checked?action.fields.concat([id]):action.fields.filter(function(x){return x!==id;});
+          pickerState={type:"fields",ruleId:rule.id,actionId:action.id};markDirty();renderRuleGroups();
+        },"没有可选字段。字段默认状态与当前命中后状态相同，或已被同组其他状态配置占用。"));
+      }
+      return wrap;
+    }
+    function renderAction(rule,action,index){
+      var card=element("div","rule-action-card");
+      var top=element("div","rule-action-top");
+      var modeLabel=element("label","","命中后状态");var modeTip=element("span","hint-icon","i");modeTip.tabIndex=0;modeTip.title="仅能选择与受控字段默认状态不同的状态；如果状态相同，不会产生联动效果，因此不支持配置。";modeTip.setAttribute("aria-label",modeTip.title);modeLabel.appendChild(modeTip);top.appendChild(modeLabel);
+      var select=element("select","rule-action-mode");
+      [["readonly","只读"],["required","必填"],["none","不控制"]].forEach(function(pair){
+        var option=document.createElement("option");option.value=pair[0];option.textContent=pair[1];select.appendChild(option);
+      });
+      select.value=action.mode;
+      select.addEventListener("change",function(){
+        var next=select.value;
+        var conflicts=action.fields.map(function(id){return info(id);}).filter(function(meta){return meta&&meta.base===next;});
+        if(conflicts.length){
+          toast("命中后状态「"+stateLabel(next)+"」与字段「"+conflicts.map(function(meta){return meta.name;}).join("、")+"」的默认状态一致，无需配置。请先移除这些受控字段，或选择其他状态。");
+          select.value=action.mode;return;
+        }
+        action.mode=next;markDirty();renderRuleGroups();
+      });
+      top.appendChild(select);
+      top.appendChild(button("×","rule-action-delete",function(){
+        rule.actions=rule.actions.filter(function(a){return a.id!==action.id;});
+        if(pickerState&&pickerState.actionId===action.id)pickerState=null;
+        markDirty();renderRuleGroups();
+      }));
+      card.appendChild(top);
+      var fl=element("label","rule-action-fields-label","受控字段");var tip=element("span","hint-icon","i");tip.tabIndex=0;tip.title="根据当前命中后状态，自动排除默认状态相同的字段，因为状态不变无需配置。同一规则组内每个字段只能配置一次；不同规则组可以重复使用同一字段。";tip.setAttribute("aria-label",tip.title);fl.appendChild(tip);card.appendChild(fl);
+      card.appendChild(makeFieldPicker(rule,action));
+      var invalid=action.fields.map(function(id){return info(id);}).filter(function(meta){return meta&&meta.base===action.mode;});
+      if(invalid.length)card.appendChild(element("div","rule-inline-warning","字段「"+invalid.map(function(meta){return meta.name;}).join("、")+"」的默认状态与命中后状态一致，请移除字段或调整状态。"));
+      return card;
+    }
+    function renderRuleGroups(){
+      ruleGroups.innerHTML="";
+      document.getElementById("rule-count").textContent=draft.length?draft.length+" 条":"";document.getElementById("add-rule").disabled=options.every(function(v){return draft.some(function(r){return r.values.includes(v);});})||draft.some(function(r){return !r.values.length;});document.getElementById("add-rule").title=document.getElementById("add-rule").disabled?"请先完成当前规则，或释放已占用选项值。":"";
+      if(!draft.length){ruleGroups.appendChild(element("div","rule-empty","暂未配置联动规则。点击「添加规则」开始配置。"));return;}
+      draft.forEach(function(rule,index){
+        var card=element("section","rule-group-card");
+        var head=element("div","rule-group-head");
+        head.appendChild(element("strong","","规则 "+(index+1)));
+        head.appendChild(button("×","rule-group-delete",function(){
+          draft=draft.filter(function(r){return r.id!==rule.id;});
+          if(pickerState&&pickerState.ruleId===rule.id)pickerState=null;
+          markDirty();renderRuleGroups();
+        }));
+        card.appendChild(head);
+        var valueRow=element("div","rule-row");
+        var valueLabel=element("label","rule-label","命中选项值");var valueTip=element("span","hint-icon","i");valueTip.tabIndex=0;valueTip.title="每个枚举值只能分配给一个规则组；选中后，其他规则组会自动禁用该值。";valueTip.setAttribute("aria-label",valueTip.title);valueLabel.appendChild(valueTip);valueRow.appendChild(valueLabel);
+        var valueControl=element("div","rule-control");
+        valueControl.appendChild(makeValuePicker(rule));valueRow.appendChild(valueControl);card.appendChild(valueRow);
+        var actionRow=element("div","rule-row");
+
+        var actionControl=element("div","rule-control");
+        var actionList=element("div","rule-action-list");
+        rule.actions.forEach(function(action,actionIndex){actionList.appendChild(renderAction(rule,action,actionIndex));});
+        actionControl.appendChild(actionList);
+        actionControl.appendChild(button("＋ 添加状态配置","rule-add-action",function(){
+          rule.actions.push({id:nextActionId++,mode:"readonly",fields:[]});markDirty();renderRuleGroups();
+        }));
+        actionRow.appendChild(actionControl);card.appendChild(actionRow);
+        ruleGroups.appendChild(card);
+      });
+    }
+    function validateDraft(){
+      var seenValues={};
+      for(var i=0;i<draft.length;i++){
+        var rule=draft[i];
+        if(!rule.values.length)return"规则 "+(i+1)+"：请至少选择一个选项值。";
+        for(var j=0;j<rule.values.length;j++){
+          var v=rule.values[j];
+          if(seenValues[v])return"选项值「"+v+"」已被规则 "+seenValues[v]+" 使用，请勿重复选择。";
+          seenValues[v]=i+1;
+        }
+        if(!rule.actions.length)return"规则 "+(i+1)+"：请至少添加一个状态配置。";
+        var usedFields={};
+        for(var k=0;k<rule.actions.length;k++){
+          var action=rule.actions[k];
+          if(!action.fields.length)return"规则 "+(i+1)+" 的状态配置 "+(k+1)+"：请至少选择一个受控字段。";
+          for(var n=0;n<action.fields.length;n++){
+            var id=action.fields[n],meta=info(id);
+            if(!meta)return"受控字段不存在，请重新配置。";
+            if(meta.base===action.mode)return"「"+meta.name+"」的默认状态与规则 "+(i+1)+" 的命中后状态（"+stateLabel(action.mode)+"）一致，无需配置。请调整命中后状态或移除该受控字段。";
+            if(usedFields[id])return"「"+meta.name+"」在同一规则组中被重复配置，请检查状态配置。";
+            usedFields[id]=true;
+          }
+        }
+      }
+      var callError=validateFieldRuleCalls();if(callError)return callError;
+      return"";
+    }
+    document.getElementById("add-rule").addEventListener("click",function(){
+      draft.push({id:nextRuleId++,values:[],actions:[{id:nextActionId++,mode:"readonly",fields:[]}]});
+      markDirty();pickerState=null;renderRuleGroups();
+    });
+    document.addEventListener("click",function(e){if(pickerState&&!e.target.closest(".rule-picker-wrap")&&e.target.isConnected){pickerState=null;renderRuleGroups();}});
+    function actionFor(fieldId,selectedValue){
+      var active=draft.find(function(rule){return rule.values.includes(selectedValue);});
+      if(!active)return null;
+      for(var i=0;i<active.actions.length;i++)if(active.actions[i].fields.includes(fieldId))return active.actions[i].mode;
+      return null;
+    }
+    function renderPreview(selected){
+      var host=document.getElementById("preview-fields");host.innerHTML="";
+      fields().forEach(function(f){
+        var id=f.dataset.fieldId,meta=info(id),isMaster=id===mainId;
+        var linkedMode=isMaster?null:actionFor(id,selected);
+        var mode=linkedMode===null?meta.base:linkedMode;
+        var readonly=mode==="readonly",required=mode==="required";
+        var box=element("div","preview-field"+(isMaster?" preview-master":""));
+        var label=element("label","",meta.name);
+        if(required)label.appendChild(element("span","required-mark","*"));
+        box.appendChild(label);
+        var control;
+        if((meta.type||"").indexOf("下拉")>=0||meta.type==="人员"||meta.type==="部门"||meta.type==="日期/时间"){
+          control=document.createElement("select");
+          var blank=document.createElement("option");blank.value="";blank.textContent="请选择";control.appendChild(blank);
+          (isMaster?options:["选项1","选项2"]).forEach(function(value){var option=document.createElement("option");option.value=value;option.textContent=value;control.appendChild(option);});
+        }else{control=document.createElement("input");control.type=meta.type==="数字"?"number":"text";control.placeholder="请输入";}
+        if(isMaster){
+          control.value=selected||"";control.disabled=readonly;control.required=required;
+          control.addEventListener("change",function(){renderPreview(control.value);});
+        }else{
+          control.value=previewValues[id]||"";control.disabled=readonly;
+          control.required=required;control.addEventListener("input",function(){previewValues[id]=control.value;});
+        }
+        box.appendChild(control);
+        var stateText=isMaster?"主控字段 · 选择不同值触发联动":linkedMode!==null?"联动命中 · "+stateLabel(mode):"默认状态 · "+stateLabel(mode);
+        box.appendChild(element("span","preview-state "+(mode==="required"?"required":mode==="readonly"?"readonly":""),stateText));
+        host.appendChild(box);
+      });
+    }
+    document.getElementById("preview-btn").addEventListener("click",function(e){
+      e.stopImmediatePropagation();var error=validateDraft();if(error){toast(error);return;}
+      previewValues={};renderPreview("");previewOverlay.hidden=false;
+    },true);
+    document.getElementById("save-form").addEventListener("click",function(e){
+      e.stopImmediatePropagation();var error=validateDraft();if(error){toast(error);return;}
+      rules=clone(draft);persist();dirty=false;this.textContent="保存";toast("已保存","success");
+    },true);
+    document.getElementById("close-preview").addEventListener("click",function(){previewOverlay.hidden=true;});
+    previewOverlay.addEventListener("click",function(e){if(e.target===previewOverlay)previewOverlay.hidden=true;});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(pickerState){pickerState=null;renderRuleGroups();}else{previewOverlay.hidden=true;}}});
+    readSaved();ensureIds();draft=clone(rules);setSelected(mainId);
+  })();
+  </script>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),page=$("approval-page"),mask=$("ap-mask"),body=$("ap-body"),menu=$("ap-menu"),stage=$("ap-stage"),canvas=$("ap-canvas");
+const clone=x=>JSON.parse(JSON.stringify(x)),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const types={start:"流程开始节点",task:"任务",user:"审批节点",service:"服务任务",send:"发送任务",receive:"接收任务",manual:"手动任务",decision:"业务规则任务",script:"脚本任务",call:"调用活动",sub:"子流程（折叠）",end:"流程结束节点"};
+const taskDescriptions={task:"通用 BPMN 任务节点。可作为流程中的普通任务活动。",send:"发送任务：用于在流程执行过程中发送消息。",receive:"接收任务：用于等待并接收外部消息。",manual:"手动任务：由人员在线下或外部系统完成。",script:"脚本任务：用于执行流程中配置的脚本。",call:"调用活动：用于调用可复用的流程或活动。",sub:"子流程（折叠）：用于在当前流程中调用子流程。"};
+function taskIcon(type){let body={task:'<rect x="4" y="4" width="24" height="24" rx="5"/>',user:'<circle cx="16" cy="10" r="4"/><path d="M7 27c.5-6 4-9 9-9s8.5 3 9 9z"/>',service:'<circle cx="16" cy="16" r="6"/><path d="M16 3v4m0 18v4M3 16h4m18 0h4M7 7l3 3m12 12 3 3m0-18-3 3M10 22l-3 3"/>',send:'<path d="M3 7h26v18H3z" fill="currentColor" stroke="none"/><path d="m4 8 12 9L28 8" stroke="white"/>',receive:'<rect x="3" y="7" width="26" height="18"/><path d="m3 8 13 10L29 8"/>',manual:'<path d="M9 15V8a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v7-3a2 2 0 0 1 4 0v7c0 5-3 8-8 8h-3c-3 0-5-2-7-5l-3-4a2 2 0 0 1 3-3l2 3"/>',decision:'<rect x="3" y="5" width="26" height="22"/><path d="M3 12h26M12 12v15M20 12v15"/>',script:'<path d="M23 4H12C5 4 5 12 12 15l4 2c7 3 5 11-2 11H5"/><path d="M9 8H5m22 16h-5"/>',call:'<rect x="3" y="3" width="26" height="26" rx="4"/><rect x="9" y="9" width="14" height="14" rx="1"/>',sub:'<rect x="3" y="3" width="26" height="26" rx="4"/><rect x="9" y="9" width="14" height="14"/><path d="M16 12v8m-4-4h8"/>'}[type]||'<rect x="4" y="4" width="24" height="24" rx="4"/>';return '<svg class="ap-task-symbol" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>'}
+const eventNames={none:"开始事件",message:"消息开始事件",timer:"定时开始事件",conditional:"条件开始事件",signal:"信号开始事件",intermediate:"中间抛出事件",end:"结束事件"};
+function eventIcon(type,outer=true){let inner={message:'<rect x="5" y="7" width="14" height="10" rx=".7"/><path d="m5 7 7 5 7-5"/>',timer:'<circle cx="12" cy="12" r="6"/><path d="M12 8v4l3 2"/>',conditional:'<rect x="8" y="5" width="8" height="14" rx=".5"/><path d="M10 8h4m-4 3h4m-4 3h4m-4 3h4"/>',signal:'<path d="M12 5 19 17H5Z"/>',intermediate:'<circle cx="12" cy="12" r="8.7"/>',end:""}[type]||"";return '<svg class="ap-event-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(outer?'<circle cx="12" cy="12" r="10.4" '+(type==="end"?'stroke-width="3"':"")+'/>':"")+inner+'</svg>'}
+let lastStartClick=0,lastStartId="";
+function startActions(){return '<button disabled title="添加结束事件（本原型已有结束节点）">'+eventIcon("end")+'</button><button disabled title="添加网关（暂未实现）">◇</button><button title="添加后续任务">▢</button><button disabled title="添加中间事件（暂未实现）">'+eventIcon("intermediate")+'</button><button disabled title="添加文本注释（暂未实现）">⋯[</button><span></span><button title="更改节点类型" aria-label="更改节点类型">⚒</button><button disabled title="当前流程必须保留开始节点">♜</button><button class="ap-start-settings-btn" title="编辑节点">✎</button><button class="ap-start-link-btn" disabled title="连接节点（暂未实现）">↗</button>'}
+const catalog=[{id:"RULE-001",name:"查询关联单据数据",when:"submit",version:"V1.0"},{id:"RULE-002",name:"初始化当前单据数据",when:"submit",version:"V1.0"},{id:"RULE-003",name:"更新关联单据字段",when:"nodeApproved",version:"V1.0"},{id:"RULE-004",name:"创建后续业务单据",when:"approved",version:"V1.0"},{id:"RULE-005",name:"回写单据关联关系",when:"approved",version:"V1.0"},{id:"RULE-006",name:"计算当前业务数据",when:"node",version:"V1.0"},{id:"RULE-007",name:"判断业务类型",when:"node",version:"V1.0",decision:true}];
+const timing={submit:"业务提交后",nodeApproved:"当前审批节点通过后",approved:"全部审批通过后",node:"节点执行时"};
+
+const ruleDesigns={
+ "RULE-001":{selected:"lookup",nodes:[
+  {id:"start",type:"start",name:"保存测试订单",details:{"事件类型":"开始事件","触发方式":"业务提交后"}},
+  {id:"amount",type:"service",name:"接入订单金额",details:{"节点输出参数":["orderAmount"],"数据来源":"当前订单","处理方式":"读取订单金额并写入规则上下文"}},
+  {id:"lookup",type:"service",name:"按订单查询客户",details:{"节点输出参数":["customerList"],"查询表单":"业务流验收客户","查询对象":"表单数据","结果类型":"多条列表","没有结果时":"停止并提示","查询条件":"查询目标表单 → 业务流验收客户 → 客户编码 等于 保存测试订单 → 业务流验收订单 → 客户编码"}},
+  {id:"collect",type:"service",name:"整理客户集合",details:{"输入参数":["customerList"],"处理方式":"去重并整理客户记录","输出参数":["uniqueCustomers"]}},
+  {id:"auth",type:"service",name:"读取唯一客户授权",details:{"输入参数":["uniqueCustomers"],"查询对象":"客户授权记录","处理方式":"读取有效授权信息","输出参数":["customerAuthorizations"]}},
+  {id:"calculate",type:"service",name:"计算客户数量与金额",details:{"输入参数":["uniqueCustomers","orderAmount"],"计算内容":"客户数量、关联订单金额汇总","输出参数":["customerCount","totalAmount"]}},
+  {id:"end",type:"end",name:"返回查询结果",details:{"输出参数":["customerList","customerCount","totalAmount"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-002":{selected:"init",nodes:[
+  {id:"start",type:"start",name:"提交当前单据",details:{"事件类型":"开始事件","触发方式":"业务提交后"}},
+  {id:"read",type:"service",name:"读取单据默认值",details:{"输入参数":["当前单据"],"数据来源":"当前业务表单","输出参数":["defaultValues"]}},
+  {id:"init",type:"service",name:"初始化当前单据数据",details:{"处理方式":"根据默认值初始化当前单据字段","输出参数":["initializedData"]}},
+  {id:"end",type:"end",name:"返回初始化结果",details:{"输出参数":["initializedData"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-003":{selected:"update",nodes:[
+  {id:"start",type:"start",name:"审批节点通过",details:{"事件类型":"审批事件","触发时机":"当前审批节点通过后"}},
+  {id:"locate",type:"service",name:"定位关联单据",details:{"输入参数":["关联单据ID"],"查询对象":"关联业务单据","输出参数":["relatedRecord"]}},
+  {id:"update",type:"service",name:"更新关联单据字段",details:{"输入参数":["relatedRecord","审批结果"],"处理方式":"按规则映射更新关联单据字段","输出参数":["updatedRecord"]}},
+  {id:"end",type:"end",name:"返回更新结果",details:{"输出参数":["updatedRecord"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-004":{selected:"create",nodes:[
+  {id:"start",type:"start",name:"全部审批通过",details:{"事件类型":"开始事件","触发时机":"全部审批通过后"}},
+  {id:"assemble",type:"service",name:"组装后续业务单据",details:{"输入参数":["已审批单据"],"处理方式":"映射并组装新业务单据字段","输出参数":["newRecordPayload"]}},
+  {id:"create",type:"service",name:"创建业务单据",details:{"输入参数":["newRecordPayload"],"执行操作":"创建目标业务单据","输出参数":["newRecordId"]}},
+  {id:"end",type:"end",name:"返回新单据编号",details:{"输出参数":["newRecordId"],"结果处理":"返回新建单据标识"}}
+ ]},
+ "RULE-005":{selected:"writeback",nodes:[
+  {id:"start",type:"start",name:"新单据创建成功",details:{"事件类型":"开始事件","触发时机":"新单据创建成功后"}},
+  {id:"read",type:"service",name:"读取单据关联信息",details:{"输入参数":["sourceRecordId","newRecordId"],"查询对象":"单据关联信息","输出参数":["relationData"]}},
+  {id:"writeback",type:"service",name:"回写单据关联关系",details:{"输入参数":["relationData"],"处理方式":"写入源单据与新单据的关联关系","输出参数":["relationId"]}},
+  {id:"end",type:"end",name:"完成关系回写",details:{"输出参数":["relationId"],"结果处理":"返回关联关系标识"}}
+ ]},
+ "RULE-006":{selected:"calculate",nodes:[
+  {id:"start",type:"start",name:"节点开始执行",details:{"事件类型":"开始事件","触发时机":"节点执行时"}},
+  {id:"read",type:"service",name:"读取计算参数",details:{"输入参数":["当前业务上下文"],"处理方式":"读取参与计算的字段","输出参数":["calculationInputs"]}},
+  {id:"calculate",type:"service",name:"计算当前业务数据",details:{"输入参数":["calculationInputs"],"计算表达式":"按规则配置的公式计算业务数据","输出参数":["calculationResult"]}},
+  {id:"end",type:"end",name:"返回计算结果",details:{"输出参数":["calculationResult"],"结果处理":"返回当前规则调用方"}}
+ ]},
+ "RULE-007":{selected:"judge",nodes:[
+  {id:"start",type:"start",name:"接收判断请求",details:{"事件类型":"开始事件","触发时机":"节点执行时"}},
+  {id:"judge",type:"decision",name:"判断业务类型",details:{"输入参数":["业务类型","业务状态"],"判断方式":"按已配置的条件分支进行匹配","输出参数":["decisionResult"]}},
+  {id:"output",type:"service",name:"输出决策结果",details:{"输入参数":["decisionResult"],"处理方式":"整理并返回命中的业务类型","输出参数":["decisionResult"]}},
+  {id:"end",type:"end",name:"返回判断结果",details:{"输出参数":["decisionResult"],"结果处理":"返回当前规则调用方"}}
+ ]}
+};
+
+const contextModelId=new URLSearchParams(location.search).get("modelId");const key="vfs-approval-designer-v1"+(contextModelId?"-"+contextModelId:""),tempKey=key+"-draft";
+const defaultProps={subject:"申请人，类型",flow:"固定流程",visibility:"发起人可见",remind:false,ops:["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批"],back:"跳过历史节点",dedup:"不启用自动去重",checkFields:[]};
+function make(type,id){return{id,type,name:types[type],x:type==="start"||type==="end"?250:180,y:90,rules:[],permissions:{},settings:{ccType:"指定人员",cc:"",branch:"任意条件均可流入该节点",branchExpr:"",approver:"发起人自己",assignee:"",signature:"",timeout:false,timeoutHours:24,empty:"流程停止并异常",reject:["驳回到发起人","驳回并结束"],rejectTargetIds:null,serviceType:"rule",serviceName:"",approvalPath:false,resultVar:""}}}
+function initial(){let n=[make("start","StartEvent_1"),make("user","Activity_1"),make("end","EndEvent_1")];n[0].y=95;n[1].y=220;n[2].y=385;return{nodes:n,props:clone(defaultProps)}}
+function load(){try{const v=JSON.parse(localStorage.getItem(tempKey)||localStorage.getItem(key)||"null");if(v&&Array.isArray(v.nodes)&&v.nodes.length>=2)return v}catch(e){}return initial()}
+let model=load(),history=[],selected=null,draft=null,propDraft=null,tab="基础设置",zoom=1,menuAction=null,dirty=false,panelDirty=false;
+function toast(msg,ok){document.querySelector(".ap-toast")?.remove();const el=document.createElement("div");el.className="ap-toast"+(ok?" ok":"");el.setAttribute("role","status");el.innerHTML="<b>"+(ok?"✓":"!")+"</b><span>"+esc(msg)+"</span>";document.body.append(el);setTimeout(()=>el.remove(),3000)}
+function remember(){history.push(clone(model));if(history.length>40)history.shift();dirty=true}
+function touchPanelEdit(){if(!draft)return;if(!panelDirty){remember();panelDirty=true}dirty=true}
+function dims(n){return n.type==="start"||n.type==="end"?[36,36]:[168,76]}
+function layout(){let y=95;model.nodes.forEach(n=>{const [w,h]=dims(n);n.x=265-w/2;n.y=y;y+=h+82});render()}
+function render(){
+ const nodes=$("ap-nodes"),edges=$("ap-edges");nodes.replaceChildren();edges.replaceChildren();
+ const maxY=Math.max(650,...model.nodes.map(n=>n.y+dims(n)[1]+110)),maxX=Math.max(740,...model.nodes.map(n=>n.x+dims(n)[0]+160));stage.style.width=maxX+"px";stage.style.height=maxY+"px";stage.style.transform="scale("+zoom+")";$("ap-lines").setAttribute("width",maxX);$("ap-lines").setAttribute("height",maxY);$("ap-zoom").textContent=Math.round(zoom*100)+"%";
+ model.nodes.forEach((n,i)=>{
+  const [w,h]=dims(n),a=document.createElement("div");a.className="ap-node "+n.type+(selected===n.id?" selected":"");a.style.cssText="left:"+n.x+"px;top:"+n.y+"px;width:"+w+"px;height:"+h+"px";a.tabIndex=0;a.setAttribute("role","button");a.setAttribute("aria-label",n.name+"，点击配置");a.dataset.id=n.id;
+  const event=n.type==="start"||n.type==="end";a.innerHTML='<div class="ap-shape">'+(event?(n.type==="start"&&n.eventKind&&n.eventKind!=="none"?eventIcon(n.eventKind,false):""):esc(n.name))+'</div>'+(event?'<span class="ap-node-label">'+esc(n.name)+'</span>':'<span class="ap-node-icon">'+taskIcon(n.type)+'</span>')+(n.rules.length?'<span class="ap-node-count" title="已引用规则">'+n.rules.length+'</span>':"");
+  if(selected===n.id){const act=document.createElement("div");act.className="ap-node-actions";act.innerHTML=n.type==="start"?startActions():'<button title="编辑节点">✎</button>'+(event?"":'<button title="更改节点类型">⚒</button>')+(n.type==="end"?"":'<button title="添加后续任务">＋</button>')+(event?"":'<button title="删除节点">×</button>');act.addEventListener("pointerdown",e=>e.stopPropagation());act.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.title==="编辑节点"){menu.hidden=true;open(n.id);}else if(b.title==="更改节点类型")showMenu(b,"change");else if(b.title==="添加后续任务")showMenu(b,"add");else remove()});a.append(act)}
+  let drag=null;a.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY,ox:n.x,oy:n.y,moved:false};a.setPointerCapture(e.pointerId)});a.addEventListener("pointermove",e=>{if(!drag)return;const dx=(e.clientX-drag.x)/zoom,dy=(e.clientY-drag.y)/zoom;if(!drag.moved&&Math.hypot(dx,dy)>5){remember();drag.moved=true}if(drag.moved){n.x=Math.max(0,drag.ox+dx);n.y=Math.max(0,drag.oy+dy);a.style.left=n.x+"px";a.style.top=n.y+"px";drawEdges()}});a.addEventListener("pointerup",()=>{if(!drag)return;let moved=drag.moved;drag=null;let alreadySelected=selected===n.id;selected=n.id;if(!moved&&n.type==="start"){if(alreadySelected){lastStartClick=0;lastStartId=n.id;open(n.id);return}lastStartClick=Date.now();lastStartId=n.id;render();return}render();if(!moved)open(n.id)});a.addEventListener("pointercancel",()=>{drag=null;render()});a.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(n.type==="start"&&selected!==n.id){selected=n.id;render();document.querySelector(".ap-node.start.selected")?.focus()}else open(n.id)}});nodes.append(a)
+ });drawEdges();
+}
+function drawEdges(){const edges=$("ap-edges");edges.replaceChildren();model.nodes.slice(0,-1).forEach((n,i)=>{const next=model.nodes[i+1],a=dims(n),b=dims(next),x1=n.x+a[0]/2,y1=n.y+a[1],x2=next.x+b[0]/2,y2=next.y,mid=(y1+y2)/2;const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M"+x1+" "+y1+" L"+x1+" "+mid+" L"+x2+" "+mid+" L"+x2+" "+y2);p.setAttribute("stroke","#444");p.setAttribute("stroke-width","1.5");p.setAttribute("fill","none");p.setAttribute("marker-end","url(#ap-arrow)");edges.append(p);if($("ap-show-conditions").checked&&n.type==="user"){const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",x1+8);t.setAttribute("y",mid-6);t.setAttribute("font-size","12");t.setAttribute("fill","#4389ed");t.textContent="审批通过";edges.append(t)}})}
+function section(title,html,tip="",req=false){return '<section class="ap-section"><div class="ap-section-title'+(req?' ap-req':'')+'">'+esc(title)+(tip?'<span class="ap-hint" tabindex="0" title="'+esc(tip)+'">i</span>':"")+'</div>'+html+'</section>'}
+function radio(path,opts,value,stack=false){return '<div class="'+(stack?"ap-choice-stack":"ap-inline")+'">'+opts.map(o=>'<label><input type="radio" name="'+esc(path)+'" data-bind="'+esc(path)+'" value="'+esc(o)+'" '+(o===value?"checked":"")+'>'+esc(o)+'</label>').join("")+'</div>'}
+function input(path,value,placeholder="",type="text"){return '<input class="ap-full" type="'+type+'" data-bind="'+esc(path)+'" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'">'}
+function check(path,text,val){return '<label><input type="checkbox" data-bind="'+esc(path)+'" '+(val?"checked":"")+'>'+esc(text)+'</label>'}
+function multi(path,opts,vals){return '<div class="ap-choice-stack">'+opts.map(o=>'<label><input type="checkbox" data-array="'+esc(path)+'" value="'+esc(o)+'" '+(vals.includes(o)?"checked":"")+'>'+esc(o)+'</label>').join("")+'</div>'}
+function select(path,opts,val){return '<select class="ap-full" data-bind="'+esc(path)+'">'+opts.map(o=>'<option '+(o===val?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select>'}
+function fieldList(){return Array.from(document.querySelectorAll("#form-fields .form-field")).map((el,i)=>({id:el.dataset.fieldId||"field-"+i,name:el.querySelector("label").textContent.replace("*","").trim()}))}
+function open(id){selected=id;const n=model.nodes.find(x=>x.id===id);if(!n)return;draft=n;propDraft=model.props;panelDirty=false;tab=draft.type==="service"?"服务配置":"基础设置";mask.hidden=false;render();renderDrawer()}
+function close(){mask.hidden=true;draft=null;propDraft=null;panelDirty=false;render()}
+function tabs(){return draft.type==="start"||draft.type==="user"?["基础设置","字段权限","流程属性","规则调用"]:draft.type==="service"?["服务配置"]:draft.type==="decision"?["基础设置","决策配置"]:["基础设置"]}
+function renderDrawer(keepScroll=false){if(!draft)return;const scrollTop=keepScroll?body.scrollTop:0;$("ap-drawer-title").textContent=draft.name+" ✎";$("ap-tabs").innerHTML=tabs().map(t=>'<button type="button" data-tab="'+t+'" class="'+(t===tab?"active":"")+'">'+t+(t==="规则调用"&&draft.rules.length?" ("+draft.rules.length+")":"")+'</button>').join("");body.innerHTML=tab==="基础设置"?basic():tab==="字段权限"?permissions():tab==="流程属性"?props():tab==="服务配置"?service():tab==="决策配置"?decision():ruleUI();body.scrollTop=scrollTop}
+const rejectMethod="驳回到指定节点";
+
+/* The current canvas stores its sequence flows in node order. Only user tasks
+   and the root human submission start can be returned to; use stable node IDs. */
+function isParallelApproval(n){const s=n.settings||{};return n.type==="parallel"||n.type==="parallelGateway"||n.parallel===true||n.inParallel===true||s.parallel===true||s.inParallel===true||n.multiInstance==="parallel"||s.multiInstance==="parallel"}
+function rejectCandidates(n){
+ const i=model.nodes.findIndex(x=>x.id===n.id);
+ if(i<=0||n.type!=="user"||isParallelApproval(n))return [];
+ const prior=model.nodes.slice(0,i).filter(x=>(x.type==="start"&&(!x.eventKind||x.eventKind==="none")||x.type==="user")&&!isParallelApproval(x));
+ const counts=new Map();prior.forEach(x=>counts.set(x.name,(counts.get(x.name)||0)+1));
+ return prior.map(x=>({id:x.id,name:x.name,label:(counts.get(x.name)>1||model.nodes.some(y=>y.id!==x.id&&y.name===x.name))?x.name+"（"+(x.type==="user"?"审批节点 "+(model.nodes.filter(y=>y.type==="user").findIndex(y=>y.id===x.id)+1):"开始节点")+"）":x.name}));
+}
+function selectedRejectIds(n,candidates=rejectCandidates(n)){
+ const stored=n.settings.rejectTargetIds;
+ return candidates.filter(x=>!Array.isArray(stored)||stored.includes(x.id)).map(x=>x.id);
+}
+function rejectTargetMarkup(n,expanded=false){
+ const candidates=rejectCandidates(n),ids=selectedRejectIds(n,candidates),all=candidates.length>0&&ids.length===candidates.length,partial=ids.length>0&&!all;
+ const names=candidates.filter(x=>ids.includes(x.id)).map(x=>x.label),summary=all?"全部节点（"+ids.length+"）":names.join("、")||"请选择指定节点";
+ return '<div class="ap-reject-label"><span class="ap-target-required">*</span>指定节点<span class="ap-hint" tabindex="0" title="默认选择全部符合条件的上游节点，仅支持流程发起节点和用户任务；并行分支内及其他类型的节点不可选。实际审批仅展示本次单据已实际经过且符合条件的节点。">i</span></div>'+
+ '<button type="button" class="ap-reject-toggle" data-reject-toggle aria-label="选择指定节点" aria-expanded="'+expanded+'" aria-invalid="'+(!ids.length)+'" title="'+esc(names.join("、"))+'"><span class="ap-reject-summary">'+esc(summary)+'</span><span aria-hidden="true">'+(expanded?"⌃":"⌄")+'</span></button>'+
+ '<div class="ap-reject-options" '+(expanded?"":"hidden")+'>'+
+ (candidates.length?'<label class="ap-reject-all"><input type="checkbox" data-reject-all '+(all?"checked":"")+' '+(partial?'data-partial="true"':"")+'>全部节点</label>'+candidates.map(x=>'<label title="'+esc(x.label)+'"><input type="checkbox" data-reject-target="'+esc(x.id)+'" '+(ids.includes(x.id)?"checked":"")+'>'+esc(x.label)+'</label>').join(""):'<div class="ap-reject-empty">暂无符合条件的节点</div>')+
+ '</div>'+(!ids.length?'<div class="ap-reject-invalid">请选择至少一个指定节点</div>':"");
+}
+function rejectMethods(){
+ const choices=["驳回给上一节点审批人","驳回到发起人",rejectMethod,"驳回并结束"];
+ const s=draft.settings;
+ return '<div class="ap-choice-stack">'+choices.map(o=>'<label><input type="checkbox" data-array="settings.reject" value="'+esc(o)+'" '+((s.reject||[]).includes(o)?"checked":"")+'>'+esc(o)+'</label>'+(o===rejectMethod&&(s.reject||[]).includes(o)?'<div class="ap-reject-targets" data-reject-picker>'+rejectTargetMarkup(draft)+'</div>':"")).join("")+'</div>';
+}
+function refreshRejectPicker(expanded){
+ const box=body.querySelector("[data-reject-picker]");if(!box||!draft)return;
+ box.innerHTML=rejectTargetMarkup(draft,expanded);
+ const all=box.querySelector("[data-reject-all]");if(all)all.indeterminate=all.dataset.partial==="true";
+}
+function showRejectPicker(expanded){
+ const box=body.querySelector("[data-reject-picker]");if(!box)return;
+ refreshRejectPicker(expanded);
+ if(expanded)box.querySelector(".ap-reject-options").scrollIntoView({block:"nearest"});
+}
+function setRejectTargets(el){
+ if(!draft||draft.type!=="user")return;
+ const candidates=rejectCandidates(draft),ids=selectedRejectIds(draft,candidates);
+ let next=el.hasAttribute("data-reject-all")?(el.checked?candidates.map(x=>x.id):[]):el.checked?[...new Set([...ids,el.dataset.rejectTarget])]:ids.filter(id=>id!==el.dataset.rejectTarget);
+ next=next.filter(id=>candidates.some(x=>x.id===id));
+ // null = default all; a manual subset, including an empty draft, is explicit.
+ touchPanelEdit();draft.settings.rejectTargetIds=next.length===candidates.length&&candidates.length>0?null:next;
+ refreshRejectPicker(true);
+}
+function basic(){const s=draft.settings;let out=draft.type==="user"?"":section("节点名称",input("name",draft.name),"",true);
+ if(draft.type==="start"){let kind=draft.eventKind||"none";if(kind!=="none"){const labels={message:["消息事件","请输入消息事件名称"],timer:["定时配置","请输入定时时间或表达式"],conditional:["触发条件","请输入条件表达式"],signal:["信号事件","请输入信号名称"]};let v=labels[kind];if(v)out+=section(v[0],input("settings.eventDefinition",s.eventDefinition||"",v[1]),"原型仅记录事件配置，尚未连接真实流程引擎。",true)}out+=section("选择抄送人",radio("settings.ccType",["指定人员","人员矩阵"],s.ccType)+input("settings.cc",s.cc,"请选择抄送人或人员矩阵"));}
+ if(draft.type==="user"){out+=section("分支条件",radio("settings.branch",["任意条件均可流入该节点","满足指定条件才可流入该节点"],s.branch)+(s.branch==="满足指定条件才可流入该节点"?input("settings.branchExpr",s.branchExpr,"请输入条件表达式（原型记录）"):""),"",true);
+ out+=section("审批人类型",radio("settings.approver",["单人审批","多人审批","部门负责人-单级","部门负责人-多级","指定角色","发起人自己","免审-系统自动审批通过","人员矩阵"],s.approver)+(!["发起人自己","免审-系统自动审批通过"].includes(s.approver)?input("settings.assignee",s.assignee,"请输入人员、角色或矩阵名称（示例）"):""),"",true);
+ out+=section("审批设置",radio("settings.signature",["","审批通过时必须手写签名","审批通过时可手写签名"],s.signature).replace('value="" '+(s.signature===""?"checked":"")+'>','value="" '+(s.signature===""?"checked":"")+'>不要求签名')+'<div style="margin-top:12px">节点限时 <span class="ap-hint" title="启用后设置处理时限">i</span></div>'+check("settings.timeout","节点超时触发超时处理方式",s.timeout)+(s.timeout?input("settings.timeoutHours",s.timeoutHours,"小时","number"):""));
+ out+=section("审批人为 空".replace("为 ","为"),radio("settings.empty",["流程停止并异常","自动通过","指定人员审批"],s.empty,true),"",true);
+ out+=section("驳回方式",rejectMethods(),"",true)}
+ if(taskDescriptions[draft.type])out+=section("节点类型说明",'<span class="ap-muted">'+taskDescriptions[draft.type]+'</span>');
+ if(draft.type==="end")out+=section("结束事件",'<span class="ap-muted">流程到达该结束事件时结束当前路径。本期不配置规则调用。</span>');
+ return out}
+function permissions(){const rows=fieldList();return '<table class="ap-perms"><thead><tr><th>表单字段</th><th>可见权限<br><input type="checkbox" data-all="view" '+(rows.every(f=>perm(f.id).view)?"checked":"")+'></th><th>编辑权限<br><input type="checkbox" data-all="edit" '+(rows.every(f=>perm(f.id).edit)?"checked":"")+'></th></tr></thead><tbody>'+rows.map(f=>'<tr><td>'+esc(f.name)+'</td>'+["view","edit"].map(k=>'<td><input type="checkbox" data-perm="'+esc(f.id)+'" data-kind="'+k+'" '+(perm(f.id)[k]?"checked":"")+' '+(k==="edit"&&!perm(f.id).view?"disabled":"")+'></td>').join("")+'</tr>').join("")+'</tbody></table>'}
+function perm(id){return draft.permissions[id]||{view:true,edit:draft.type==="start"&&id!=="controlled-1"}}
+function props(){let p=propDraft;return section("主题",input("props.subject",p.subject),"",true)+section("流程方式",radio("props.flow",["固定流程","自由流程"],p.flow,true),"",true)+section("审批流程",radio("props.visibility",["发起人可见","发起人不可见"],p.visibility,true),"",true)+section("流程提醒",check("props.remind","每个节点审批通过都提醒发起人",p.remind))+section("操作",multi("props.ops",["允许发起人撤回审批","允许审批人转交审批","允许发起人抄送审批","允许审批人抄送审批","允许抄送人抄送审批","允许发起人撤销审批中的审批单"],p.ops),"",true)+section("驳回后审批方式",radio("props.back",["不跳过历史节点","跳过历史节点"],p.back,true),"",true)+section("审批人去重",select("props.dedup",["不启用自动去重","相邻审批人去重","同一流程审批人去重"],p.dedup))+section("审批查重设置（审批中数据查重）",'<div class="ap-muted">选择参与审批中数据查重的字段（演示配置）。</div>'+multi("props.checkFields",fieldList().map(x=>x.name),p.checkFields))}
+function service(){return section("调用服务",'<select class="ap-full" data-bind="settings.serviceType"><option value="rule" selected>业务规则调用</option></select>',"",true)+section("规则调用",rulesTable())}
+function decision(){return section("调用决策",rulesTable(),"业务规则任务仅调用决策类规则并返回决策结果，不承担建单等副作用。")+section("结果变量",input("settings.resultVar",draft.settings.resultVar,"例如 decisionResult"))}
+function ruleUI(){return section(draft.type==="service"?"节点执行监听":"规则调用",draft.type==="service"?'<div class="ap-muted">本期服务任务的业务规则统一在「服务配置」中维护，不重复挂载监听器。</div>':rulesTable(),draft.type==="start"?"仅引用业务提交后执行的规则；开始事件结束时触发。":"仅引用与审批节点事件匹配的规则。审批通过不等于任务完成，驳回不执行通过类规则。")}
+function allowed(r){if(draft.type==="start")return r.when==="submit";if(draft.type==="user")return r.when==="nodeApproved"||r.when==="node";if(draft.type==="decision")return !!r.decision;return !r.decision&&(r.when==="node"||r.when==="approved"&&draft.settings.approvalPath)}
+function rulePickerMarkup(index,rows){
+ const currentId=rows[index]&&rows[index].id||"",current=catalog.find(x=>x.id===currentId);
+ return '<div class="ap-rule-picker" data-rule-picker="'+index+'"><input type="search" data-rule-search="'+index+'" value="'+esc(current?current.name:"")+'" placeholder="搜索并选择规则" autocomplete="off" aria-label="搜索并选择规则"><span class="ap-rule-picker-arrow">⌄</span><div class="ap-rule-options" data-rule-options="'+index+'" hidden></div></div>';
+}
+function renderRuleOptions(index,query,show){
+ const row=draft&&draft.rules[index],list=body.querySelector('[data-rule-options="'+index+'"]');
+ if(!row||!list)return;
+ const q=String(query||"").trim().toLowerCase();
+ const options=catalog.filter(x=>(allowed(x)||x.id===row.id)&&!draft.rules.some((y,j)=>j!==index&&y.id===x.id))
+  .filter(x=>!q||x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
+ list.innerHTML=options.length?options.map(x=>'<button type="button" data-rule-option="'+index+':'+x.id+'">'+esc(x.name)+'</button>').join(""):'<div class="ap-rule-options-empty">暂无匹配规则</div>';
+ list.hidden=!show;
+}
+function rulesTable(){
+ let rows=draft.rules;
+ return '<table class="ap-rules"><thead><tr><th class="ap-order">顺序</th><th>引用规则</th><th class="ap-ops">操作</th></tr></thead><tbody>'+
+ rows.map((r,i)=>{let meta=catalog.find(x=>x.id===r.id);return '<tr><td class="ap-order">'+(i+1)+'</td><td>'+rulePickerMarkup(i,rows)+'</td><td class="ap-ops">'+
+ (meta?'<button class="ap-text-btn" data-view-rule="'+meta.id+'" title="查看规则配置图">查看规则</button>':"")+
+ '<button class="ap-text-btn" data-move="'+i+':-1" '+(i===0?"disabled":"")+' title="上移">↑</button><button class="ap-text-btn" data-move="'+i+':1" '+(i===rows.length-1?"disabled":"")+' title="下移">↓</button><button class="ap-text-btn danger" data-remove-rule="'+i+'" title="删除">×</button></td></tr>'}).join("")+
+ '</tbody></table>'+(rows.length?"":'<div class="ap-empty">暂未引用规则</div>')+
+ '<button class="ap-add" data-add-rule '+(!catalog.some(x=>allowed(x)&&!rows.some(y=>y.id===x.id))||rows.some(x=>!x.id)?"disabled":"")+' >＋ 添加规则</button>';
+}
+function ruleDefinition(id){
+ const data=ruleDesigns[id];
+ if(data)return data;
+ const meta=catalog.find(x=>x.id===id);
+ return {selected:"task",nodes:[{id:"start",type:"start",name:"规则开始",details:{"触发时机":meta?timing[meta.when]:"—"}},{id:"task",type:"service",name:meta?meta.name:"规则执行",details:{"执行说明":"查看当前规则配置快照。"}},{id:"end",type:"end",name:"返回结果",details:{"结果处理":"返回规则执行结果"}}]};
+}
+let activeRuleId=null,activeRuleNodeId=null,ruleViewZoom=1;
+function openRuleViewer(id){
+ const meta=catalog.find(x=>x.id===id);
+ if(!meta){toast("未找到对应规则");return}
+ activeRuleId=id;
+ const definition=ruleDefinition(id);
+ activeRuleNodeId=definition.selected||definition.nodes[0].id;
+ ruleViewZoom=1;
+ $("ap-rule-viewer-title").textContent="规则详情："+meta.name;
+ $("ap-rule-viewer").hidden=false;
+ renderRuleViewer();
+}
+function closeRuleViewer(){
+ $("ap-rule-viewer").hidden=true;
+ activeRuleId=null;activeRuleNodeId=null;
+}
+function renderRuleViewer(){
+ if(!activeRuleId)return;
+ const definition=ruleDefinition(activeRuleId),stage=$("ap-rule-viewer-stage"),graph=$("ap-rule-viewer-graph");
+ const nodesEl=$("ap-rule-viewer-nodes"),svg=$("ap-rule-viewer-lines");
+ const width=640,rowGap=112,top=34,height=Math.max(500,top+definition.nodes.length*rowGap+52);
+ stage.style.width=(width*ruleViewZoom)+"px";stage.style.height=(height*ruleViewZoom)+"px";
+ graph.style.width=width+"px";graph.style.height=height+"px";graph.style.transform="scale("+ruleViewZoom+")";
+ $("ap-rule-viewer-zoom-label").textContent=Math.round(ruleViewZoom*100)+"%";
+ svg.setAttribute("width",width);svg.setAttribute("height",height);svg.setAttribute("viewBox","0 0 "+width+" "+height);
+ let lineMarkup='<defs><marker id="ap-rule-viewer-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#414a54"></path></marker></defs>';
+ const positions=definition.nodes.map((n,i)=>{const h=n.type==="start"||n.type==="end"?42:64;return{node:n,x:width/2,y:top+i*rowGap,h:h}});
+ positions.slice(0,-1).forEach((p,i)=>{const next=positions[i+1],y1=p.y+p.h,y2=next.y;lineMarkup+='<path d="M'+(width/2)+' '+y1+' L'+(width/2)+' '+(y2-3)+'" stroke="#414a54" stroke-width="1.6" fill="none" marker-end="url(#ap-rule-viewer-arrow)"></path>'});
+ svg.innerHTML=lineMarkup;
+ nodesEl.replaceChildren();
+ positions.forEach(p=>{
+  const n=p.node,node=document.createElement("button");
+  node.type="button";node.className="ap-rule-flow-node "+n.type+(activeRuleNodeId===n.id?" active":"");
+  node.style.top=p.y+"px";
+  if(n.type==="start"||n.type==="end")node.innerHTML='<span class="ap-rule-flow-name">'+esc(n.name)+'</span>';
+  else node.innerHTML='<span class="ap-rule-flow-icon">'+(n.type==="decision"?"◇":"⚙")+'</span><span class="ap-rule-flow-name">'+esc(n.name)+'</span>';
+  node.setAttribute("aria-label","查看节点："+n.name);
+  node.onclick=()=>{activeRuleNodeId=n.id;renderRuleViewer()};
+  nodesEl.append(node);
+ });
+ renderRuleViewerProperties(definition);
+}
+function renderRuleViewerProperties(definition){
+ const node=definition.nodes.find(x=>x.id===activeRuleNodeId)||definition.nodes[0];
+ const typeNames={start:"开始事件",service:"服务任务",decision:"业务规则判断",end:"结束事件"};
+ let out='<div class="ap-rule-property-summary"><span class="ap-rule-property-label">节点名称</span><strong>'+esc(node.name)+'</strong></div>'+
+ '<div class="ap-rule-property-row"><label>节点类型</label><div class="ap-rule-property-value">'+esc(typeNames[node.type]||"流程节点")+'</div></div>';
+ const details=node.details||{},entries=Object.entries(details);
+ if(!entries.length)out+='<div class="ap-rule-property-empty">暂无节点配置详情</div>';
+ entries.forEach(([key,value])=>{
+  const isCondition=key.indexOf("条件")>=0;
+  const rendered=Array.isArray(value)?'<div class="ap-rule-property-chips">'+value.map(v=>'<span>'+esc(v)+'</span>').join("")+'</div>':'<div class="ap-rule-property-value'+(isCondition?" ap-rule-property-condition":"")+'">'+esc(value)+'</div>';
+  out+='<div class="ap-rule-property-row"><label>'+esc(key)+'</label>'+rendered+'</div>';
+ });
+ $("ap-rule-viewer-property-content").innerHTML=out;
+}
+
+function put(path,value){touchPanelEdit();let obj=path.startsWith("props.")?propDraft:draft;let keys=path.replace(/^props\./,"").split(".");for(let i=0;i<keys.length-1;i++)obj=obj[keys[i]];obj[keys.at(-1)]=value}
+function get(path){return path.replace(/^props\./,"").split(".").reduce((o,k)=>o[k],path.startsWith("props.")?propDraft:draft)}
+body.addEventListener("focusin",e=>{const el=e.target;if(el.dataset.ruleSearch!==undefined)renderRuleOptions(+el.dataset.ruleSearch,"",true)});
+body.addEventListener("input",e=>{const el=e.target;if(el.dataset.ruleSearch!==undefined){const index=+el.dataset.ruleSearch,current=catalog.find(x=>x.id===draft.rules[index].id);if(current&&current.name!==el.value){touchPanelEdit();draft.rules[index].id=""}renderRuleOptions(index,el.value,true);return}if(el.dataset.bind&&el.matches('input:not([type=radio]):not([type=checkbox])'))put(el.dataset.bind,el.type==="number"?Number(el.value):el.value)});
+body.addEventListener("change",e=>{const el=e.target;if(el.hasAttribute("data-reject-all")||el.hasAttribute("data-reject-target")){setRejectTargets(el);return}if(el.dataset.bind){put(el.dataset.bind,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);if(el.type==="radio"||el.type==="checkbox"||el.tagName==="SELECT")renderDrawer()}else if(el.dataset.array){let a=get(el.dataset.array);put(el.dataset.array,el.checked?[...a,el.value]:a.filter(x=>x!==el.value));renderDrawer(el.dataset.array==="settings.reject")}else if(el.dataset.rule!==undefined){touchPanelEdit();draft.rules[+el.dataset.rule].id=el.value;renderDrawer()}else if(el.dataset.perm){touchPanelEdit();let p=clone(perm(el.dataset.perm));p[el.dataset.kind]=el.checked;if(!p.view)p.edit=false;draft.permissions[el.dataset.perm]=p;renderDrawer()}else if(el.dataset.all){touchPanelEdit();fieldList().forEach(f=>{let p=clone(perm(f.id));p[el.dataset.all]=el.checked;if(el.dataset.all==="edit"&&el.checked)p.view=true;if(!p.view)p.edit=false;draft.permissions[f.id]=p});renderDrawer()}});
+body.addEventListener("click",e=>{
+ const rejectToggle=e.target.closest("[data-reject-toggle]");if(rejectToggle){showRejectPicker(rejectToggle.getAttribute("aria-expanded")!=="true");return}
+ if(!e.target.closest("[data-reject-picker]")&&body.querySelector("[data-reject-toggle][aria-expanded=true]"))showRejectPicker(false);
+ const option=e.target.closest("[data-rule-option]");
+ if(option){const parts=option.dataset.ruleOption.split(":");touchPanelEdit();draft.rules[+parts[0]].id=parts[1];renderDrawer();return}
+ if(!e.target.closest(".ap-rule-picker"))body.querySelectorAll(".ap-rule-options").forEach(x=>x.hidden=true);
+ const view=e.target.closest("[data-view-rule]");
+ if(view){openRuleViewer(view.dataset.viewRule);return}
+ const b=e.target.closest("button");if(!b)return;
+ if(b.hasAttribute("data-add-rule")){touchPanelEdit();draft.rules.push({id:""});renderDrawer()}
+ else if(b.dataset.removeRule!==undefined){touchPanelEdit();draft.rules.splice(+b.dataset.removeRule,1);renderDrawer()}
+ else if(b.dataset.move){let [i,d]=b.dataset.move.split(":").map(Number),j=i+d;if(j>=0&&j<draft.rules.length){touchPanelEdit();[draft.rules[i],draft.rules[j]]=[draft.rules[j],draft.rules[i]];renderDrawer()}}
+});
+$("ap-tabs").onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;renderDrawer()}};
+
+$("ap-rule-viewer-close").onclick=closeRuleViewer;
+$("ap-rule-viewer").addEventListener("click",e=>{
+ const action=e.target.closest("[data-rule-viewer-action]");if(!action)return;
+ if(action.dataset.ruleViewerAction==="zoom-in")ruleViewZoom=Math.min(1.6,Math.round((ruleViewZoom+0.1)*10)/10);
+ else if(action.dataset.ruleViewerAction==="zoom-out")ruleViewZoom=Math.max(0.6,Math.round((ruleViewZoom-0.1)*10)/10);
+ else if(action.dataset.ruleViewerAction==="fit")ruleViewZoom=1;
+ renderRuleViewer();
+});
+
+function validate(n){if(n.type==="user"&&!n.name.trim())n.name=types.user;if(n.type!=="user"&&!n.name.trim())return"节点名称不能为空";if(n.type==="start"&&n.eventKind&&n.eventKind!=="none"&&!String(n.settings.eventDefinition||"").trim())return"请配置"+eventNames[n.eventKind]+"的触发条件";if(n.type==="user"&&n.settings.branch==="满足指定条件才可流入该节点"&&!n.settings.branchExpr.trim())return"请填写分支条件";if(n.type==="user"&&n.settings.timeout&&!(Number(n.settings.timeoutHours)>0))return"节点限时必须大于0";if(n.type==="user"&&(n.settings.reject||[]).includes(rejectMethod)&&!selectedRejectIds(n).length)return"请选择至少一个指定驳回节点";if(n.rules.some(x=>!x.id))return"请选择调用规则";if(new Set(n.rules.map(x=>x.id)).size!==n.rules.length)return"同一节点不能重复引用规则";let before=draft;draft=n;const invalid=n.rules.find(x=>!catalog.some(r=>r.id===x.id&&allowed(r)));draft=before;if(invalid)return"引用规则与节点执行时机不匹配，请调整配置";if(n.type==="service"&&!n.rules.length)return"服务任务至少需要引用一条规则";if(n.type==="decision"&&!n.rules.length)return"业务规则任务至少需要引用一条决策";return""}
+$("ap-close").onclick=close;mask.onclick=e=>{if(e.target===mask)close()};
+const menuTypes=[["task","任务"],["user","用户任务"],["service","服务任务"],["send","发送任务"],["receive","接收任务"],["manual","手动任务"],["decision","业务规则任务"],["script","脚本任务"],["call","调用活动"],["sub","子流程（折叠）"]];
+let taskMenuLayout="list";
+function isStartMenu(){return menuAction==="change"&&model.nodes.find(n=>n.id===selected)?.type==="start"}
+function isTaskMenu(){return !isStartMenu()}
+function showMenu(b,action){menuAction=action;menu.classList.toggle("ap-event-menu",isStartMenu());menu.classList.toggle("ap-task-menu",isTaskMenu());menu.hidden=false;const r=b.getBoundingClientRect();$("ap-menu-search").value="";menu.querySelectorAll("[data-menu-layout]").forEach(x=>x.classList.toggle("active",x.dataset.menuLayout===taskMenuLayout));menuRender();const width=menu.offsetWidth,height=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(r.left,innerWidth-width-8))+"px";menu.style.top=Math.max(8,Math.min(r.bottom+5,innerHeight-height-8))+"px";$("ap-menu-search").focus()}
+function menuRender(){let q=$("ap-menu-search").value.trim();if(isStartMenu()){let n=model.nodes.find(n=>n.id===selected),kind=n.eventKind||"none",items=["intermediate","end","message","timer","conditional","signal"];if(kind!=="none")items.unshift("none");$("ap-menu-options").innerHTML=items.filter(k=>eventNames[k].includes(q)).map(k=>'<button data-event-kind="'+k+'" '+(k===kind?'class="current" aria-current="true"':"")+' '+(k==="intermediate"||k==="end"?'disabled title="当前为流程唯一开始节点，转换将导致流程结构无效"':"")+'>'+eventIcon(k)+'<span>'+eventNames[k]+'</span></button>').join("")||'<div class="ap-empty">无匹配节点类型</div>';return}const options=$("ap-menu-options");options.classList.toggle("menu-grid",taskMenuLayout==="grid");options.innerHTML=menuTypes.filter(x=>x[1].includes(q)).map(x=>'<button data-type="'+x[0]+'" class="'+(model.nodes.find(n=>n.id===selected)?.type===x[0]?"current":"")+'">'+taskIcon(x[0])+'<span>'+x[1]+'</span></button>').join("")||'<div class="ap-empty">无匹配节点类型</div>'}
+$("ap-menu-search").oninput=menuRender;menu.querySelectorAll("[data-menu-layout]").forEach(b=>b.onclick=()=>{taskMenuLayout=b.dataset.menuLayout;$("ap-menu-search").value="";menu.querySelectorAll("[data-menu-layout]").forEach(x=>x.classList.toggle("active",x===b));menuRender()});menu.querySelector("[data-menu-reset]").onclick=()=>{taskMenuLayout="list";$("ap-menu-search").value="";menu.querySelectorAll("[data-menu-layout]").forEach(x=>x.classList.toggle("active",x.dataset.menuLayout==="list"));menuRender()};$("ap-menu-options").onclick=e=>{const button=e.target.closest("button");if(!button||button.disabled)return;const kind=button.dataset.eventKind;if(kind&&isStartMenu()){let n=model.nodes.find(n=>n.id===selected);menu.hidden=true;if((n.eventKind||"none")===kind)return;remember();n.eventKind=kind;n.settings.eventDefinition="";if(n.name===types.start||Object.values(eventNames).includes(n.name))n.name=kind==="none"?types.start:eventNames[kind];render();toast("已切换为"+eventNames[kind],true);return}const type=button.dataset.type;if(!type)return;menu.hidden=true;remember();let i=model.nodes.findIndex(n=>n.id===selected);if(menuAction==="change"&&i>0&&i<model.nodes.length-1){let old=model.nodes[i];if(old.type===type){history.pop();open(old.id);return}if(!confirm("切换节点类型将清除原节点专属配置和规则引用，是否继续？")){history.pop();return}let n=make(type,old.id);n.x=old.x;n.y=old.y;n.name=old.name===types[old.type]?types[type]:old.name;model.nodes[i]=n;selected=n.id}else{let n=make(type,"Activity_"+Date.now());i=i<0?model.nodes.length-2:Math.min(i,model.nodes.length-2);model.nodes.splice(i+1,0,n);selected=n.id;layout()}open(selected)};
+function remove(){let i=model.nodes.findIndex(n=>n.id===selected);if(i<=0||i>=model.nodes.length-1){toast("请选择可删除的任务节点");return}if(!confirm("确定删除「"+model.nodes[i].name+"」及其规则引用？"))return;remember();model.nodes.splice(i,1);selected=null;layout()}
+function save(temp){if(!temp){for(let n of model.nodes){let err=validate(n);if(err){toast("【"+n.name+"】"+err);return}}}try{localStorage.setItem(temp?tempKey:key,JSON.stringify(model));if(!temp)localStorage.removeItem(tempKey);dirty=false;toast(temp?"流程已暂存":"流程已保存（本地演示）",true)}catch(e){toast("浏览器存储失败，配置未保存")}}
+$("ap-save").onclick=()=>save(false);$("ap-draft").onclick=()=>save(true);
+page.addEventListener("click",e=>{const b=e.target.closest("[data-ap]");if(!b)return;switch(b.dataset.ap){case"reset":if(confirm("确定重置审批流程？")){remember();model=initial();selected=null;render()}break;case"undo":if(history.length){model=history.pop();selected=null;dirty=true;render()}else toast("暂无可撤销操作");break;case"delete":remove();break;case"layout":remember();layout();break;case"add":showMenu(b,"add");break;case"zoom-in":zoom=Math.min(1.8,zoom+.1);render();break;case"zoom-out":zoom=Math.max(.5,zoom-.1);render();break;case"fit":zoom=1;canvas.scrollTop=canvas.scrollLeft=0;render();break;case"pan":canvas.dataset.pan=canvas.dataset.pan==="yes"?"no":"yes";b.classList.toggle("active",canvas.dataset.pan==="yes");break}});
+let pan=null;canvas.addEventListener("pointerdown",e=>{if(canvas.dataset.pan==="yes"&&!e.target.closest(".ap-node,.ap-palette,button")){pan=[e.clientX,e.clientY,canvas.scrollLeft,canvas.scrollTop];canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener("pointermove",e=>{if(pan){canvas.scrollLeft=pan[2]+pan[0]-e.clientX;canvas.scrollTop=pan[3]+pan[1]-e.clientY}});canvas.addEventListener("pointerup",()=>pan=null);
+page.querySelector('[draggable="true"]').addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain","ap-task"));canvas.addEventListener("dragover",e=>e.preventDefault());canvas.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.getData("text/plain")==="ap-task"){const b=page.querySelector('[draggable="true"]');showMenu(b,"add")}});
+$("ap-show-conditions").onchange=drawEdges;
+document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest("button"))menu.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("ap-rule-viewer").hidden){closeRuleViewer();return}if(!menu.hidden)menu.hidden=true;else if(!mask.hidden){if(body.querySelector("[data-reject-toggle][aria-expanded=true]"))showRejectPicker(false);else close()}}});
+const steps=document.querySelectorAll(".stepper .step");function switchStep(flow){document.body.classList.toggle("ap-mode",flow);page.hidden=!flow;steps[0].classList.toggle("active",!flow);steps[1].classList.toggle("active",flow);if(flow){render();location.hash="approval-flow"}else{close();location.hash="form-design"}}
+[0,1].forEach(i=>{steps[i].tabIndex=0;steps[i].setAttribute("role","button");steps[i].onclick=()=>switchStep(i===1);steps[i].onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();switchStep(i===1)}}});
+document.addEventListener("click",e=>{if(!page.hidden&&e.target.closest("#preview-btn")){e.preventDefault();e.stopImmediatePropagation();toast("当前为流程配置原型，真实审批及规则执行尚未接入")}},true);
+window.VFSRuleCall={
+ catalog:catalog.map(item=>({id:item.id,name:item.name,version:item.version,when:item.when,decision:!!item.decision})),
+ openViewer:openRuleViewer
+};
+window.dispatchEvent(new Event("vfs-rule-catalog-ready"));
+if(location.hash==="#approval-flow")switchStep(true);else render();
+})();
+</script>
+
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("from") !== "business-model") return;
+      var back = document.querySelector(".designer-back");
+      if (back) back.href = "business-model.html";
+      var modelName = params.get("modelName");
+      if (modelName) {
+        var appName = document.querySelector(".designer-app strong");
+        var flowTitle = document.querySelector("#approval-page .ap-title");
+        if (appName) appName.textContent = modelName;
+        if (flowTitle) flowTitle.textContent = modelName;
+        document.title = modelName + " - 业务模型流程设计";
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>审批中心 - VFS</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/vfs-shell.css?v=20261221"></head>
+<body data-page="approval">
+<div class="layout"><aside class="sidebar" aria-label="侧栏导航"></aside><main class="main-area"><section class="content-panel front-panel approval-panel">
+  <div class="front-title-row"><div class="front-title">审批中心</div></div>
+  <div class="front-tabs" id="approval-tabs"></div>
+  <div class="approval-toolbar"><button class="light-btn" id="refresh-approvals">↻　刷新</button><div class="approval-search"><input type="search" id="approval-search" placeholder="搜索流程" aria-label="搜索流程"><button id="search-approvals" title="搜索">⌕</button></div></div>
+  <div class="front-table-area"><table class="front-table approval-table"><thead id="approval-head"></thead><tbody id="approval-rows"></tbody></table></div><div class="pagination" id="approval-pagination"></div>
+</section></main></div>
+<dialog class="shell-dialog wide" id="approval-dialog"></dialog>
+<script src="assets/js/vfs-shell.js?v=20261221"></script>
+<script>
+(()=>{
+const tabs=['我发起的','待我审批','我已审批','运行记录','抄送给我','自动化运行'],esc=vfsEscape,dlg=document.getElementById('approval-dialog');
+let active='待我审批',keyword='',editBuffer=null;
+const initial=[{id:'DEMO-20261217001',node:'审批节点1',form:'测试驳回2',text:'1111',status:'待我审批'},{id:'DEMO-20261217002',node:'审批节点1',form:'测试驳回2',text:'2222',status:'待我审批'},{id:'DEMO-20261217003',node:'修改后重新提交',form:'测试驳回2',text:'3333',status:'待我审批',resubmit:true}];
+let rows=initial;try{const saved=JSON.parse(localStorage.getItem('vfs-demo-approvals-v1')||'null');if(Array.isArray(saved))rows=saved}catch(e){}
+function persist(){try{localStorage.setItem('vfs-demo-approvals-v1',JSON.stringify(rows))}catch(e){}}
+function render(){document.getElementById('approval-tabs').innerHTML=tabs.map(t=>'<button class="front-tab '+(active===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{active=b.dataset.tab;render()});
+ const pending=active==='待我审批',list=rows.filter(r=>(active==='我发起的'||active==='运行记录'||(active==='我已审批'&&r.status==='我已审批')||(active==='抄送给我'&&r.copied)||(pending&&r.status==='待我审批'))&&(!keyword||[r.node,r.form,r.id,r.result].join(' ').includes(keyword)));
+ document.getElementById('approval-head').innerHTML='<tr><th>'+(pending?'待办事项':'流程事项')+'</th><th>原表单</th><th>单据编号</th><th>'+(pending?'办理':'审批状态 / 操作')+'</th></tr>';
+ document.getElementById('approval-rows').innerHTML=list.length?list.map(r=>'<tr><td>'+esc(r.node)+'</td><td>'+esc(r.form)+'</td><td><div class="doc-id">'+esc(r.id)+'</div></td><td><div class="approval-actions">'+(pending?'':('<span class="status-pill '+(r.result==='通过'?'done':r.result==='驳回'?'rejected':'')+'">'+esc(r.result||'审批中')+'</span>'))+['打开原单据',...(pending?(r.resubmit?['填写并提交']:['通过','驳回','转交','加签','抄送']):[])].map(a=>'<button class="action-link" data-id="'+esc(r.id)+'" data-action="'+a+'">'+a+'</button>').join('')+'</div></td></tr>').join(''):'<tr><td class="empty-cell" colspan="4">'+(keyword?'没有符合条件的记录':'暂无记录')+'</td></tr>';
+ document.getElementById('approval-pagination').innerHTML='共 '+list.length+' 条　<button disabled aria-label="上一页">‹</button><span class="page-current">1</span><button disabled aria-label="下一页">›</button>';
+ document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>openAction(rows.find(r=>r.id===b.dataset.id),b.dataset.action));
+}
+function field(label,html){return '<div class="dialog-line"><label>'+label+'</label>'+html+'</div>'}
+function show(title,html,onSave,saveLabel='确定'){dlg.innerHTML='<form><div class="dialog-heading">'+esc(title)+'<button type="button" aria-label="关闭" data-close>×</button></div><div class="dialog-body">'+html+'<div class="dialog-error" id="approval-error" role="alert"></div></div><div class="dialog-footer"><button type="button" class="light-btn" data-close>'+(onSave?'取消':'关闭')+'</button>'+(onSave?'<button type="submit" class="primary-btn">'+saveLabel+'</button>':'')+'</div></form>';dlg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dlg.close());dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(onSave&&onSave()!==false)dlg.close()};if(!dlg.open)dlg.showModal()}
+function error(s){const e=document.getElementById('approval-error');e.textContent=s;e.classList.add('show');return false}
+function openAction(r,action){editBuffer=r.text;
+ if(action==='打开原单据'){show(r.form,field('单据编号','<div class="dialog-detail">'+esc(r.id)+'</div>')+field('审批事项','<div class="dialog-detail">'+esc(r.node)+'</div>')+field('单行文本','<div class="dialog-detail">'+esc(r.text)+'</div>')+field('审批状态','<div class="dialog-detail">'+esc(r.result||'审批中')+'</div>'),null);return}
+ if(action==='填写并提交'){show('修改后重新提交',field('单行文本','<input id="resubmit-text" value="'+esc(r.text)+'" required>'),()=>{r.text=document.getElementById('resubmit-text').value;r.node='审批节点1';delete r.resubmit;r.result='审批中';persist();render();vfsToast('已重新提交');return true},'提交');return}
+ const approvalField=field('审批字段','<button type="button" class="light-btn" id="edit-form-field">编辑原表单字段</button><div style="grid-column:2" id="edit-field-area" hidden><input id="edited-text" aria-label="单行文本" value="'+esc(r.text)+'"></div>');
+ const rejectFields=field('驳回方式','<select id="reject-mode"><option value="node">驳回指定节点</option><option value="start">驳回发起人</option></select>')+'<div class="dialog-line" id="reject-node-row"><label for="reject-node">指定节点</label><select id="reject-node"><option value="">请选择</option><option>开始节点</option></select></div>';
+ const staff=['转交','加签','抄送'].includes(action)?field(action+'人员','<select id="assignee"><option value="">请选择</option><option>演示审批人 A</option><option>演示审批人 B</option></select>'):'';
+ show(action==='驳回'?'驳回审批':action==='通过'?'通过审批':action,((action==='驳回'||action==='通过')?approvalField:'')+(action==='驳回'?rejectFields:'')+staff+field('审批意见','<textarea id="approval-opinion" aria-label="审批意见"></textarea>'),()=>{
+  const opinion=document.getElementById('approval-opinion').value.trim();
+  if(action==='驳回'){const mode=document.getElementById('reject-mode').value;if(mode==='node'&&!document.getElementById('reject-node').value)return error('请选择指定节点');if(!opinion)return error('请填写审批意见')}
+  if(staff&&!document.getElementById('assignee').value)return error('请选择人员');
+  if(document.getElementById('edited-text')&&!document.getElementById('edit-field-area').hidden)r.text=document.getElementById('edited-text').value;
+  if(action==='通过'||action==='驳回'||action==='转交'){r.status='我已审批';r.result=action}else if(action==='抄送'){r.copied=true}else if(action==='加签'){r.addedSigner=document.getElementById('assignee').value}
+  r.opinion=opinion;persist();render();vfsToast(action+'操作成功（原型演示）');return true;
+ });
+ if(document.getElementById('edit-form-field'))document.getElementById('edit-form-field').onclick=()=>{const t=document.getElementById('edit-field-area');t.hidden=!t.hidden;if(!t.hidden)document.getElementById('edited-text').focus()};
+ if(action==='驳回')document.getElementById('reject-mode').onchange=e=>{document.getElementById('reject-node-row').hidden=e.target.value!=='node';document.getElementById('reject-node-row').style.display=e.target.value==='node'?'':'none'};
+}
+const input=document.getElementById('approval-search');input.oninput=()=>{keyword=input.value.trim();render()};document.getElementById('search-approvals').onclick=()=>{keyword=input.value.trim();render()};document.getElementById('refresh-approvals').onclick=()=>{render();vfsToast('已刷新')};render();
+})();
+</script></body></html>
