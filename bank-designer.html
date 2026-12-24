@@ -1119,7 +1119,7 @@ function setRejectTargets(el){
 }
 function initiatorAutoPassMarkup(s){
  const enabled=s.initiatorAutoPass===true;
- return '<div class="ap-initiator-auto"><label>正常流转时自动通过<input class="ap-initiator-switch" type="checkbox" role="switch" aria-describedby="ap-initiator-auto-hint" data-bind="settings.initiatorAutoPass" '+(enabled?"checked":"")+'></label><div id="ap-initiator-auto-hint" class="ap-muted">'+(enabled?"正常流转至此节点时系统自动通过；被直接驳回至此节点时，由发起人手动审批。":"开启后，正常流转时自动通过；被直接驳回至此节点时仍需发起人手动审批。")+'</div></div>';
+ return '<div class="ap-initiator-auto"><label>正常流转时自动通过<input class="ap-initiator-switch" type="checkbox" role="switch" aria-describedby="ap-initiator-auto-hint" data-bind="settings.initiatorAutoPass" '+(enabled?"checked":"")+'></label><div id="ap-initiator-auto-hint" class="ap-muted">开启后，正常流转至此节点时系统自动通过；被直接驳回至此节点时，由发起人手动审批。</div></div>';
 }
 function basic(){const s=draft.settings;let out=draft.type==="user"?"":section("节点名称",input("name",draft.name),"",true);
  if(draft.type==="start"){let kind=draft.eventKind||"none";if(kind!=="none"){const labels={message:["消息事件","请输入消息事件名称"],timer:["定时配置","请输入定时时间或表达式"],conditional:["触发条件","请输入条件表达式"],signal:["信号事件","请输入信号名称"]};let v=labels[kind];if(v)out+=section(v[0],input("settings.eventDefinition",s.eventDefinition||"",v[1]),"原型仅记录事件配置，尚未连接真实流程引擎。",true)}out+=section("选择抄送人",radio("settings.ccType",["指定人员","人员矩阵"],s.ccType)+input("settings.cc",s.cc,"请选择抄送人或人员矩阵"));}
